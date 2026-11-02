@@ -225,6 +225,25 @@ class MainDatabase extends _$MainDatabase {
   @override
   int get schemaVersion => 21;
 
+  /// Adds [column] to [table] unless it already exists.
+  ///
+  /// Migrations are not run inside a transaction, so a failed upgrade can leave
+  /// the database partially migrated while `user_version` still points at the
+  /// old schema. Checking the actual table schema makes such migrations
+  /// idempotent and lets affected databases recover on the next start.
+  Future<void> _addColumnIfMissing(
+    Migrator m,
+    TableInfo table,
+    GeneratedColumn column,
+  ) async {
+    final existingColumns =
+        await customSelect('PRAGMA table_info(${table.actualTableName});').get();
+    final alreadyExists = existingColumns.any((row) => row.read<String>('name') == column.name);
+    if (!alreadyExists) {
+      await m.addColumn(table, column);
+    }
+  }
+
   @override
   MigrationStrategy get migration => MigrationStrategy(
         beforeOpen: (details) async {
@@ -395,12 +414,10 @@ class MainDatabase extends _$MainDatabase {
             );
           }
           if (from < 19) {
-            await m.addColumn(songs, songs.lyrics);
-            await m.alterTable(TableMigration(songs));
+            await _addColumnIfMissing(m, songs, songs.lyrics);
           }
           if (from < 20) {
-            await m.addColumn(songs, songs.syncedLyrics);
-            await m.alterTable(TableMigration(songs));
+            await _addColumnIfMissing(m, songs, songs.syncedLyrics);
           }
           if (from < 21) {
             // Make room at the top for the "What's new" widget. Shift in

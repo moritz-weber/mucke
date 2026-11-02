@@ -37,6 +37,15 @@ class ReleaseNote {
 /// The texts are intentionally not localized.
 const List<ReleaseNote> RELEASE_NOTES = [
   ReleaseNote(
+    version: '1.7.1',
+    date: '2026-11-02',
+    sections: [
+      ReleaseNoteSection(ReleaseNoteCategory.fixed, [
+        'Migration from earlier versions was broken.',
+      ]),
+    ],
+  ),
+  ReleaseNote(
     version: '1.7.0',
     date: '2026-10-29',
     sections: [

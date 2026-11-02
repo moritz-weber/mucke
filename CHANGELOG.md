@@ -1,3 +1,7 @@
+## 1.7.1
+
+- Fix critical database migration bug.
+
 ## 1.7.0
 
 - Added Estonian translation.
