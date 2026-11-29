@@ -77,6 +77,17 @@ class AudioPlayerRepositoryImpl implements AudioPlayerRepository {
     _stateSubject.value.currentIndex,
   )..connect();
 
+  /// The song the player is currently on, including personalization data.
+  ///
+  /// Seeded with `null` until the first real song is emitted, so consumers that
+  /// await the first song (e.g. `currentSongStream.first`) do not see the
+  /// songless initial snapshot. Late subscribers replay the latest song.
+  late final ValueStream<Song?> _currentSongStream =
+      ValueConnectableStream<Song?>.seeded(
+    stateStream.skip(1).map((state) => state.currentSong).distinct(),
+    null,
+  )..connect();
+
   /// Monotonic token identifying the transition that produced the latest snapshot.
   int _stateRevision = 0;
 
@@ -142,12 +153,7 @@ class AudioPlayerRepositoryImpl implements AudioPlayerRepository {
   ValueStream<int?> get currentIndexStream => _currentIndexStream;
 
   @override
-  Stream<Song?> get currentSongStream => stateStream
-      .map((state) => state.currentSong)
-      .distinct()
-      // the seeded initial snapshot carries no song; consumers that await the
-      // first song (e.g. `currentSongStream.first`) must not see it
-      .skipWhile((song) => song == null);
+  ValueStream<Song?> get currentSongStream => _currentSongStream;
 
   @override
   Stream<PlaybackEvent> get playbackEventStream => _audioPlayerDataSource.playbackEventStream;

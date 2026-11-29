@@ -6,7 +6,6 @@ import 'package:text_scroll/text_scroll.dart';
 
 import '../../domain/entities/song.dart';
 import '../state/audio_store.dart';
-import '../state/current_song_store.dart';
 import '../theming.dart';
 import '../widgets/album_art_swipe.dart';
 import '../widgets/album_background.dart';
@@ -65,7 +64,7 @@ class CurrentlyPlayingPage extends StatelessWidget {
                     Observer(
                       // song title, artist, album, and lyrics button
                       builder: (BuildContext context) {
-                        final Song? song = audioStore.currentSong;
+                        final Song? song = audioStore.structuralCurrentSong;
 
                         if (song == null) return Container();
                         return Padding(
@@ -131,7 +130,7 @@ class CurrentlyPlayingPage extends StatelessWidget {
                     ),
                     Observer(
                       builder: (BuildContext context) {
-                        final Song? song = audioStore.currentSong;
+                        final Song? song = audioStore.structuralCurrentSong;
                         final bool showLyrics = audioStore.showLyrics;
                         return SizedBox(
                           width: double.infinity,
@@ -196,9 +195,9 @@ class CurrentlyPlayingPage extends StatelessWidget {
   }
 
   Future<void> _openMoreMenu(BuildContext context) async {
-    final CurrentSongStore currentSongStore = GetIt.I<CurrentSongStore>();
+    final AudioStore audioStore = GetIt.I<AudioStore>();
 
-    final song = currentSongStore.song;
+    final song = audioStore.updatingCurrentSong;
     if (song == null) return;
 
     showModalBottomSheet(

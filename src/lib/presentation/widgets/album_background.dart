@@ -33,10 +33,10 @@ class _AlbumBackgroundState extends State<AlbumBackground> {
   void initState() {
     super.initState();
 
-    _setBackgroundWidget(audioStore.currentSong);
+    _setBackgroundWidget(audioStore.structuralCurrentSong);
 
     _songReaction = reaction<Song?>(
-      (_) => audioStore.currentSong,
+      (_) => audioStore.structuralCurrentSong,
       _setBackgroundWidget,
     );
   }

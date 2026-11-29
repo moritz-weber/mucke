@@ -42,7 +42,6 @@ import 'domain/usecases/shuffle_all.dart';
 import 'presentation/state/album_page_store.dart';
 import 'presentation/state/artist_page_store.dart';
 import 'presentation/state/audio_store.dart';
-import 'presentation/state/current_song_store.dart';
 import 'presentation/state/export_store.dart';
 import 'presentation/state/history_store.dart';
 import 'presentation/state/home_page_store.dart';
@@ -116,12 +115,6 @@ Future<void> setupGetIt() async {
       playSongs: getIt(),
       seekToNext: getIt(),
       shuffleAll: getIt(),
-    ),
-  );
-  getIt.registerLazySingleton<CurrentSongStore>(
-    () => CurrentSongStore(
-      audioStore: getIt(),
-      musicDataInfoRepository: getIt(),
     ),
   );
   getIt.registerLazySingleton<NavigationStore>(

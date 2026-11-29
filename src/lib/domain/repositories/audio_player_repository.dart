@@ -29,7 +29,17 @@ abstract class AudioPlayerInfoRepository {
 
   /// The index of the current song, projected from [stateStream].
   ValueStream<int?> get currentIndexStream;
-  Stream<Song?> get currentSongStream;
+
+  /// The song the player is currently on, including personalization data.
+  ///
+  /// Projected from [stateStream] and deduped on [Song] equality, so a
+  /// personalization edit for the current song is emitted even though the
+  /// structural snapshot is unchanged. Seeded with `null` until the first real
+  /// song; late subscribers replay the latest value.
+  ///
+  /// Note that `Song` equality does not include lyrics, album art and color:
+  /// edits touching only those fields are not emitted.
+  ValueStream<Song?> get currentSongStream;
   Stream<PlaybackEvent> get playbackEventStream;
   Stream<bool> get playingStream;
   Stream<Duration> get positionStream;
