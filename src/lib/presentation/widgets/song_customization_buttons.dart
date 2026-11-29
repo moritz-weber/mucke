@@ -4,7 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:mucke/l10n/localizations.dart';
 
 import '../../domain/entities/song.dart';
-import '../state/audio_store.dart';
+import '../state/current_song_store.dart';
 import '../state/music_data_store.dart';
 import '../theming.dart';
 import '../utils.dart';
@@ -16,11 +16,11 @@ class SongCustomizationButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AudioStore audioStore = GetIt.I<AudioStore>();
+    final CurrentSongStore currentSongStore = GetIt.I<CurrentSongStore>();
 
     return Observer(
       builder: (BuildContext context) {
-        final Song? song = audioStore.currentSong;
+        final Song? song = currentSongStore.song;
 
         if (song == null) {
           return Container();
@@ -60,7 +60,7 @@ class SongCustomizationButtons extends StatelessWidget {
 
   void _editLinks(BuildContext context) {
     final MusicDataStore musicDataStore = GetIt.I<MusicDataStore>();
-    final AudioStore audioStore = GetIt.I<AudioStore>();
+    final CurrentSongStore currentSongStore = GetIt.I<CurrentSongStore>();
 
     showModalBottomSheet(
       context: context,
@@ -70,7 +70,7 @@ class SongCustomizationButtons extends StatelessWidget {
       builder: (context) => MyBottomSheet(
         widgets: [
           Observer(builder: (context) {
-            final song = audioStore.currentSong;
+            final song = currentSongStore.song;
             if (song == null) return Container();
             final firstLast = musicDataStore.isSongFirstLast(song);
             return FutureBuilder(
@@ -90,7 +90,7 @@ class SongCustomizationButtons extends StatelessWidget {
                 });
           }),
           Observer(builder: (context) {
-            final song = audioStore.currentSong;
+            final song = currentSongStore.song;
             if (song == null) return Container();
             final firstLast = musicDataStore.isSongFirstLast(song);
             return FutureBuilder(
@@ -116,7 +116,7 @@ class SongCustomizationButtons extends StatelessWidget {
 
   void _editBlockLevel(BuildContext context) {
     final MusicDataStore musicDataStore = GetIt.I<MusicDataStore>();
-    final AudioStore audioStore = GetIt.I<AudioStore>();
+    final CurrentSongStore currentSongStore = GetIt.I<CurrentSongStore>();
 
     const TextStyle _active = TextStyle(color: Colors.white);
     const TextStyle _inactive = TextStyle(color: Colors.white54);
@@ -138,7 +138,7 @@ class SongCustomizationButtons extends StatelessWidget {
           descriptions.length,
           (index) => Observer(
             builder: (BuildContext context) {
-              final song = audioStore.currentSong;
+              final song = currentSongStore.song;
               if (song == null) return Container();
               return ListTile(
                 title: Text(

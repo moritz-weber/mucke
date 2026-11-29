@@ -6,6 +6,7 @@ import 'package:text_scroll/text_scroll.dart';
 
 import '../../domain/entities/song.dart';
 import '../state/audio_store.dart';
+import '../state/current_song_store.dart';
 import '../theming.dart';
 import '../widgets/album_art_swipe.dart';
 import '../widgets/album_background.dart';
@@ -195,9 +196,9 @@ class CurrentlyPlayingPage extends StatelessWidget {
   }
 
   Future<void> _openMoreMenu(BuildContext context) async {
-    final AudioStore audioStore = GetIt.I<AudioStore>();
+    final CurrentSongStore currentSongStore = GetIt.I<CurrentSongStore>();
 
-    final song = audioStore.currentSong;
+    final song = currentSongStore.song;
     if (song == null) return;
 
     showModalBottomSheet(
