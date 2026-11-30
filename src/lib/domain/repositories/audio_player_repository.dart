@@ -18,6 +18,10 @@ abstract class AudioPlayerInfoRepository {
   /// The individual `*Stream` projections below are kept for consumers that only
   /// care about a single field; new code that needs more than one structural field
   /// should read them from one snapshot here instead.
+  ///
+  /// Snapshot equality includes the [Song] content of the queue, so consumers
+  /// deduping on the snapshot (e.g. `.distinct()`, MobX `reportWrite`) are
+  /// notified when a song attribute such as the like count changes.
   ValueStream<AudioPlayerState> get stateStream;
 
   ValueStream<ShuffleMode> get shuffleModeStream;
