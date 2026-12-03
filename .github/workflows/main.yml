@@ -34,7 +34,7 @@ jobs:
     - run: echo "$GITHUB_WORKSPACE/src/.flutter/bin" >> "$GITHUB_PATH"
     - run: flutter doctor -v
     - run: flutter pub get
-    - run: sed -i -e 's/-Wl,/-Wl,--build-id=none,/' ${PUB_CACHE}/hosted/*/jni-*/src/CMakeLists.txt
+    - run: sed -i -e 's/-Wl,/-Wl,--build-id=none,/' "${PUB_CACHE:-$HOME/.pub-cache}"/hosted/*/jni-*/src/CMakeLists.txt
     - if: startsWith(github.ref, 'refs/tags')
       run: flutter build apk --split-per-abi --flavor github
     - if: ${{ !startsWith(github.ref, 'refs/tags') }}
