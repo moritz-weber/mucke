@@ -1,0 +1,1 @@
+- Fix broken like button for queued songs.

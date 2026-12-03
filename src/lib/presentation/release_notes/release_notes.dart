@@ -37,6 +37,15 @@ class ReleaseNote {
 /// The texts are intentionally not localized.
 const List<ReleaseNote> RELEASE_NOTES = [
   ReleaseNote(
+    version: '1.7.2',
+    date: '2026-12-03',
+    sections: [
+      ReleaseNoteSection(ReleaseNoteCategory.fixed, [
+        'Like button (and other cusomtizations) did not work for queued songs.',
+      ]),
+    ],
+  ),
+  ReleaseNote(
     version: '1.7.1',
     date: '2026-11-02',
     sections: [

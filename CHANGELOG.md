@@ -1,3 +1,7 @@
+## 1.7.2
+
+- Fix like button not working (#212) among other updating issues for currently loaded songs.
+
 ## 1.7.1
 
 - Fix critical database migration bug.
