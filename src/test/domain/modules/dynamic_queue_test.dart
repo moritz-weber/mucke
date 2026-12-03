@@ -7,6 +7,7 @@ import 'package:mucke/domain/entities/shuffle_mode.dart';
 import 'package:mucke/domain/modules/dynamic_queue.dart';
 import 'package:mucke/domain/repositories/music_data_repository.dart';
 import 'package:mucke/system/models/queue_item_model.dart';
+import 'package:mucke/system/models/song_model.dart';
 
 import '../../data/beartooth_aggressive.dart';
 import '../../data/in_flames_clayman.dart';
@@ -114,6 +115,154 @@ void main() {
         // assert
         expect(sut.queueItemsStream.value, [QueueItem(song1, originalIndex: 0, isAvailable: true)]);
         expect(sut.queue, [song1]);
+      },
+    );
+  });
+
+  group('onSongsUpdated', () {
+    final song1Model = SongModel(
+      title: song1.title,
+      album: song1.album,
+      albumId: song1.albumId,
+      artist: song1.artist,
+      path: song1.path,
+      duration: song1.duration,
+      blockLevel: song1.blockLevel,
+      discNumber: song1.discNumber,
+      next: song1.next,
+      previous: song1.previous,
+      trackNumber: song1.trackNumber,
+      likeCount: song1.likeCount,
+      playCount: song1.playCount,
+      timeAdded: song1.timeAdded,
+      lastModified: DateTime(2020),
+    );
+
+    test(
+      'should replace the song in the queue by path and return true',
+      () async {
+        // arrange
+        final tAvailableSongs = <QueueItem>[
+          QueueItemModel(song1Model, originalIndex: 0, isAvailable: true),
+          QueueItemModel(
+            song1Model,
+            originalIndex: 1,
+            isAvailable: true,
+          ),
+        ];
+        sut.init(tAvailableSongs, tAvailableSongs, MockPlayable());
+
+        final rescanned = song1Model.copyWith(lyrics: 'some lyrics');
+
+        // act
+        final changed = sut.onSongsUpdated({rescanned.path: rescanned});
+
+        // assert
+        expect(changed, isTrue);
+        expect(sut.queue.first, rescanned);
+        expect(sut.queueItemsStream.value.first.song.lyrics, 'some lyrics');
+        expect(
+          sut.availableSongsStream.value.first.song.lyrics,
+          'some lyrics',
+        );
+      },
+    );
+
+    test(
+      'should return false when no queued song is affected',
+      () async {
+        // arrange
+        final tAvailableSongs = <QueueItem>[
+          QueueItemModel(song1Model, originalIndex: 0, isAvailable: true),
+        ];
+        sut.init(tAvailableSongs, tAvailableSongs, MockPlayable());
+
+        // act
+        final changed = sut.onSongsUpdated({song2.path: song2});
+
+        // assert
+        expect(changed, isFalse);
+      },
+    );
+  });
+
+  group('removeSongs', () {
+    final song1Model = SongModel(
+      title: song1.title,
+      album: song1.album,
+      albumId: song1.albumId,
+      artist: song1.artist,
+      path: song1.path,
+      duration: song1.duration,
+      blockLevel: song1.blockLevel,
+      discNumber: song1.discNumber,
+      next: song1.next,
+      previous: song1.previous,
+      trackNumber: song1.trackNumber,
+      likeCount: song1.likeCount,
+      playCount: song1.playCount,
+      timeAdded: song1.timeAdded,
+      lastModified: DateTime(2020),
+    );
+    final song2Model = SongModel(
+      title: song2.title,
+      album: song2.album,
+      albumId: song2.albumId,
+      artist: song2.artist,
+      path: song2.path,
+      duration: song2.duration,
+      blockLevel: song2.blockLevel,
+      discNumber: song2.discNumber,
+      next: song2.next,
+      previous: song2.previous,
+      trackNumber: song2.trackNumber,
+      likeCount: song2.likeCount,
+      playCount: song2.playCount,
+      timeAdded: song2.timeAdded,
+      lastModified: DateTime(2020),
+    );
+
+    test(
+      'should remove the song from queue and available songs and return true',
+      () async {
+        // arrange
+        final tQueue = <QueueItem>[
+          QueueItemModel(song1Model, originalIndex: 0, isAvailable: true),
+          QueueItemModel(song2Model, originalIndex: 1, isAvailable: true),
+        ];
+        final tAvailableSongs = <QueueItem>[
+          QueueItemModel(song1Model, originalIndex: 0, isAvailable: true),
+          QueueItemModel(song2Model, originalIndex: 1, isAvailable: true),
+        ];
+        sut.init(tQueue, tAvailableSongs, MockPlayable());
+
+        // act
+        final changed = sut.removeSongs({song1.path});
+
+        // assert
+        expect(changed, isTrue);
+        expect(sut.queue, [song2Model]);
+        expect(sut.availableSongs, [song2Model]);
+        expect(sut.availableSongsStream.value.first.originalIndex, 0);
+      },
+    );
+
+    test(
+      'should return false when no queued song is affected',
+      () async {
+        // arrange
+        final tQueue = <QueueItem>[
+          QueueItemModel(song1Model, originalIndex: 0, isAvailable: true),
+        ];
+        sut.init(tQueue, tQueue, MockPlayable());
+
+        // act
+        final changed = sut.removeSongs({song2.path});
+
+        // assert
+        expect(changed, isFalse);
+        expect(sut.queue, [song1Model]);
+        expect(sut.availableSongs, [song1Model]);
       },
     );
   });

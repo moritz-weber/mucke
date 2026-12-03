@@ -106,7 +106,7 @@ class MusicDataDao extends DatabaseAccessor<MainDatabase>
   }
 
   @override
-  Future<void> insertSongs(List<SongModel> songModels) async {
+  Future<List<String>> insertSongs(List<SongModel> songModels) async {
     final List<SongModel> deletedSongs = [];
 
     transaction(() async {
@@ -138,6 +138,8 @@ class MusicDataDao extends DatabaseAccessor<MainDatabase>
     albumSet.forEach(_deleteAlbumIfEmpty);
     // delete artists without albums
     artistSet.forEach(_deleteArtistIfEmpty);
+
+    return deletedSongs.map((song) => song.path).toList();
   }
 
   @override

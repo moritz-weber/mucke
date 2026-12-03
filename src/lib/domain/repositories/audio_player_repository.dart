@@ -89,5 +89,9 @@ abstract class AudioPlayerRepository extends AudioPlayerInfoRepository {
 
   /// Current scope: update song information in queue, don't affect playback/queue.
   Future<void> updateSongs(Map<String, Song> songs);
+
+  /// Remove the songs with the given paths from queue and available songs.
+  /// Used for songs blocked with delete and for songs whose files disappeared
+  /// from disk (detected by a rescan).
   Future<void> removeBlockedSongs(List<String> paths);
 }

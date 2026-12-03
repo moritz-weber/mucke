@@ -98,4 +98,29 @@ void main() {
 
     expect(state(true), isNot(state(false)));
   });
+  test('a lyrics change changes equality', () {
+    AudioPlayerState state(Song song) => AudioPlayerState(
+          queue: [QueueItem(song, originalIndex: 0, isAvailable: true)],
+          currentIndex: 0,
+          shuffleMode: ShuffleMode.none,
+          loopMode: LoopMode.off,
+          playable: null,
+          revision: 1,
+        );
+
+    expect(state(song1), isNot(state(song1WithLyrics)));
+  });
+
+  test('a cover change changes equality', () {
+    AudioPlayerState state(Song song) => AudioPlayerState(
+          queue: [QueueItem(song, originalIndex: 0, isAvailable: true)],
+          currentIndex: 0,
+          shuffleMode: ShuffleMode.none,
+          loopMode: LoopMode.off,
+          playable: null,
+          revision: 1,
+        );
+
+    expect(state(song1), isNot(state(song1WithCover)));
+  });
 }

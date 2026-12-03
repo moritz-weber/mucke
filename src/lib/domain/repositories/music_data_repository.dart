@@ -17,6 +17,15 @@ abstract class MusicDataInfoRepository {
   Stream<Map<String, Song>> get songUpdateStream;
   Stream<List<String>> get songRemovalStream;
 
+  /// Song attribute changes written by the scanner (lyrics, cover, color, ...).
+  ///
+  /// Emitted once per completed scan, keyed by path like [songUpdateStream].
+  /// These updates do not go through [songUpdateStream]: scanner runs are not
+  /// user edits, and `songUpdateStream` implies apply-before-DB-write
+  /// semantics (UI first, persistence after) which a long-running scan would
+  /// violate.
+  Stream<Map<String, Song>> get songScanUpdateStream;
+
   Future<Song> getSongByPath(String path);
   Stream<Song> getSongStream(String path);
   Stream<List<Song>> get songsStream;

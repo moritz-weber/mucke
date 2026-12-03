@@ -18,7 +18,11 @@ abstract class MusicDataSource {
   Stream<List<ArtistModel>> get artistStream;
 
   Future<void> updateSongs(List<SongModel> songModels);
-  Future<void> insertSongs(List<SongModel> songModels);
+
+  /// Inserts scanned songs and returns the paths of songs that were in the
+  /// database but are not part of [songModels] (i.e. their files are gone).
+  /// Those rows are deleted by this call.
+  Future<List<String>> insertSongs(List<SongModel> songModels);
 
   Future<void> insertAlbums(List<AlbumModel> albumModels);
   Future<void> deleteAllAlbums();

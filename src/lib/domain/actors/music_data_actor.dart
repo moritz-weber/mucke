@@ -8,6 +8,7 @@ class MusicDataActor {
     this._musicDataRepository,
   ) {
     _musicDataRepository.songUpdateStream.listen(_handleSongUpdate);
+    _musicDataRepository.songScanUpdateStream.listen(_handleSongUpdate);
     _musicDataRepository.songRemovalStream.listen(_handleSongRemoval);
   }
 
