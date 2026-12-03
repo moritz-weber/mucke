@@ -15,6 +15,13 @@ import 'song.dart';
 ///
 /// High-frequency **transport** state (position, playing) is deliberately not
 /// part of this snapshot as it updates too often.
+///
+/// Equality includes the [Song] content of the queue items, so a
+/// personalization edit of a queued song produces a state that is *not*
+/// equal to the previous one. Consumers deduping on this equality
+/// (`.distinct()` on [state] streams, MobX `reportWrite` on
+/// `AudioStore.state`) therefore fire on song attribute changes and not only
+/// on path/structure changes.
 class AudioPlayerState extends Equatable {
   const AudioPlayerState({
     required this.queue,
@@ -71,6 +78,11 @@ class AudioPlayerState extends Equatable {
   @override
   List<Object?> get props => [
         queue,
+        // The songs behind the queue items, so a personalization edit (like
+        // count, play count, block level, links) of any queued song changes
+        // equality and notifies observers. [QueueItem.==] itself stays
+        // content-blind because it is used to *locate* items in the queue.
+        queue.map((item) => item.song),
         currentIndex,
         shuffleMode,
         loopMode,

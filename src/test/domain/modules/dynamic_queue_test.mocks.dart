@@ -113,6 +113,14 @@ class MockMusicDataRepository extends _i1.Mock
       ) as _i6.Stream<List<String>>);
 
   @override
+  _i6.Stream<Map<String, _i4.Song>> get songScanUpdateStream =>
+      (super.noSuchMethod(
+        Invocation.getter(#songScanUpdateStream),
+        returnValue: _i6.Stream<Map<String, _i4.Song>>.empty(),
+        returnValueForMissingStub: _i6.Stream<Map<String, _i4.Song>>.empty(),
+      ) as _i6.Stream<Map<String, _i4.Song>>);
+
+  @override
   _i6.Stream<List<_i4.Song>> get songsStream => (super.noSuchMethod(
         Invocation.getter(#songsStream),
         returnValue: _i6.Stream<List<_i4.Song>>.empty(),

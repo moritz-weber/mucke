@@ -18,6 +18,10 @@ abstract class AudioPlayerInfoRepository {
   /// The individual `*Stream` projections below are kept for consumers that only
   /// care about a single field; new code that needs more than one structural field
   /// should read them from one snapshot here instead.
+  ///
+  /// Snapshot equality includes the [Song] content of the queue, so consumers
+  /// deduping on the snapshot (e.g. `.distinct()`, MobX `reportWrite`) are
+  /// notified when a song attribute such as the like count changes.
   ValueStream<AudioPlayerState> get stateStream;
 
   ValueStream<ShuffleMode> get shuffleModeStream;
@@ -29,7 +33,17 @@ abstract class AudioPlayerInfoRepository {
 
   /// The index of the current song, projected from [stateStream].
   ValueStream<int?> get currentIndexStream;
-  Stream<Song?> get currentSongStream;
+
+  /// The song the player is currently on, including personalization data.
+  ///
+  /// Projected from [stateStream] and deduped on [Song] equality, so a
+  /// personalization edit for the current song is emitted even though the
+  /// structural snapshot is unchanged. Seeded with `null` until the first real
+  /// song; late subscribers replay the latest value.
+  ///
+  /// Note that `Song` equality does not include lyrics, album art and color:
+  /// edits touching only those fields are not emitted.
+  ValueStream<Song?> get currentSongStream;
   Stream<PlaybackEvent> get playbackEventStream;
   Stream<bool> get playingStream;
   Stream<Duration> get positionStream;
@@ -75,5 +89,9 @@ abstract class AudioPlayerRepository extends AudioPlayerInfoRepository {
 
   /// Current scope: update song information in queue, don't affect playback/queue.
   Future<void> updateSongs(Map<String, Song> songs);
+
+  /// Remove the songs with the given paths from queue and available songs.
+  /// Used for songs blocked with delete and for songs whose files disappeared
+  /// from disk (detected by a rescan).
   Future<void> removeBlockedSongs(List<String> paths);
 }

@@ -67,11 +67,14 @@ class _LyricsPageState extends State<LyricsPage> {
         child: SingleChildScrollView(
           controller: controller,
           padding: const EdgeInsets.symmetric(horizontal: HORIZONTAL_PADDING, vertical: 28.0),
-          child: Text(
-            song.plainLyrics ?? '',
-            style: const TextStyle(
-              fontSize: 18.0,
-              height: 1.5,
+          child: SizedBox(
+            width: double.infinity,
+            child: Text(
+              song.plainLyrics ?? '',
+              style: const TextStyle(
+                fontSize: 18.0,
+                height: 1.5,
+              ),
             ),
           ),
         ),

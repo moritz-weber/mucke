@@ -44,6 +44,7 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
   final PlaylistDataSource _playlistDataSource;
 
   final BehaviorSubject<Map<String, Song>> _songUpdateSubject = BehaviorSubject();
+  final BehaviorSubject<Map<String, Song>> _songScanUpdateSubject = BehaviorSubject();
   final BehaviorSubject<List<String>> _songRemovalSubject = BehaviorSubject();
   final BehaviorSubject<List<Song>> _songSubject = BehaviorSubject();
   final Stream _minuteStream = Stream.periodic(const Duration(minutes: 1));
@@ -55,6 +56,9 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
 
   @override
   Stream<Map<String, Song>> get songUpdateStream => _songUpdateSubject.stream;
+
+  @override
+  Stream<Map<String, Song>> get songScanUpdateStream => _songScanUpdateSubject.stream;
 
   @override
   ValueStream<Album?> get albumOfDayStream => _albumOfDaySubject.stream;
@@ -130,8 +134,19 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
     if (artists.isNotEmpty || albums.isNotEmpty || songs.isNotEmpty) {
       await _updateArtists(artists);
       await _updateAlbums(albums);
-      await _musicDataSource.insertSongs(songs);
+      final removedPaths = await _musicDataSource.insertSongs(songs);
       await _musicDataSource.cleanupDatabase();
+
+      // Notify the player layer with the scanned rows, so queued songs pick up
+      // scanner-written changes.
+      final scanned = {
+        for (final song in songs) song.path: song as Song,
+      };
+      if (scanned.isNotEmpty) _songScanUpdateSubject.add(scanned);
+
+      // Songs whose files disappeared are already deleted from the database at
+      // this point; notify the player to remove them from the queue if needed.
+      if (removedPaths.isNotEmpty) _songRemovalSubject.add(removedPaths);
     }
 
     _log.fine('updateDatabase finished');

@@ -64,6 +64,10 @@ class Song extends Equatable {
   String? get plainLyrics =>
       hasSyncedLyrics ? syncedLyrics!.toString() : lyrics;
 
+  /// All user-visible attributes, so content-aware dedup layers (snapshot
+  /// equality, `.distinct()` on projected streams) also fire on
+  /// scanner-written changes (lyrics, cover, color, duration) and not only on
+  /// personalization edits.
   @override
   List<Object?> get props => [
         path,
@@ -71,11 +75,19 @@ class Song extends Equatable {
         album,
         artist,
         year,
+        duration,
+        albumId,
+        discNumber,
+        trackNumber,
         blockLevel,
         next,
         previous,
         likeCount,
         playCount,
         timeAdded,
+        albumArtPath,
+        color,
+        lyrics,
+        syncedLyrics,
       ];
 }

@@ -50,3 +50,39 @@ final Song song3 = Song(
   timeAdded: DateTime(2010),
   trackNumber: 7,
 );
+
+final Song song1WithLyrics = Song(
+  album: song1.album,
+  albumId: song1.albumId,
+  artist: song1.artist,
+  blockLevel: song1.blockLevel,
+  duration: song1.duration,
+  path: song1.path,
+  title: song1.title,
+  likeCount: song1.likeCount,
+  playCount: song1.playCount,
+  discNumber: song1.discNumber,
+  next: song1.next,
+  previous: song1.previous,
+  timeAdded: song1.timeAdded,
+  trackNumber: song1.trackNumber,
+  lyrics: 'some lyrics',
+);
+
+final Song song1WithCover = Song(
+  album: song1.album,
+  albumId: song1.albumId,
+  artist: song1.artist,
+  blockLevel: song1.blockLevel,
+  duration: song1.duration,
+  path: song1.path,
+  title: song1.title,
+  likeCount: song1.likeCount,
+  playCount: song1.playCount,
+  discNumber: song1.discNumber,
+  next: song1.next,
+  previous: song1.previous,
+  timeAdded: song1.timeAdded,
+  trackNumber: song1.trackNumber,
+  albumArtPath: '/path/to/cover.jpg',
+);

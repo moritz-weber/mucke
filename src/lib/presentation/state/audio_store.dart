@@ -98,6 +98,10 @@ abstract class _AudioStore with Store {
     state = next;
   }
 
+  /// The song the player is currently on.
+  ///
+  /// Derived from [state], updated on every [state] change.
+  /// This includes changes to likes, blocks, etc.
   @computed
   Song? get currentSong => state.currentSong;
 
