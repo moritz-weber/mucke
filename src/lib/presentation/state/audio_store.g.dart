@@ -9,20 +9,13 @@ part of 'audio_store.dart';
 // ignore_for_file: non_constant_identifier_names, unnecessary_brace_in_string_interps, unnecessary_lambdas, prefer_expression_function_bodies, lines_longer_than_80_chars, avoid_as, avoid_annotating_with_dynamic, no_leading_underscores_for_local_identifiers
 
 mixin _$AudioStore on _AudioStore, Store {
-  Computed<Song?>? _$structuralCurrentSongComputed;
+  Computed<Song?>? _$currentSongComputed;
 
   @override
-  Song? get structuralCurrentSong => (_$structuralCurrentSongComputed ??=
-          Computed<Song?>(() => super.structuralCurrentSong,
-              name: '_AudioStore.structuralCurrentSong'))
-      .value;
-  Computed<Song?>? _$updatingCurrentSongComputed;
-
-  @override
-  Song? get updatingCurrentSong => (_$updatingCurrentSongComputed ??=
-          Computed<Song?>(() => super.updatingCurrentSong,
-              name: '_AudioStore.updatingCurrentSong'))
-      .value;
+  Song? get currentSong =>
+      (_$currentSongComputed ??= Computed<Song?>(() => super.currentSong,
+              name: '_AudioStore.currentSong'))
+          .value;
   Computed<int?>? _$currentIndexComputed;
 
   @override
@@ -105,29 +98,6 @@ mixin _$AudioStore on _AudioStore, Store {
   set state(AudioPlayerState value) {
     _$stateAtom.reportWrite(value, super.state, () {
       super.state = value;
-    });
-  }
-
-  late final _$updatingCurrentSongStreamAtom =
-      Atom(name: '_AudioStore.updatingCurrentSongStream', context: context);
-
-  @override
-  ObservableStream<Song?> get updatingCurrentSongStream {
-    _$updatingCurrentSongStreamAtom.reportRead();
-    return super.updatingCurrentSongStream;
-  }
-
-  bool _updatingCurrentSongStreamIsInitialized = false;
-
-  @override
-  set updatingCurrentSongStream(ObservableStream<Song?> value) {
-    _$updatingCurrentSongStreamAtom.reportWrite(
-        value,
-        _updatingCurrentSongStreamIsInitialized
-            ? super.updatingCurrentSongStream
-            : null, () {
-      super.updatingCurrentSongStream = value;
-      _updatingCurrentSongStreamIsInitialized = true;
     });
   }
 
@@ -251,12 +221,10 @@ mixin _$AudioStore on _AudioStore, Store {
   String toString() {
     return '''
 state: ${state},
-updatingCurrentSongStream: ${updatingCurrentSongStream},
 playingStream: ${playingStream},
 currentPositionStream: ${currentPositionStream},
 showLyrics: ${showLyrics},
-structuralCurrentSong: ${structuralCurrentSong},
-updatingCurrentSong: ${updatingCurrentSong},
+currentSong: ${currentSong},
 currentIndex: ${currentIndex},
 queue: ${queue},
 queueLength: ${queueLength},

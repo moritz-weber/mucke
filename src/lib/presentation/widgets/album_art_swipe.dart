@@ -41,7 +41,7 @@ class _AlbumArtSwipeState extends State<AlbumArtSwipe> {
     controller = PageController(initialPage: audioStore.currentIndex ?? 0);
 
     _queue = audioStore.state.queue;
-    _currentSongPath = audioStore.structuralCurrentSong?.path;
+    _currentSongPath = audioStore.currentSong?.path;
 
     _stateReaction = reaction<AudioPlayerState>(
       (_) => audioStore.state,

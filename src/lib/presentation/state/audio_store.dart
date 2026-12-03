@@ -98,29 +98,12 @@ abstract class _AudioStore with Store {
     state = next;
   }
 
-  /// The current song as part of the structural snapshot.
+  /// The song the player is currently on.
   ///
-  /// Deduped on [AudioPlayerState] equality, so it does **not** emit on
-  /// personalization edits (like count, play count, block level, links).
-  /// Consumers that render song identity or non-personalized fields should
-  /// read this; consumers that render personalization data need
-  /// [updatingCurrentSong].
+  /// Derived from [state], updated on every [state] change.
+  /// This includes changes to likes, blocks, etc.
   @computed
-  Song? get structuralCurrentSong => state.currentSong;
-
-  /// The current song, kept fresh on personalization edits.
-  ///
-  /// Fed from [AudioPlayerRepository.currentSongStream], which projects the
-  /// structural snapshot and dedupes on [Song] equality, so a like, play count,
-  /// block level or link edit for the current song emits here even though the
-  /// structural snapshot does not change. The stream is seeded, so this is
-  /// correct for late subscribers.
-  @observable
-  late ObservableStream<Song?> updatingCurrentSongStream =
-      _audioPlayerRepository.currentSongStream.asObservable();
-
-  @computed
-  Song? get updatingCurrentSong => updatingCurrentSongStream.value;
+  Song? get currentSong => state.currentSong;
 
   @computed
   int? get currentIndex => state.currentIndex;
