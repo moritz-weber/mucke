@@ -50,7 +50,6 @@ class LocalMusicFetcherImpl implements LocalMusicFetcher {
 
   @override
   Future<LibraryScanResult> getLocalMusic({bool force = false}) async {
-    // FIXME: it seems that songs currently loaded in queue are not updated
     _fileNumSubject.add(null);
     _progressSubject.add(null);
     int scanCount = 0;

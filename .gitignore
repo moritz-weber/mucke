@@ -46,3 +46,5 @@ signing/github.jks
 src/android/key.properties
 missing-translations.txt
 src/devtools_options.yaml
+
+OBSOLETE/
