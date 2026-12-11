@@ -281,5 +281,46 @@
         }
     },
     "logFilesSaveFailed": "Échec de l'enregistrement des fichiers journaux !",
-    "disableBatteryDescription": "La désactivation de l'optimisation de la batterie peut résoudre d'éventuels problèmes liés aux notifications."
+    "disableBatteryDescription": "La désactivation de l'optimisation de la batterie peut résoudre d'éventuels problèmes liés aux notifications.",
+    "rescanAll": "Réanalyser tous les fichiers (lent)",
+    "scanSuccessful": "L'analyse de la bibliothèque est terminée.",
+    "scanPermissionDenied": "Une autorisation audio est requise pour analyser la bibliothèque.",
+    "scanErrorDetails": "Détails",
+    "scanFailures": "Échecs de l'analyse",
+    "scanFailureStage": "Scène",
+    "scanStageMetadata": "Métadonnées",
+    "scanStageAlbumArt": "Pochette d'album",
+    "scanStageAccentColor": "Couleur d'accentuation",
+    "scanStagePermission": "Autorisation",
+    "scanErrorMetadata": "Impossible de lire les métadonnées.",
+    "scanErrorAlbumArt": "La pochette de l'album n'a pas pu être lue.",
+    "scanErrorAccentColor": "La couleur d'accentuation n'a pas pu être générée.",
+    "scanErrorPermission": "L'autorisation audio a été refusée.",
+    "viewLyrics": "Afficher les paroles",
+    "whatsNew": "Quoi de neuf ?",
+    "whatsNewInVersion": "Nouveautés de la {version}",
+    "@whatsNewInVersion": {
+        "placeholders": {
+            "version": {
+                "type": "String",
+                "example": "1.6.0"
+            }
+        }
+    },
+    "whatsNewDescription": "Voici les modifications apportées à cette version.",
+    "autoDismissWhatsNew": "Fermer automatiquement",
+    "autoDismissWhatsNewDescription": "Masquer ce widget de la page d'accueil une fois que les notes de mise à jour ont été consultées.",
+    "dismiss": "Ignorer",
+    "releaseNoteAdded": "Nouveautés",
+    "releaseNoteChanged": "Modifications",
+    "releaseNoteFixed": "Corrections",
+    "scanFailed": "{count, plural, =1{1 échec de numérisation} other{{count} échecs de numérisation}}",
+    "@scanFailed": {
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "example": "3"
+            }
+        }
+    }
 }
