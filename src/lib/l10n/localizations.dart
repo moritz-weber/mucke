@@ -614,6 +614,12 @@ abstract class L10n {
   /// **'Customize Cover'**
   String get customizeCover;
 
+  /// No description provided for @resetCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Cover'**
+  String get resetCover;
+
   /// No description provided for @playbackMode.
   ///
   /// In en, this message translates to:
@@ -1219,6 +1225,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Error reading data file.'**
   String get errorReadData;
+
+  /// No description provided for @errorSetCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not set the cover image.'**
+  String get errorSetCover;
 
   /// No description provided for @createSmartlists.
   ///

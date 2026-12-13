@@ -277,6 +277,9 @@ class L10nEt extends L10n {
   String get customizeCover => 'Kohenda kaanepilti';
 
   @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Taasesituse režiim';
 
   @override
@@ -633,6 +636,9 @@ class L10nEt extends L10n {
 
   @override
   String get errorReadData => 'Viga andmefaili laadmisel.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Loo nutikaid esitusloendeid';

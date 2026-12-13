@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:rxdart/rxdart.dart';
 
 import '../entities/album.dart';
@@ -71,6 +73,26 @@ abstract class MusicDataInfoRepository {
 
 abstract class MusicDataRepository extends MusicDataInfoRepository {
   Future<ScanResult> updateDatabase({bool force = false});
+
+  /// Sets a user-provided cover image for [album].
+  ///
+  /// [imageBytes] are the raw bytes of the image the user picked. The image is
+  /// cropped to a square, downscaled and stored. The album and all
+  /// of its songs are updated to use the new cover, and the accent color is
+  /// regenerated.
+  Future<void> setAlbumCover(Album album, Uint8List imageBytes);
+
+  /// Restores the cover that the library scan found for [album], or removes the
+  /// cover if the scan did not find one.
+  Future<void> resetAlbumCover(Album album);
+
+  /// Deletes custom cover files that are no longer referenced by the database.
+  ///
+  /// Custom covers are not deleted when they are replaced, so that the UI keeps
+  /// showing them until the cover update reaches the album stream. This
+  /// housekeeping removes them afterwards; call it once on startup and
+  /// fire-and-forget after each cover change.
+  Future<void> cleanupCustomCovers();
 
   Future<void> setSongsBlockLevel(List<Song> songs, int blockLevel);
 

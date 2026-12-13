@@ -275,6 +275,9 @@ class L10nPl extends L10n {
   String get customizeCover => 'Dostosuj okładkę';
 
   @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Tryb odtwarzania';
 
   @override
@@ -634,6 +637,9 @@ class L10nPl extends L10n {
 
   @override
   String get errorReadData => 'Błąd przy odczycie pliku.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Utwórz inteligentne listy';

@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:get_it/get_it.dart';
@@ -6,6 +8,8 @@ import 'package:mucke/l10n/localizations.dart';
 
 import '../../domain/entities/album.dart';
 import '../../domain/entities/song.dart';
+import '../../domain/repositories/music_data_repository.dart';
+import '../../domain/usecases/set_album_cover.dart';
 import '../l10n_utils.dart';
 import '../state/album_page_store.dart';
 import '../state/audio_store.dart';
@@ -60,7 +64,9 @@ class _AlbumDetailsPageState extends State<AlbumDetailsPage> {
       body: Material(
         child: Observer(
           builder: (BuildContext context) {
-            final album = widget.album;
+            final album = musicDataStore.albumStream.value
+                    ?.firstWhereOrNull((a) => a.id == widget.album.id) ??
+                widget.album;
             final songs = store.albumSongStream.value ?? [];
             final artists = musicDataStore.artistStream.value ?? [];
             final totalDuration =
@@ -226,17 +232,75 @@ class _AlbumDetailsPageState extends State<AlbumDetailsPage> {
 
   void _openCover(BuildContext context) {
     final navStore = GetIt.I<NavigationStore>();
+    final musicDataStore = GetIt.I<MusicDataStore>();
 
     navStore.push(
       context,
       MaterialPageRoute<Widget>(
-        builder: (BuildContext coverContext) => AlbumCoverPage(
-          album: widget.album,
-          // TODO: open the image picker to change the album cover
-          onEditCover: () {},
+        builder: (BuildContext coverContext) => Observer(
+          builder: (BuildContext context) {
+            final album = musicDataStore.albumStream.value
+                    ?.firstWhereOrNull((a) => a.id == widget.album.id) ??
+                widget.album;
+
+            return AlbumCoverPage(
+              album: album,
+              onEditCover: () => _pickCoverImage(context, album),
+              onResetCover: () => _resetCover(context, album),
+            );
+          },
         ),
       ),
     );
+  }
+
+  Future<void> _pickCoverImage(BuildContext context, Album album) async {
+    final setAlbumCover = GetIt.I<SetAlbumCover>();
+
+    final picked = await FilePicker.pickFile(type: FileType.image);
+    if (picked == null) return;
+
+    try {
+      await setAlbumCover(album, await picked.readAsBytes());
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.error_rounded, color: RED),
+              const SizedBox(width: 16.0),
+              Expanded(child: Text(L10n.of(context)!.errorSetCover)),
+            ],
+          ),
+          duration: const Duration(seconds: 5),
+          showCloseIcon: true,
+        ),
+      );
+    }
+  }
+
+  Future<void> _resetCover(BuildContext context, Album album) async {
+    final musicDataRepository = GetIt.I<MusicDataRepository>();
+
+    try {
+      await musicDataRepository.resetAlbumCover(album);
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.error_rounded, color: RED),
+              const SizedBox(width: 16.0),
+              Expanded(child: Text(L10n.of(context)!.errorSetCover)),
+            ],
+          ),
+          duration: const Duration(seconds: 5),
+          showCloseIcon: true,
+        ),
+      );
+    }
   }
 
   List<List<Song>> _songsByDisc(List<Song> songs) {

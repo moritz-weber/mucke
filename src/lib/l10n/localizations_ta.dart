@@ -278,6 +278,9 @@ class L10nTa extends L10n {
   String get customizeCover => 'கவர் தனிப்பயனாக்கு';
 
   @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'பிளேபேக் பயன்முறை';
 
   @override
@@ -641,6 +644,9 @@ class L10nTa extends L10n {
 
   @override
   String get errorReadData => 'தரவு கோப்பைப் படிப்பதில் பிழை.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'அறிவுள்ள பட்டியல்களை உருவாக்கவும்';

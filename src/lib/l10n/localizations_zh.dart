@@ -271,6 +271,9 @@ class L10nZh extends L10n {
   String get customizeCover => '自定义封面';
 
   @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => '单曲循环模式';
 
   @override
@@ -617,6 +620,9 @@ class L10nZh extends L10n {
 
   @override
   String get errorReadData => '读取数据文件时出错。';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => '创建智能歌单';

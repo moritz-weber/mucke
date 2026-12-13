@@ -1,8 +1,11 @@
 import 'dart:collection';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
+
+import '../constants.dart';
 
 int? parseYear(String? yearString) {
   if (yearString == null || yearString == '') {
@@ -52,4 +55,70 @@ Color getBackgroundColor(img.Image image) {
 num colorWeight(Color color, int count) {
   final hslColor = HSLColor.fromColor(color);
   return count * pow(hslColor.saturation, 2) * (0.55 - (hslColor.lightness - 0.55).abs());
+}
+
+/// Crops [image] to a centered square and downscales it to at most
+/// [maxSize] pixels per side.
+img.Image squareCoverImage(img.Image image, {int maxSize = MAX_COVER_SIZE}) {
+  final side = min(image.width, image.height);
+  var cover = img.copyCrop(
+    image,
+    x: (image.width - side) ~/ 2,
+    y: (image.height - side) ~/ 2,
+    width: side,
+    height: side,
+  );
+  if (cover.width > maxSize) {
+    cover = img.copyResize(cover, width: maxSize, height: maxSize);
+  }
+  return cover;
+}
+
+/// A cover image prepared for storage, together with its accent color.
+class ProcessedCover {
+  const ProcessedCover({required this.jpegBytes, required this.accentColor});
+
+  /// The square, downscaled cover encoded as JPEG.
+  final Uint8List jpegBytes;
+
+  /// ARGB value of the accent color derived from the cover.
+  final int accentColor;
+}
+
+/// Decodes [imageBytes], crops it to a square, downscales it, encodes it as
+/// JPEG and derives its accent color.
+///
+/// Decoding and resizing a full-size photo is too slow for the main isolate,
+/// so this is meant to be run via `compute`.
+ProcessedCover processCoverImage(Uint8List imageBytes) {
+  final decoded = _decode(imageBytes);
+  if (decoded == null) {
+    throw ArgumentError('Could not decode the picked cover image');
+  }
+
+  final cover = squareCoverImage(decoded);
+  return ProcessedCover(
+    jpegBytes: img.encodeJpg(cover, quality: 90),
+    accentColor: getBackgroundColor(cover).toARGB32(),
+  );
+}
+
+/// Derives the accent color of the image encoded in [imageBytes].
+///
+/// Meant to be run via `compute`, since decoding the image is expensive.
+int? accentColorOfImage(Uint8List imageBytes) {
+  final decoded = _decode(imageBytes);
+  if (decoded == null) return null;
+  return getBackgroundColor(decoded).toARGB32();
+}
+
+/// Decodes [bytes], returning `null` for data that is not a supported image.
+img.Image? _decode(Uint8List bytes) {
+  try {
+    return img.decodeImage(bytes);
+  } catch (_) {
+    // The image package throws for some malformed inputs instead of returning
+    // null.
+    return null;
+  }
 }

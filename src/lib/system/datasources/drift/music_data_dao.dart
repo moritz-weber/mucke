@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
@@ -158,6 +159,30 @@ class MusicDataDao extends DatabaseAccessor<MainDatabase>
       batch.insertAllOnConflictUpdate(
         artists,
         artistModels.map((e) => e.toArtistsCompanion()).toList(),
+      );
+    });
+  }
+
+  @override
+  Future<void> updateAlbumCover(
+    AlbumModel album, {
+    required String? albumArtPath,
+    required Color? color,
+    required bool customCover,
+  }) async {
+    await transaction(() async {
+      await (update(albums)..where((t) => t.id.equals(album.id))).write(
+        AlbumsCompanion(
+          albumArtPath: Value(albumArtPath),
+          color: Value(color?.toARGB32()),
+          customCover: Value(customCover),
+        ),
+      );
+      await (update(songs)..where((t) => t.albumId.equals(album.id))).write(
+        SongsCompanion(
+          albumArtPath: Value(albumArtPath),
+          color: Value(color?.toARGB32()),
+        ),
       );
     });
   }

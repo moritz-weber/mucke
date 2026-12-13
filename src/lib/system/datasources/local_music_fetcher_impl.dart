@@ -151,6 +151,36 @@ class LocalMusicFetcherImpl implements LocalMusicFetcher {
       albumIdMap[albumString] = albumId;
       newAlbumId = max(newAlbumId, albumId + 1);
 
+      // A user-provided cover must survive rescans: keep the existing cover and
+      // accent color instead of extracting art from the files again.
+      final customCoverAlbum =
+          albumsInDb.firstWhereOrNull((a) => a.id == albumId && a.customCover);
+      if (customCoverAlbum != null && customCoverAlbum.albumArtPath != null) {
+        albumArtMap[albumId] = customCoverAlbum.albumArtPath!;
+
+        final String? songArtist = songData.trackArtist;
+        final artistName = albumArtist ?? (songArtist ?? DEF_ARTIST);
+        final artist = artistsInDb.firstWhereOrNull((a) => a.name == artistName);
+        if (artist != null) artists.add(artist);
+        if (artists.none((a) => a.name == artistName)) {
+          artists.add(ArtistModel(name: artistName, id: newArtistId++));
+        }
+
+        albums.add(customCoverAlbum);
+        songs.add(
+          SongModel.fromMetadata(
+            path: songFile.path,
+            songData: songData,
+            albumId: albumId,
+            lastModified: lastModified,
+            albumArtPath: customCoverAlbum.albumArtPath,
+            color: customCoverAlbum.color,
+            syncedLyrics: syncedLyrics,
+          ),
+        );
+        continue;
+      }
+
       Uint8List? albumArt = songData.pictures.firstOrNull?.bytes;
 
       // fallback to get albumArt

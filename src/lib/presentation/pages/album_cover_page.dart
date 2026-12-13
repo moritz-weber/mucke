@@ -11,20 +11,46 @@ import '../utils.dart';
 ///
 /// The cover can be zoomed with a pinch gesture. The edit action is the entry
 /// point for customizing the album cover.
-class AlbumCoverPage extends StatelessWidget {
-  const AlbumCoverPage({Key? key, required this.album, this.onEditCover}) : super(key: key);
+class AlbumCoverPage extends StatefulWidget {
+  const AlbumCoverPage({
+    Key? key,
+    required this.album,
+    this.onEditCover,
+    this.onResetCover,
+  }) : super(key: key);
 
   final Album album;
-  final VoidCallback? onEditCover;
+  final Future<void> Function()? onEditCover;
+  final Future<void> Function()? onResetCover;
 
+  @override
+  State<AlbumCoverPage> createState() => _AlbumCoverPageState();
+}
+
+class _AlbumCoverPageState extends State<AlbumCoverPage> {
   static const List<Shadow> _shadows = [
     // Shadow(color: DARK1, blurRadius: 8.0),
     Shadow(color: DARK1, blurRadius: 16.0),
   ];
 
+  /// Whether a cover action is running. Picking and processing an image can
+  /// take a while, so the page signals progress and blocks further actions.
+  bool _isBusy = false;
+
+  Future<void> _run(Future<void> Function() action) async {
+    if (_isBusy) return;
+    setState(() => _isBusy = true);
+    try {
+      await action();
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final NavigationStore navStore = GetIt.I<NavigationStore>();
+    final Album album = widget.album;
 
     return Scaffold(
       backgroundColor: DARK1,
@@ -46,12 +72,19 @@ class AlbumCoverPage extends StatelessWidget {
           onPressed: () => navStore.pop(context),
         ),
         actions: [
-          if (onEditCover != null)
+          if (widget.onResetCover != null && album.customCover)
+            IconButton(
+              key: const ValueKey('ALBUM_COVER_RESET'),
+              icon: const Icon(Icons.restart_alt_rounded, shadows: _shadows),
+              tooltip: L10n.of(context)!.resetCover,
+              onPressed: _isBusy ? null : () => _run(widget.onResetCover!),
+            ),
+          if (widget.onEditCover != null)
             IconButton(
               key: const ValueKey('ALBUM_COVER_EDIT'),
-              icon: const Icon(Icons.edit_rounded, shadows: _shadows),
+              icon: const Icon(Icons.insert_photo_rounded, shadows: _shadows),
               tooltip: L10n.of(context)!.customizeCover,
-              onPressed: onEditCover,
+              onPressed: _isBusy ? null : () => _run(widget.onEditCover!),
             ),
         ],
       ),
@@ -109,6 +142,21 @@ class AlbumCoverPage extends StatelessWidget {
               ),
             ),
           ),
+          if (_isBusy)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ColoredBox(
+                  color: DARK1.withValues(alpha: 0.4),
+                  child: const Center(
+                    child: SizedBox(
+                      width: 48.0,
+                      height: 48.0,
+                      child: CircularProgressIndicator(strokeWidth: 4.0),
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

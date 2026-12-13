@@ -274,6 +274,9 @@ class L10nCa extends L10n {
   String get customizeCover => 'Personalitza la caràtula';
 
   @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Mode playback';
 
   @override
@@ -631,6 +634,9 @@ class L10nCa extends L10n {
 
   @override
   String get errorReadData => 'Error reading data file.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Create Smartlists';

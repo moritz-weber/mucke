@@ -275,6 +275,9 @@ class L10nTr extends L10n {
   String get customizeCover => 'Kapağı Özelleştir';
 
   @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Oynatma Modu';
 
   @override
@@ -633,6 +636,9 @@ class L10nTr extends L10n {
 
   @override
   String get errorReadData => 'Veri dosyası okunurken hata oluştu.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Akıllı Listeler Oluşturun';

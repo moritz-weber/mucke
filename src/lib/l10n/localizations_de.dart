@@ -275,6 +275,9 @@ class L10nDe extends L10n {
   String get customizeCover => 'Coverbild anpassen';
 
   @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Wiedergabemodus';
 
   @override
@@ -634,6 +637,9 @@ class L10nDe extends L10n {
 
   @override
   String get errorReadData => 'Fehler beim Lesen der Datei.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Smartlists erstellen';

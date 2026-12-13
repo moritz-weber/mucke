@@ -274,6 +274,9 @@ class L10nId extends L10n {
   String get customizeCover => 'Kustom cover';
 
   @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Mode pemutaran';
 
   @override
@@ -631,6 +634,9 @@ class L10nId extends L10n {
 
   @override
   String get errorReadData => 'Eror membaca data file .';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Buat smartlist';

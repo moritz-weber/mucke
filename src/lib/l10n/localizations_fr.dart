@@ -276,6 +276,9 @@ class L10nFr extends L10n {
   String get customizeCover => 'Personnaliser la pochette';
 
   @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Mode de lecture';
 
   @override
@@ -640,6 +643,9 @@ class L10nFr extends L10n {
 
   @override
   String get errorReadData => 'Erreur de lecture du fichier de données.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Créer des listes intelligentes';

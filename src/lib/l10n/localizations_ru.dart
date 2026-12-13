@@ -275,6 +275,9 @@ class L10nRu extends L10n {
   String get customizeCover => 'Изменить обложку';
 
   @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Режим воспроизведения';
 
   @override
@@ -634,6 +637,9 @@ class L10nRu extends L10n {
 
   @override
   String get errorReadData => 'Ошибка чтения файла данных.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Создание умных списков';

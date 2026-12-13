@@ -39,9 +39,19 @@ class $AlbumsTable extends Albums with TableInfo<$AlbumsTable, DriftAlbum> {
   late final GeneratedColumn<int> year = GeneratedColumn<int>(
       'year', aliasedName, true,
       type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _customCoverMeta =
+      const VerificationMeta('customCover');
+  @override
+  late final GeneratedColumn<bool> customCover = GeneratedColumn<bool>(
+      'custom_cover', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("custom_cover" IN (0, 1))'),
+      defaultValue: const Constant(false));
   @override
   List<GeneratedColumn> get $columns =>
-      [id, title, artist, albumArtPath, color, year];
+      [id, title, artist, albumArtPath, color, year, customCover];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -81,6 +91,12 @@ class $AlbumsTable extends Albums with TableInfo<$AlbumsTable, DriftAlbum> {
       context.handle(
           _yearMeta, year.isAcceptableOrUnknown(data['year']!, _yearMeta));
     }
+    if (data.containsKey('custom_cover')) {
+      context.handle(
+          _customCoverMeta,
+          customCover.isAcceptableOrUnknown(
+              data['custom_cover']!, _customCoverMeta));
+    }
     return context;
   }
 
@@ -102,6 +118,8 @@ class $AlbumsTable extends Albums with TableInfo<$AlbumsTable, DriftAlbum> {
           .read(DriftSqlType.int, data['${effectivePrefix}color']),
       year: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}year']),
+      customCover: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}custom_cover'])!,
     );
   }
 
@@ -118,13 +136,15 @@ class DriftAlbum extends DataClass implements Insertable<DriftAlbum> {
   final String? albumArtPath;
   final int? color;
   final int? year;
+  final bool customCover;
   const DriftAlbum(
       {required this.id,
       required this.title,
       required this.artist,
       this.albumArtPath,
       this.color,
-      this.year});
+      this.year,
+      required this.customCover});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -140,6 +160,7 @@ class DriftAlbum extends DataClass implements Insertable<DriftAlbum> {
     if (!nullToAbsent || year != null) {
       map['year'] = Variable<int>(year);
     }
+    map['custom_cover'] = Variable<bool>(customCover);
     return map;
   }
 
@@ -154,6 +175,7 @@ class DriftAlbum extends DataClass implements Insertable<DriftAlbum> {
       color:
           color == null && nullToAbsent ? const Value.absent() : Value(color),
       year: year == null && nullToAbsent ? const Value.absent() : Value(year),
+      customCover: Value(customCover),
     );
   }
 
@@ -167,6 +189,7 @@ class DriftAlbum extends DataClass implements Insertable<DriftAlbum> {
       albumArtPath: serializer.fromJson<String?>(json['albumArtPath']),
       color: serializer.fromJson<int?>(json['color']),
       year: serializer.fromJson<int?>(json['year']),
+      customCover: serializer.fromJson<bool>(json['customCover']),
     );
   }
   @override
@@ -179,6 +202,7 @@ class DriftAlbum extends DataClass implements Insertable<DriftAlbum> {
       'albumArtPath': serializer.toJson<String?>(albumArtPath),
       'color': serializer.toJson<int?>(color),
       'year': serializer.toJson<int?>(year),
+      'customCover': serializer.toJson<bool>(customCover),
     };
   }
 
@@ -188,7 +212,8 @@ class DriftAlbum extends DataClass implements Insertable<DriftAlbum> {
           String? artist,
           Value<String?> albumArtPath = const Value.absent(),
           Value<int?> color = const Value.absent(),
-          Value<int?> year = const Value.absent()}) =>
+          Value<int?> year = const Value.absent(),
+          bool? customCover}) =>
       DriftAlbum(
         id: id ?? this.id,
         title: title ?? this.title,
@@ -197,6 +222,7 @@ class DriftAlbum extends DataClass implements Insertable<DriftAlbum> {
             albumArtPath.present ? albumArtPath.value : this.albumArtPath,
         color: color.present ? color.value : this.color,
         year: year.present ? year.value : this.year,
+        customCover: customCover ?? this.customCover,
       );
   DriftAlbum copyWithCompanion(AlbumsCompanion data) {
     return DriftAlbum(
@@ -208,6 +234,8 @@ class DriftAlbum extends DataClass implements Insertable<DriftAlbum> {
           : this.albumArtPath,
       color: data.color.present ? data.color.value : this.color,
       year: data.year.present ? data.year.value : this.year,
+      customCover:
+          data.customCover.present ? data.customCover.value : this.customCover,
     );
   }
 
@@ -219,13 +247,15 @@ class DriftAlbum extends DataClass implements Insertable<DriftAlbum> {
           ..write('artist: $artist, ')
           ..write('albumArtPath: $albumArtPath, ')
           ..write('color: $color, ')
-          ..write('year: $year')
+          ..write('year: $year, ')
+          ..write('customCover: $customCover')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, title, artist, albumArtPath, color, year);
+  int get hashCode =>
+      Object.hash(id, title, artist, albumArtPath, color, year, customCover);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -235,7 +265,8 @@ class DriftAlbum extends DataClass implements Insertable<DriftAlbum> {
           other.artist == this.artist &&
           other.albumArtPath == this.albumArtPath &&
           other.color == this.color &&
-          other.year == this.year);
+          other.year == this.year &&
+          other.customCover == this.customCover);
 }
 
 class AlbumsCompanion extends UpdateCompanion<DriftAlbum> {
@@ -245,6 +276,7 @@ class AlbumsCompanion extends UpdateCompanion<DriftAlbum> {
   final Value<String?> albumArtPath;
   final Value<int?> color;
   final Value<int?> year;
+  final Value<bool> customCover;
   const AlbumsCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
@@ -252,6 +284,7 @@ class AlbumsCompanion extends UpdateCompanion<DriftAlbum> {
     this.albumArtPath = const Value.absent(),
     this.color = const Value.absent(),
     this.year = const Value.absent(),
+    this.customCover = const Value.absent(),
   });
   AlbumsCompanion.insert({
     this.id = const Value.absent(),
@@ -260,6 +293,7 @@ class AlbumsCompanion extends UpdateCompanion<DriftAlbum> {
     this.albumArtPath = const Value.absent(),
     this.color = const Value.absent(),
     this.year = const Value.absent(),
+    this.customCover = const Value.absent(),
   })  : title = Value(title),
         artist = Value(artist);
   static Insertable<DriftAlbum> custom({
@@ -269,6 +303,7 @@ class AlbumsCompanion extends UpdateCompanion<DriftAlbum> {
     Expression<String>? albumArtPath,
     Expression<int>? color,
     Expression<int>? year,
+    Expression<bool>? customCover,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -277,6 +312,7 @@ class AlbumsCompanion extends UpdateCompanion<DriftAlbum> {
       if (albumArtPath != null) 'album_art_path': albumArtPath,
       if (color != null) 'color': color,
       if (year != null) 'year': year,
+      if (customCover != null) 'custom_cover': customCover,
     });
   }
 
@@ -286,7 +322,8 @@ class AlbumsCompanion extends UpdateCompanion<DriftAlbum> {
       Value<String>? artist,
       Value<String?>? albumArtPath,
       Value<int?>? color,
-      Value<int?>? year}) {
+      Value<int?>? year,
+      Value<bool>? customCover}) {
     return AlbumsCompanion(
       id: id ?? this.id,
       title: title ?? this.title,
@@ -294,6 +331,7 @@ class AlbumsCompanion extends UpdateCompanion<DriftAlbum> {
       albumArtPath: albumArtPath ?? this.albumArtPath,
       color: color ?? this.color,
       year: year ?? this.year,
+      customCover: customCover ?? this.customCover,
     );
   }
 
@@ -318,6 +356,9 @@ class AlbumsCompanion extends UpdateCompanion<DriftAlbum> {
     if (year.present) {
       map['year'] = Variable<int>(year.value);
     }
+    if (customCover.present) {
+      map['custom_cover'] = Variable<bool>(customCover.value);
+    }
     return map;
   }
 
@@ -329,7 +370,8 @@ class AlbumsCompanion extends UpdateCompanion<DriftAlbum> {
           ..write('artist: $artist, ')
           ..write('albumArtPath: $albumArtPath, ')
           ..write('color: $color, ')
-          ..write('year: $year')
+          ..write('year: $year, ')
+          ..write('customCover: $customCover')
           ..write(')'))
         .toString();
   }
@@ -4976,6 +5018,7 @@ typedef $$AlbumsTableCreateCompanionBuilder = AlbumsCompanion Function({
   Value<String?> albumArtPath,
   Value<int?> color,
   Value<int?> year,
+  Value<bool> customCover,
 });
 typedef $$AlbumsTableUpdateCompanionBuilder = AlbumsCompanion Function({
   Value<int> id,
@@ -4984,6 +5027,7 @@ typedef $$AlbumsTableUpdateCompanionBuilder = AlbumsCompanion Function({
   Value<String?> albumArtPath,
   Value<int?> color,
   Value<int?> year,
+  Value<bool> customCover,
 });
 
 class $$AlbumsTableFilterComposer
@@ -5012,6 +5056,9 @@ class $$AlbumsTableFilterComposer
 
   ColumnFilters<int> get year => $composableBuilder(
       column: $table.year, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get customCover => $composableBuilder(
+      column: $table.customCover, builder: (column) => ColumnFilters(column));
 }
 
 class $$AlbumsTableOrderingComposer
@@ -5041,6 +5088,9 @@ class $$AlbumsTableOrderingComposer
 
   ColumnOrderings<int> get year => $composableBuilder(
       column: $table.year, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get customCover => $composableBuilder(
+      column: $table.customCover, builder: (column) => ColumnOrderings(column));
 }
 
 class $$AlbumsTableAnnotationComposer
@@ -5069,6 +5119,9 @@ class $$AlbumsTableAnnotationComposer
 
   GeneratedColumn<int> get year =>
       $composableBuilder(column: $table.year, builder: (column) => column);
+
+  GeneratedColumn<bool> get customCover => $composableBuilder(
+      column: $table.customCover, builder: (column) => column);
 }
 
 class $$AlbumsTableTableManager extends RootTableManager<
@@ -5100,6 +5153,7 @@ class $$AlbumsTableTableManager extends RootTableManager<
             Value<String?> albumArtPath = const Value.absent(),
             Value<int?> color = const Value.absent(),
             Value<int?> year = const Value.absent(),
+            Value<bool> customCover = const Value.absent(),
           }) =>
               AlbumsCompanion(
             id: id,
@@ -5108,6 +5162,7 @@ class $$AlbumsTableTableManager extends RootTableManager<
             albumArtPath: albumArtPath,
             color: color,
             year: year,
+            customCover: customCover,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -5116,6 +5171,7 @@ class $$AlbumsTableTableManager extends RootTableManager<
             Value<String?> albumArtPath = const Value.absent(),
             Value<int?> color = const Value.absent(),
             Value<int?> year = const Value.absent(),
+            Value<bool> customCover = const Value.absent(),
           }) =>
               AlbumsCompanion.insert(
             id: id,
@@ -5124,6 +5180,7 @@ class $$AlbumsTableTableManager extends RootTableManager<
             albumArtPath: albumArtPath,
             color: color,
             year: year,
+            customCover: customCover,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

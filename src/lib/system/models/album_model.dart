@@ -15,6 +15,7 @@ class AlbumModel extends Album {
     super.albumArtPath,
     super.color,
     super.pubYear,
+    super.customCover,
   });
 
   factory AlbumModel.fromDrift(DriftAlbum driftAlbum) {
@@ -28,6 +29,7 @@ class AlbumModel extends Album {
       albumArtPath: driftAlbum.albumArtPath,
       color: color,
       pubYear: driftAlbum.year,
+      customCover: driftAlbum.customCover,
     );
   }
 
@@ -36,6 +38,7 @@ class AlbumModel extends Album {
     required int albumId,
     String? albumArtPath,
     Color? color,
+    bool customCover = false,
   }) {
     final artist = songData.albumArtist ?? songData.trackArtist;
 
@@ -46,6 +49,7 @@ class AlbumModel extends Album {
       albumArtPath: albumArtPath,
       color: color,
       pubYear: songData.year,
+      customCover: customCover,
     );
   }
 
@@ -61,6 +65,7 @@ class AlbumModel extends Album {
     int? pubYear,
     String? albumArtPath,
     Color? color,
+    bool? customCover,
   }) =>
       AlbumModel(
         artist: artist ?? this.artist,
@@ -69,6 +74,7 @@ class AlbumModel extends Album {
         pubYear: pubYear ?? this.pubYear,
         albumArtPath: albumArtPath ?? this.albumArtPath,
         color: color ?? this.color,
+        customCover: customCover ?? this.customCover,
       );
 
   AlbumsCompanion toAlbumsCompanion() => AlbumsCompanion(
@@ -78,6 +84,7 @@ class AlbumModel extends Album {
         albumArtPath: Value(albumArtPath),
         color: Value(color?.toARGB32()),
         year: Value(pubYear),
+        customCover: Value(customCover),
       );
 
   Map<String, dynamic> toExportMap() => {

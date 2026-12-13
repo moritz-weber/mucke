@@ -274,6 +274,9 @@ class L10nAr extends L10n {
   String get customizeCover => 'Customize Cover';
 
   @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Playback Mode';
 
   @override
@@ -627,6 +630,9 @@ class L10nAr extends L10n {
 
   @override
   String get errorReadData => 'Error reading data file.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Create Smartlists';

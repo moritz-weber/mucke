@@ -37,6 +37,7 @@ import 'domain/usecases/play_playlist.dart';
 import 'domain/usecases/play_smart_list.dart';
 import 'domain/usecases/play_songs.dart';
 import 'domain/usecases/seek_to_next.dart';
+import 'domain/usecases/set_album_cover.dart';
 import 'domain/usecases/set_song_blocked.dart';
 import 'domain/usecases/shuffle_all.dart';
 import 'presentation/state/album_page_store.dart';
@@ -288,6 +289,11 @@ Future<void> setupGetIt() async {
   );
   getIt.registerLazySingleton<SetSongsBlocked>(
     () => SetSongsBlocked(
+      getIt(),
+    ),
+  );
+  getIt.registerLazySingleton<SetAlbumCover>(
+    () => SetAlbumCover(
       getIt(),
     ),
   );

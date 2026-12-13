@@ -274,6 +274,9 @@ class L10nFi extends L10n {
   String get customizeCover => 'Mukauta kantta';
 
   @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Toistotila';
 
   @override
@@ -633,6 +636,9 @@ class L10nFi extends L10n {
 
   @override
   String get errorReadData => 'Virhe tiedostojen lukemisessa.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Luo älykkäitä listoja';

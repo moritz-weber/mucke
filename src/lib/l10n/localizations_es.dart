@@ -274,6 +274,9 @@ class L10nEs extends L10n {
   String get customizeCover => 'Personalizar Portada';
 
   @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Modo de Reproducción';
 
   @override
@@ -638,6 +641,9 @@ class L10nEs extends L10n {
 
   @override
   String get errorReadData => 'Error al leer datos del fichero.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Crear Listas Inteligentes';

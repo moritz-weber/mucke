@@ -274,6 +274,9 @@ class L10nNb extends L10n {
   String get customizeCover => 'Tilpass omslag';
 
   @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Avspillingsmodus';
 
   @override
@@ -629,6 +632,9 @@ class L10nNb extends L10n {
 
   @override
   String get errorReadData => 'Kunne ikke lese datafil.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Opprett smartlister';
