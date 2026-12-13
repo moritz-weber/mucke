@@ -21,6 +21,7 @@ import '../widgets/exclude_level_options.dart';
 import '../widgets/like_count_options.dart';
 import '../widgets/song_bottom_sheet.dart';
 import '../widgets/song_list_tile_numbered.dart';
+import 'album_cover_page.dart';
 import 'artist_details_page.dart';
 
 class AlbumDetailsPage extends StatefulWidget {
@@ -133,6 +134,7 @@ class _AlbumDetailsPageState extends State<AlbumDetailsPage> {
                       image: utils.getAlbumImage(album.albumArtPath),
                       fit: BoxFit.cover,
                     ),
+                    onTapCover: () => _openCover(context),
                     onTapSubtitle: () async {
                       if (albumArtist != null)
                         navStore.pushOnLibrary(
@@ -217,6 +219,21 @@ class _AlbumDetailsPageState extends State<AlbumDetailsPage> {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+
+  void _openCover(BuildContext context) {
+    final navStore = GetIt.I<NavigationStore>();
+
+    navStore.push(
+      context,
+      MaterialPageRoute<Widget>(
+        builder: (BuildContext coverContext) => AlbumCoverPage(
+          album: widget.album,
+          // TODO: open the image picker to change the album cover
+          onEditCover: () {},
         ),
       ),
     );
