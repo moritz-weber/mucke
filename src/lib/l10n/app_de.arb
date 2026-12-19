@@ -146,6 +146,16 @@
     },
     "logFilesSaveFailed": "Speichern der Log-Dateien fehlgeschlagen!",
     "songsAlbumsArtists": "Lieder, Alben und Künstler",
+    "customCovers": "Eigene Albumcover",
+    "customCoversAvailable": "{num} eigene Albumcover verfügbar",
+    "@customCoversAvailable": {
+        "placeholders": {
+            "num": {
+                "type": "int"
+            }
+        }
+    },
+    "customCoversDescription": "Eigene Coverbilder wiederherstellen.",
     "librarySettings": "Bibliothekseinstellungen",
     "dataExportedTo": "Daten exportiert nach:\n{path}",
     "@dataExportedTo": {
@@ -156,6 +166,7 @@
         }
     },
     "dataExportFailed": "Datenexport fehlgeschlagen!",
+    "dataImportFailed": "Datenimport fehlgeschlagen!",
     "yourPlaylists": "Deine Playlists",
     "openBattery": "Akku-Einstellungen öffnen",
     "disableBattery": "Deaktiviere die Akku-Optimierung für mucke.",

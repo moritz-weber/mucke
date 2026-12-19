@@ -31,6 +31,12 @@ abstract class _ExportStore with Store {
   }
 
   @action
+  void setCustomCovers(bool selected) {
+    _selection.customCovers = selected;
+    _selection = _selection.copy();
+  }
+
+  @action
   void setSmartlists(bool selected) {
     _selection.smartlists = selected;
     _selection = _selection.copy();
@@ -57,9 +63,11 @@ abstract class _ExportStore with Store {
   Future<String?> exportData(String? path) async {
     if (path != null) {
       isExporting = true;
-      final exportPath = await _importExportRepository.exportData(path, _selection);
-      isExporting = false;
-      return exportPath;
+      try {
+        return await _importExportRepository.exportData(path, _selection);
+      } finally {
+        isExporting = false;
+      }
     }
     return null;
   }

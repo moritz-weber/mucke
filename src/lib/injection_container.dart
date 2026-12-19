@@ -367,8 +367,9 @@ Future<void> setupGetIt() async {
       getIt(),
     ),
   );
-  getIt.registerLazySingleton<ImportExportRepository>(
+  getIt.registerFactory<ImportExportRepository>(
     () => ImportExportRepositoryImpl(
+      getIt(),
       getIt(),
       getIt(),
       getIt(),

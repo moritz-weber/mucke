@@ -565,6 +565,17 @@ class L10nId extends L10n {
   String get songsAlbumsArtists => 'Lagu, album, dan artis';
 
   @override
+  String get customCovers => 'Custom album covers';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom album covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'Pengaturan library';
 
   @override
@@ -574,6 +585,9 @@ class L10nId extends L10n {
 
   @override
   String get dataExportFailed => 'Gagal mengekspor data!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'Playlist kamu';

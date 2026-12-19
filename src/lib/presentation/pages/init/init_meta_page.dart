@@ -54,6 +54,32 @@ class InitMetaPage extends StatelessWidget {
                 );
               }),
               Observer(builder: (context) {
+                if (!importStore.importError) return Container();
+                return ListTile(
+                  leading: const Icon(Icons.error_rounded, color: RED),
+                  title: Text(L10n.of(context)!.dataImportFailed),
+                );
+              }),
+              Observer(builder: (context) {
+                final numCovers = importStore.customCoverCount;
+                if (numCovers == 0) return Container();
+
+                return ListTile(
+                  title: Text(L10n.of(context)!.customCoversAvailable(numCovers)),
+                  subtitle: Text(L10n.of(context)!.customCoversDescription),
+                  trailing: ElevatedButton(
+                    onPressed: importStore.importedCovers || importStore.importing
+                        ? null
+                        : () => importStore.importCustomCovers(),
+                    child: Text(
+                      importStore.importedCovers
+                          ? L10n.of(context)!.imported
+                          : L10n.of(context)!.importVerb,
+                    ),
+                  ),
+                );
+              }),
+              Observer(builder: (context) {
                 final smartlists = importStore.smartlists;
                 if (smartlists == null || smartlists.isEmpty) return Container();
 

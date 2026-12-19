@@ -87,10 +87,16 @@ class AlbumModel extends Album {
         customCover: Value(customCover),
       );
 
-  Map<String, dynamic> toExportMap() => {
-    'title': title,
-    'artist': artist,
-  };
+  Map<String, dynamic> toExportMap({String? coverFile}) => {
+        'title': title,
+        'artist': artist,
+        'customCover': customCover,
+        if (coverFile != null) ...{
+          'year': pubYear,
+          'color': color?.toARGB32(),
+          'coverFile': coverFile,
+        },
+      };
 }
 
 class AlbumOfDay {

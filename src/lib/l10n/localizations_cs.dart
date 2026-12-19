@@ -563,6 +563,17 @@ class L10nCs extends L10n {
   String get songsAlbumsArtists => 'Songs, Albums, and Artists';
 
   @override
+  String get customCovers => 'Custom album covers';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom album covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'Library Settings';
 
   @override
@@ -572,6 +583,9 @@ class L10nCs extends L10n {
 
   @override
   String get dataExportFailed => 'Data export failed!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'Your Playlists';

@@ -187,6 +187,29 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
   }
 
   @override
+  Future<void> restoreAlbumCover(
+    Album album, {
+    required String imagePath,
+    required int? color,
+  }) async {
+    if (!File(imagePath).existsSync()) {
+      throw const FormatException('Invalid custom cover image');
+    }
+
+    final detectedColor = await _accentColorFor(imagePath);
+    if (detectedColor == null) {
+      throw const FormatException('Invalid custom cover image');
+    }
+    await _applyAlbumCover(
+      album,
+      albumArtPath: imagePath,
+      color: color == null ? detectedColor : Color(color),
+      customCover: true,
+    );
+    _scheduleCustomCoverCleanup();
+  }
+
+  @override
   Future<void> resetAlbumCover(Album album) async {
     final defaultCoverPath = await _defaultCoverPath(album.id);
     final color = defaultCoverPath == null ? null : await _accentColorFor(defaultCoverPath);

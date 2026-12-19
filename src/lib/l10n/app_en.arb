@@ -419,6 +419,19 @@
   "@exportDescription": {},
   "songsAlbumsArtists": "Songs, Albums, and Artists",
   "@songsAlbumsArtists": {},
+  "customCovers": "Custom album covers",
+  "@customCovers": {
+    "description": "Include user-provided album cover files in the export."
+  },
+  "customCoversAvailable": "{num} custom album covers available",
+  "@customCoversAvailable": {
+    "placeholders": {
+      "num": {
+        "type": "int"
+      }
+    }
+  },
+  "customCoversDescription": "Restore custom cover images.",
   "librarySettings": "Library Settings",
   "@librarySettings": {},
   "dataExportedTo": "Data exported to:\n{path}",
@@ -431,6 +444,8 @@
   },
   "dataExportFailed": "Data export failed!",
   "@dataExportFailed": {},
+  "dataImportFailed": "Data import failed!",
+  "@dataImportFailed": {},
   "yourPlaylists": "Your Playlists",
   "@yourPlaylists": {},
   "systemSettings": "System Settings",

@@ -563,6 +563,17 @@ class L10nNb extends L10n {
   String get songsAlbumsArtists => 'Spor, album, og artister';
 
   @override
+  String get customCovers => 'Custom album covers';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom album covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'Biblioteksinnstillinger';
 
   @override
@@ -572,6 +583,9 @@ class L10nNb extends L10n {
 
   @override
   String get dataExportFailed => 'Eksportering av data mislyktes!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'Dine spillelister';

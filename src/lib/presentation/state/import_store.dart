@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:mobx/mobx.dart';
 
@@ -39,6 +41,10 @@ abstract class _ImportStore with Store {
   Map<String, Map>? get songs => appData?.songs;
   List<String>? get playlists => appData?.playlists?.map((e) => e['name'] as String).toList();
   List<String>? get smartlists => appData?.smartlists?.map((e) => e['name'] as String).toList();
+  int get customCoverCount => appData?.albums?.values
+          .where((album) => album['customCover'] == true && album['coverFile'] is String)
+          .length ??
+      0;
 
   @observable
   bool scanned = false;
@@ -51,6 +57,10 @@ abstract class _ImportStore with Store {
   @observable
   bool importedMetadata = false;
   @observable
+  bool importedCovers = false;
+  @observable
+  bool importError = false;
+  @observable
   ObservableList<bool> importedPlaylists = <bool>[].asObservable();
   @observable
   ObservableList<bool> importedSmartlists = <bool>[].asObservable();
@@ -62,29 +72,53 @@ abstract class _ImportStore with Store {
 
   @action
   Future<void> readDataFile(String path) async {
-    Map<String, dynamic>? _data;
+    error = false;
+    data = null;
+    appData = null;
     try {
-      _data = await _importExportRepository.readDataFile(path);
-    } on FormatException {
-      error = true;
-    }
-
-    if (_data != null) {
-      data = _data;
-      appData = _importExportRepository.getAppData(_data);
+      final importedData = await _importExportRepository.readDataFile(path);
+      if (importedData == null) return;
+      data = importedData;
+      appData = _importExportRepository.getAppData(importedData);
 
       importedPlaylists = (appData?.playlists?.map((e) => false).toList() ?? []).asObservable();
       importedSmartlists = (appData?.smartlists?.map((e) => false).toList() ?? []).asObservable();
+    } on FormatException {
+      error = true;
+    } on FileSystemException {
+      error = true;
+    } on TypeError {
+      error = true;
     }
   }
 
   @action
   Future<void> importSongMetadata() async {
-    if (songs != null) {
-      importing = true;
+    if (songs == null) return;
+    importing = true;
+    importError = false;
+    try {
       await _importExportRepository.importSongMetadata(songs!);
-      importing = false;
       importedMetadata = true;
+    } catch (_) {
+      importError = true;
+    } finally {
+      importing = false;
+    }
+  }
+
+  @action
+  Future<void> importCustomCovers() async {
+    if (customCoverCount == 0) return;
+    importing = true;
+    importError = false;
+    try {
+      await _importExportRepository.importAlbumCovers();
+      importedCovers = true;
+    } catch (_) {
+      importError = true;
+    } finally {
+      importing = false;
     }
   }
 

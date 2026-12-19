@@ -568,6 +568,17 @@ class L10nRu extends L10n {
   String get songsAlbumsArtists => 'Песни, альбомы и исполнители';
 
   @override
+  String get customCovers => 'Custom album covers';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom album covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'Настройки Библиотеки';
 
   @override
@@ -577,6 +588,9 @@ class L10nRu extends L10n {
 
   @override
   String get dataExportFailed => 'Экспорт данных не удался!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'Ваши плейлисты';

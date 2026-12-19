@@ -9,6 +9,7 @@ environment:
   flutter: 3.44.6
 
 dependencies:
+  archive: ^4.7.1
   async_task: ^1.0.20
   audio_service: ^0.18.18  # MIT
   audio_session: ^0.2.2  # MIT

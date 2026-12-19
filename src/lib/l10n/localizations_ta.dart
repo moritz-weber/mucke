@@ -575,6 +575,17 @@ class L10nTa extends L10n {
   String get songsAlbumsArtists => 'பாடல்கள், ஆல்பங்கள் மற்றும் கலைஞர்கள்';
 
   @override
+  String get customCovers => 'Custom album covers';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom album covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'நூலக அமைப்புகள்';
 
   @override
@@ -584,6 +595,9 @@ class L10nTa extends L10n {
 
   @override
   String get dataExportFailed => 'தரவு ஏற்றுமதி தோல்வியடைந்தது!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'உங்கள் பிளேலிச்ட்கள்';

@@ -82,6 +82,13 @@ abstract class MusicDataRepository extends MusicDataInfoRepository {
   /// regenerated.
   Future<void> setAlbumCover(Album album, Uint8List imageBytes);
 
+  /// Restores an exported custom cover from a local image file.
+  Future<void> restoreAlbumCover(
+    Album album, {
+    required String imagePath,
+    required int? color,
+  });
+
   /// Restores the cover that the library scan found for [album], or removes the
   /// cover if the scan did not find one.
   Future<void> resetAlbumCover(Album album);
