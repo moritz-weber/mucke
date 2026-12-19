@@ -13,6 +13,7 @@ import 'package:string_similarity/string_similarity.dart';
 import '../../constants.dart';
 import '../../domain/entities/album.dart';
 import '../../domain/entities/artist.dart';
+import '../../domain/entities/cover_crop.dart';
 import '../../domain/entities/custom_list.dart';
 import '../../domain/entities/enums.dart';
 import '../../domain/entities/home_widgets/playlists.dart';
@@ -31,6 +32,12 @@ import '../models/playlist_model.dart';
 import '../models/smart_list_model.dart';
 import '../models/song_model.dart';
 import '../utils.dart';
+
+ProcessedCover _processCoverImage((Uint8List, List<double>?) input) =>
+    processCoverImage(
+      input.$1,
+      crop: input.$2 == null ? null : CoverCrop.fromList(input.$2!),
+    );
 
 class MusicDataRepositoryImpl implements MusicDataRepository {
   MusicDataRepositoryImpl(
@@ -176,8 +183,12 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
   }
 
   @override
-  Future<void> setAlbumCover(Album album, Uint8List imageBytes) async {
-    final (imagePath, color) = await _storeCustomCover(album.id, imageBytes);
+  Future<void> setAlbumCover(
+    Album album,
+    Uint8List imageBytes, {
+    CoverCrop? crop,
+  }) async {
+    final (imagePath, color) = await _storeCustomCover(album.id, imageBytes, crop: crop);
     await _applyAlbumCover(album, albumArtPath: imagePath, color: color, customCover: true);
     // The previous cover file must outlive the database update: the album
     // stream delivers the new path asynchronously, so deleting the old file
@@ -225,17 +236,24 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
   @override
   Future<void> cleanupCustomCovers() => _deleteUnreferencedCustomCovers();
 
-  /// Crops [imageBytes] to a square, downscales it and stores it as the custom
-  /// cover of [albumId]. Returns the path of the stored image and its accent
-  /// color.
+  /// Crops [imageBytes] to [crop], or a centered square when it is omitted,
+  /// downscales it and stores it as the custom cover of [albumId]. Returns the
+  /// path of the stored image and its accent color.
   ///
   /// The file name contains a timestamp so that replacing a cover produces a
   /// new path. Flutter caches decoded images by path, so reusing the same path
   /// would keep showing the old cover.
-  Future<(String, Color)> _storeCustomCover(int albumId, Uint8List imageBytes) async {
+  Future<(String, Color)> _storeCustomCover(
+    int albumId,
+    Uint8List imageBytes, {
+    CoverCrop? crop,
+  }) async {
     // Decoding and resizing a full-size photo takes long enough to drop frames,
     // so it happens on a background isolate.
-    final processed = await compute(processCoverImage, imageBytes);
+    final processed = await compute(
+      _processCoverImage,
+      (imageBytes, crop?.toList()),
+    );
 
     final dir = Directory('${(await getApplicationSupportDirectory()).path}/covers');
     if (!dir.existsSync()) dir.createSync(recursive: true);

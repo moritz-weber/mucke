@@ -4,6 +4,7 @@ import 'package:rxdart/rxdart.dart';
 
 import '../entities/album.dart';
 import '../entities/artist.dart';
+import '../entities/cover_crop.dart';
 import '../entities/custom_list.dart';
 import '../entities/enums.dart';
 import '../entities/home_widgets/playlists.dart';
@@ -76,11 +77,15 @@ abstract class MusicDataRepository extends MusicDataInfoRepository {
 
   /// Sets a user-provided cover image for [album].
   ///
-  /// [imageBytes] are the raw bytes of the image the user picked. The image is
-  /// cropped to a square, downscaled and stored. The album and all
-  /// of its songs are updated to use the new cover, and the accent color is
-  /// regenerated.
-  Future<void> setAlbumCover(Album album, Uint8List imageBytes);
+  /// [imageBytes] are the raw bytes of the image the user picked and [crop]
+  /// is the selected area. The image is cropped, downscaled and stored. The
+  /// album and all of its songs are updated to use the new cover, and the
+  /// accent color is regenerated. Without [crop], a centered square is used.
+  Future<void> setAlbumCover(
+    Album album,
+    Uint8List imageBytes, {
+    CoverCrop? crop,
+  });
 
   /// Restores an exported custom cover from a local image file.
   Future<void> restoreAlbumCover(

@@ -274,6 +274,12 @@ class L10nNb extends L10n {
   String get customizeCover => 'Tilpass omslag';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
   String get resetCover => 'Reset Cover';
 
   @override

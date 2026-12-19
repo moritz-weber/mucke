@@ -10,6 +10,7 @@ import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i17;
 import 'package:mucke/domain/entities/album.dart' as _i9;
 import 'package:mucke/domain/entities/artist.dart' as _i10;
+import 'package:mucke/domain/entities/cover_crop.dart' as _i12;
 import 'package:mucke/domain/entities/custom_list.dart' as _i13;
 import 'package:mucke/domain/entities/enums.dart' as _i15;
 import 'package:mucke/domain/entities/home_widgets/playlists.dart' as _i14;
@@ -225,8 +226,9 @@ class MockMusicDataRepository extends _i1.Mock
   @override
   _i6.Future<void> setAlbumCover(
     _i9.Album? album,
-    _i11.Uint8List? imageBytes,
-  ) =>
+    _i11.Uint8List? imageBytes, {
+    _i12.CoverCrop? crop,
+  }) =>
       (super.noSuchMethod(
         Invocation.method(
           #setAlbumCover,
@@ -234,6 +236,7 @@ class MockMusicDataRepository extends _i1.Mock
             album,
             imageBytes,
           ],
+          {#crop: crop},
         ),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),

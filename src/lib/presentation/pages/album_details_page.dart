@@ -3,13 +3,14 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:get_it/get_it.dart';
-import 'package:mucke/domain/entities/artist.dart';
-import 'package:mucke/l10n/localizations.dart';
 
 import '../../domain/entities/album.dart';
+import '../../domain/entities/artist.dart';
+import '../../domain/entities/cover_crop.dart';
 import '../../domain/entities/song.dart';
 import '../../domain/repositories/music_data_repository.dart';
 import '../../domain/usecases/set_album_cover.dart';
+import '../../l10n/localizations.dart';
 import '../l10n_utils.dart';
 import '../state/album_page_store.dart';
 import '../state/audio_store.dart';
@@ -25,6 +26,7 @@ import '../widgets/exclude_level_options.dart';
 import '../widgets/like_count_options.dart';
 import '../widgets/song_bottom_sheet.dart';
 import '../widgets/song_list_tile_numbered.dart';
+import 'album_cover_crop_page.dart';
 import 'album_cover_page.dart';
 import 'artist_details_page.dart';
 
@@ -256,12 +258,24 @@ class _AlbumDetailsPageState extends State<AlbumDetailsPage> {
 
   Future<void> _pickCoverImage(BuildContext context, Album album) async {
     final setAlbumCover = GetIt.I<SetAlbumCover>();
-
-    final picked = await FilePicker.pickFile(type: FileType.image);
-    if (picked == null) return;
+    final navStore = GetIt.I<NavigationStore>();
 
     try {
-      await setAlbumCover(album, await picked.readAsBytes());
+      final picked = await FilePicker.pickFile(type: FileType.image);
+      if (picked == null || !context.mounted) return;
+
+      final imageBytes = await picked.readAsBytes();
+      if (!context.mounted) return;
+
+      final crop = await navStore.push<CoverCrop>(
+        context,
+        MaterialPageRoute<CoverCrop>(
+          builder: (context) => AlbumCoverCropPage(imageBytes: imageBytes),
+        ),
+      );
+      if (crop == null || !context.mounted) return;
+
+      await setAlbumCover(album, imageBytes, crop: crop);
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

@@ -274,6 +274,12 @@ class L10nCa extends L10n {
   String get customizeCover => 'Personalitza la caràtula';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
   String get resetCover => 'Reset Cover';
 
   @override

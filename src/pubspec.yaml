@@ -15,6 +15,7 @@ dependencies:
   audio_session: ^0.2.2  # MIT
   battery_optimization_helper: ^0.2.0
   collection: ^1.17.1  # BSD 3
+  crop_image: ^1.0.17
   device_info_plus: ^13.3.0  # BSD 3; required to get SDK verion
   drift: ^2.9.0  # MIT
   equatable: ^2.0.3  # MIT

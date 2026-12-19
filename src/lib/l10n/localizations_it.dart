@@ -274,6 +274,12 @@ class L10nIt extends L10n {
   String get customizeCover => 'Personalizza la copertina';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
   String get resetCover => 'Reset Cover';
 
   @override

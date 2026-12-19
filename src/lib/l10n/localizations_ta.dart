@@ -278,6 +278,12 @@ class L10nTa extends L10n {
   String get customizeCover => 'கவர் தனிப்பயனாக்கு';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
   String get resetCover => 'Reset Cover';
 
   @override

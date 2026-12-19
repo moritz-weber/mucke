@@ -614,6 +614,18 @@ abstract class L10n {
   /// **'Customize Cover'**
   String get customizeCover;
 
+  /// No description provided for @cropSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get cropSquare;
+
+  /// No description provided for @cropFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get cropFree;
+
   /// No description provided for @resetCover.
   ///
   /// In en, this message translates to:

@@ -275,6 +275,12 @@ class L10nRu extends L10n {
   String get customizeCover => 'Изменить обложку';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
   String get resetCover => 'Reset Cover';
 
   @override

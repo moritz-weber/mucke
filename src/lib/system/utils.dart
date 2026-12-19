@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
 
 import '../constants.dart';
+import '../domain/entities/cover_crop.dart';
 
 int? parseYear(String? yearString) {
   if (yearString == null || yearString == '') {
@@ -21,8 +22,9 @@ int? parseYear(String? yearString) {
 
 /// Try to find an appropriate background color for the image
 Color getBackgroundColor(img.Image image) {
+  final thumbnailWidth = min(64, image.width);
   image = img.quantize(
-    img.copyResize(image, width: 64),
+    img.copyResize(image, width: thumbnailWidth),
     numberOfColors: 16,
     method: img.QuantizeMethod.octree,
   );
@@ -78,29 +80,60 @@ img.Image squareCoverImage(img.Image image, {int maxSize = MAX_COVER_SIZE}) {
 class ProcessedCover {
   const ProcessedCover({required this.jpegBytes, required this.accentColor});
 
-  /// The square, downscaled cover encoded as JPEG.
+  /// The cropped, downscaled cover encoded as JPEG.
   final Uint8List jpegBytes;
 
   /// ARGB value of the accent color derived from the cover.
   final int accentColor;
 }
 
-/// Decodes [imageBytes], crops it to a square, downscales it, encodes it as
-/// JPEG and derives its accent color.
+/// Decodes [imageBytes], crops it to [crop], downscales it, encodes it as
+/// JPEG and derives its accent color. Without [crop], uses a centered square.
 ///
 /// Decoding and resizing a full-size photo is too slow for the main isolate,
 /// so this is meant to be run via `compute`.
-ProcessedCover processCoverImage(Uint8List imageBytes) {
+ProcessedCover processCoverImage(
+  Uint8List imageBytes, {
+  CoverCrop? crop,
+}) {
   final decoded = _decode(imageBytes);
   if (decoded == null) {
     throw ArgumentError('Could not decode the picked cover image');
   }
 
-  final cover = squareCoverImage(decoded);
+  final cover = crop == null
+      ? squareCoverImage(decoded)
+      : _selectedCoverImage(decoded, crop);
   return ProcessedCover(
     jpegBytes: img.encodeJpg(cover, quality: 90),
     accentColor: getBackgroundColor(cover).toARGB32(),
   );
+}
+
+img.Image _selectedCoverImage(img.Image image, CoverCrop crop) {
+  final selection = crop.toRect();
+  final width = (selection.width * image.width).round().clamp(1, image.width);
+  final height = (selection.height * image.height).round().clamp(1, image.height);
+  final left = (selection.left * image.width).floor().clamp(0, image.width - width);
+  final top = (selection.top * image.height).floor().clamp(0, image.height - height);
+
+  var cover = img.copyCrop(
+    image,
+    x: left,
+    y: top,
+    width: width,
+    height: height,
+  );
+  final longestSide = max(cover.width, cover.height);
+  if (longestSide > MAX_COVER_SIZE) {
+    final scale = MAX_COVER_SIZE / longestSide;
+    cover = img.copyResize(
+      cover,
+      width: max(1, (cover.width * scale).round()),
+      height: max(1, (cover.height * scale).round()),
+    );
+  }
+  return cover;
 }
 
 /// Derives the accent color of the image encoded in [imageBytes].

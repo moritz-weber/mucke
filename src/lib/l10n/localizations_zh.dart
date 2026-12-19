@@ -271,6 +271,12 @@ class L10nZh extends L10n {
   String get customizeCover => '自定义封面';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
   String get resetCover => 'Reset Cover';
 
   @override

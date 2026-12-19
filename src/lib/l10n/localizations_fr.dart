@@ -276,6 +276,12 @@ class L10nFr extends L10n {
   String get customizeCover => 'Personnaliser la pochette';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
   String get resetCover => 'Reset Cover';
 
   @override

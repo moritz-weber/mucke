@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' as dart_ui;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:mucke/domain/entities/cover_crop.dart';
 import 'package:mucke/system/datasources/library_scan_result.dart';
 import 'package:mucke/system/datasources/local_music_fetcher.dart';
 import 'package:mucke/system/datasources/music_data_source_contract.dart';
@@ -53,6 +56,22 @@ class _FakeMusicDataSource implements MusicDataSource {
       BehaviorSubject.seeded(
         songs.where((s) => s.albumId == album.id).toList(),
       );
+
+  AlbumModel? updatedAlbum;
+
+  @override
+  Future<void> updateAlbumCover(
+    AlbumModel album, {
+    required String? albumArtPath,
+    required dart_ui.Color? color,
+    required bool customCover,
+  }) async {
+    updatedAlbum = album.copyWith(
+      albumArtPath: albumArtPath,
+      color: color,
+      customCover: customCover,
+    );
+  }
 
   @override
   Future<AlbumOfDay?> getAlbumOfDay() async => null;
@@ -116,6 +135,63 @@ class _FakePathProviderPlatform extends PathProviderPlatform {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('setAlbumCover', () {
+    late Directory supportDir;
+    late _FakeMusicDataSource musicDataSource;
+    late MusicDataRepositoryImpl repository;
+
+    setUp(() {
+      supportDir = Directory.systemTemp.createTempSync('mucke_cover_test');
+      PathProviderPlatform.instance =
+          _FakePathProviderPlatform(supportDir.path);
+      musicDataSource = _FakeMusicDataSource(
+        albums: [_albumWithCover(7, '/music/existing-cover.jpg')],
+        songs: [_songWithCover(7, '/music/existing-cover.jpg')],
+      );
+      repository = MusicDataRepositoryImpl(
+        _FakeLocalMusicFetcher(),
+        musicDataSource,
+        _FakePlaylistDataSource(),
+      );
+    });
+
+    tearDown(() {
+      supportDir.deleteSync(recursive: true);
+    });
+
+    test('stores the selected rectangle and updates the album and songs',
+        () async {
+      final image = img.Image(width: 400, height: 200);
+      img.fill(image, color: img.ColorRgb8(200, 40, 40));
+      img.fillRect(
+        image,
+        x1: 100,
+        y1: 50,
+        x2: 299,
+        y2: 149,
+        color: img.ColorRgb8(20, 80, 180),
+        alphaBlend: false,
+      );
+
+      await repository.setAlbumCover(
+        musicDataSource.albums.single,
+        img.encodePng(image),
+        crop: const CoverCrop(
+          left: 0.25,
+          top: 0.25,
+          right: 0.75,
+          bottom: 0.75,
+        ),
+      );
+
+      final coverPath = musicDataSource.updatedAlbum!.albumArtPath!;
+      final cover = img.decodeJpg(File(coverPath).readAsBytesSync())!;
+      expect(cover.width, 200);
+      expect(cover.height, 100);
+      expect(musicDataSource.updatedAlbum!.customCover, isTrue);
+    });
+  });
 
   group('cleanupCustomCovers', () {
     late Directory supportDir;
