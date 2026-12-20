@@ -18,8 +18,8 @@ import '../state/navigation_store.dart';
 import '../theming.dart';
 import '../utils.dart' as utils;
 import '../widgets/artist_albums.dart';
+import '../widgets/artist_header.dart';
 import '../widgets/artist_highlighted_songs.dart';
-import '../widgets/cover_sliver_appbar.dart';
 import 'album_cover_crop_page.dart';
 import 'album_details_page.dart';
 import 'cover_page.dart';
@@ -62,24 +62,11 @@ class _ArtistDetailsPageState extends State<ArtistDetailsPage> {
         final artist = musicDataStore.artistStream.value
                 ?.firstWhereOrNull((a) => a.id == widget.artist.id) ??
             widget.artist;
-        final albumCount = store.artistAlbumStream.value?.length ?? 0;
-        final songCount = store.artistHighlightedSongStream.value?.length ?? 0;
 
         return Scaffold(
           body: CustomScrollView(
             slivers: [
-              CoverSliverAppBar(
-                title: artist.name,
-                subtitle2:
-                    '$albumCount ${L10n.of(context)!.albums} • ${L10n.of(context)!.nSongs(songCount)}',
-                actions: const [],
-                cover: Image(
-                  image: utils.getArtistImage(artist.coverPath),
-                  fit: BoxFit.cover,
-                ),
-                backgroundColor: utils.bgColor(artist.color),
-                onTapCover: () => _openCover(context),
-              ),
+              ArtistHeader(artist: artist),
               SliverList(
                 delegate: SliverChildListDelegate(
                   [
