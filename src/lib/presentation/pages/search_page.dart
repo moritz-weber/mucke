@@ -10,6 +10,7 @@ import '../state/navigation_store.dart';
 import '../state/search_page_store.dart';
 import '../theming.dart';
 import '../widgets/album_art_list_tile.dart';
+import '../widgets/artist_cover.dart';
 import '../widgets/play_shuffle_button.dart';
 import '../widgets/playlist_cover.dart';
 import '../widgets/song_bottom_sheet.dart';
@@ -238,11 +239,7 @@ class _SearchPageState extends State<SearchPage> {
                       for (final artist in artists)
                         ListTile(
                           title: Text(artist.name),
-                          leading: const SizedBox(
-                            child: Icon(Icons.person_rounded),
-                            width: 56.0,
-                            height: 56.0,
-                          ),
+                          leading: ArtistCover(size: 56, coverPath: artist.coverPath),
                           onTap: () {
                             _navStore.pushOnLibrary(
                               MaterialPageRoute<Widget>(

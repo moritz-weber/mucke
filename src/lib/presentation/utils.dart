@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:mucke/l10n/localizations.dart';
 
 import '../domain/entities/album.dart';
+import '../domain/entities/artist.dart';
 import '../domain/entities/playable.dart';
 import '../domain/entities/playlist.dart';
 import '../domain/entities/scan_failure.dart';
@@ -13,6 +14,7 @@ import 'gradients.dart';
 import 'mucke_icons.dart';
 import 'pages/scan_failures_page.dart';
 import 'theming.dart';
+import 'widgets/artist_cover.dart';
 import 'widgets/playlist_cover.dart';
 
 /// Shows a snackbar describing the result of a library scan.
@@ -190,12 +192,8 @@ Widget createPlayableCover(Playable playable, double size) {
         ),
       );
     case PlayableType.artist:
-      return PlaylistCover(
-        gradient: CUSTOM_GRADIENTS['kashmir']!,
-        icon: Icons.person_rounded,
-        size: size,
-        circle: true,
-      );
+      playable as Artist;
+      return ArtistCover(size: size, coverPath: playable.coverPath);
     case PlayableType.playlist:
       playable as Playlist;
       return PlaylistCover(size: size, gradient: playable.gradient, icon: playable.icon);
