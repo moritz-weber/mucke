@@ -54,6 +54,56 @@ void main() {
     expect(storedArtist.customCover, isFalse);
   });
 
+  test('updateArtistCover updates only the selected artist cover fields',
+      () async {
+    await db.musicDataDao.insertArtists([
+      const ArtistModel(id: 1, name: 'First', coverPath: '/old-first.jpg'),
+      const ArtistModel(id: 2, name: 'Second', coverPath: '/second.jpg'),
+    ]);
+    final artist = (await db.musicDataDao.getArtists()).firstWhere(
+      (artist) => artist.id == 1,
+    );
+
+    await db.musicDataDao.updateArtistCover(
+      artist,
+      coverPath: '/custom-artist.jpg',
+      color: const Color(0xff112233),
+      customCover: true,
+    );
+
+    final artists = await db.musicDataDao.getArtists();
+    final updatedArtist = artists.firstWhere((artist) => artist.id == 1);
+    expect(updatedArtist.coverPath, '/custom-artist.jpg');
+    expect(updatedArtist.color, const Color(0xff112233));
+    expect(updatedArtist.customCover, isTrue);
+    expect(artists.firstWhere((artist) => artist.id == 2).coverPath,
+        '/second.jpg');
+  });
+
+  test('updateArtistCover can clear all cover fields', () async {
+    await db.musicDataDao.insertArtists([
+      const ArtistModel(
+        id: 1,
+        name: 'Artist',
+        coverPath: '/old-artist.jpg',
+        color: Color(0xff112233),
+        customCover: true,
+      ),
+    ]);
+
+    await db.musicDataDao.updateArtistCover(
+      (await db.musicDataDao.getArtists()).single,
+      coverPath: null,
+      color: null,
+      customCover: false,
+    );
+
+    final updatedArtist = (await db.musicDataDao.getArtists()).single;
+    expect(updatedArtist.coverPath, isNull);
+    expect(updatedArtist.color, isNull);
+    expect(updatedArtist.customCover, isFalse);
+  });
+
   test('migration from schema 22 preserves artists and adds cover columns',
       () async {
     await db.close();

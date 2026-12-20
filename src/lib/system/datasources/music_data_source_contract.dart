@@ -40,6 +40,13 @@ abstract class MusicDataSource {
   Future<void> insertArtists(List<ArtistModel> artistModels);
   Future<void> deleteAllArtists();
 
+  Future<void> updateArtistCover(
+    ArtistModel artist, {
+    required String? coverPath,
+    required Color? color,
+    required bool customCover,
+  });
+
   Future<void> setAlbumOfDay(AlbumOfDay albumOfDay);
   Future<AlbumOfDay?> getAlbumOfDay();
   Future<void> setArtistOfDay(ArtistOfDay artistOfDay);

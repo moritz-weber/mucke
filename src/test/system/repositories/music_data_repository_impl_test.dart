@@ -16,18 +16,24 @@ import 'package:mucke/system/models/smart_list_model.dart';
 import 'package:mucke/system/models/song_model.dart';
 
 import 'package:mucke/system/repositories/music_data_repository_impl.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:rxdart/rxdart.dart';
 
 /// In-memory fake of the database-facing data source that only provides what
 /// the repository constructor and the custom cover cleanup need.
 class _FakeMusicDataSource implements MusicDataSource {
-  _FakeMusicDataSource({List<AlbumModel>? albums, List<SongModel>? songs})
-      : albums = albums ?? [],
-        songs = songs ?? [];
+  _FakeMusicDataSource({
+    List<AlbumModel>? albums,
+    List<SongModel>? songs,
+    List<ArtistModel>? artists,
+  })  : albums = albums ?? [],
+        songs = songs ?? [],
+        artists = artists ?? [];
 
   final List<AlbumModel> albums;
   final List<SongModel> songs;
+  final List<ArtistModel> artists;
 
   @override
   Stream<List<AlbumModel>> get albumStream => BehaviorSubject.seeded(albums);
@@ -41,12 +47,13 @@ class _FakeMusicDataSource implements MusicDataSource {
 
   @override
   Stream<List<ArtistModel>> get artistStream =>
-      BehaviorSubject.seeded(artistStreamValue);
-
-  List<ArtistModel> artistStreamValue = [];
+      BehaviorSubject.seeded(artists);
 
   @override
   Future<List<AlbumModel>> getAlbums() async => albums;
+
+  @override
+  Future<List<ArtistModel>> getArtists() async => artists;
 
   @override
   Future<List<SongModel>> getSongs() async => songs;
@@ -71,6 +78,24 @@ class _FakeMusicDataSource implements MusicDataSource {
       color: color,
       customCover: customCover,
     );
+  }
+
+  ArtistModel? updatedArtist;
+
+  @override
+  Future<void> updateArtistCover(
+    ArtistModel artist, {
+    required String? coverPath,
+    required dart_ui.Color? color,
+    required bool customCover,
+  }) async {
+    updatedArtist = artist.withCover(
+      coverPath: coverPath,
+      color: color,
+      customCover: customCover,
+    );
+    artists.removeWhere((a) => a.id == artist.id);
+    artists.add(updatedArtist!);
   }
 
   @override
@@ -193,6 +218,142 @@ void main() {
     });
   });
 
+  group('artist covers', () {
+    late Directory supportDir;
+    late _FakeMusicDataSource musicDataSource;
+    late MusicDataRepositoryImpl repository;
+
+    setUp(() {
+      supportDir = Directory.systemTemp.createTempSync('mucke_artist_covers_test');
+      PathProviderPlatform.instance =
+          _FakePathProviderPlatform(supportDir.path);
+      musicDataSource = _FakeMusicDataSource(
+        artists: [
+          const ArtistModel(id: 7, name: 'Artist'),
+        ],
+      );
+      repository = MusicDataRepositoryImpl(
+        _FakeLocalMusicFetcher(),
+        musicDataSource,
+        _FakePlaylistDataSource(),
+      );
+    });
+
+    tearDown(() {
+      supportDir.deleteSync(recursive: true);
+    });
+
+    test('setArtistCover crops and stores a custom cover', () async {
+      final image = img.Image(width: 400, height: 200);
+      img.fill(image, color: img.ColorRgb8(200, 40, 40));
+      img.fillRect(
+        image,
+        x1: 100,
+        y1: 50,
+        x2: 299,
+        y2: 149,
+        color: img.ColorRgb8(20, 80, 180),
+        alphaBlend: false,
+      );
+
+      await repository.setArtistCover(
+        musicDataSource.artists.single,
+        img.encodePng(image),
+        crop: const CoverCrop(
+          left: 0.25,
+          top: 0.25,
+          right: 0.75,
+          bottom: 0.75,
+        ),
+      );
+
+      final updatedArtist = musicDataSource.updatedArtist!;
+      final coverPath = updatedArtist.coverPath!;
+      expect(
+        p.basename(coverPath),
+        startsWith('custom_artist_7_'),
+      );
+      final cover = img.decodeJpg(File(coverPath).readAsBytesSync())!;
+      expect(cover.width, 200);
+      expect(cover.height, 100);
+      expect(updatedArtist.customCover, isTrue);
+      expect(updatedArtist.color, isNotNull);
+    });
+
+    test('resetArtistCover restores the scanner cover and its color', () async {
+      final defaultCover = File('${supportDir.path}/artist_covers/7')
+        ..createSync(recursive: true);
+      final image = img.Image(width: 2, height: 2);
+      img.fill(image, color: img.ColorRgb8(200, 40, 40));
+      defaultCover.writeAsBytesSync(img.encodePng(image));
+      musicDataSource.artists[0] = const ArtistModel(
+        id: 7,
+        name: 'Artist',
+        coverPath: '/custom/artist.jpg',
+        color: dart_ui.Color(0xff112233),
+        customCover: true,
+      );
+
+      await repository.resetArtistCover(musicDataSource.artists.single);
+
+      final updatedArtist = musicDataSource.updatedArtist!;
+      expect(updatedArtist.coverPath, defaultCover.path);
+      expect(updatedArtist.color, isNotNull);
+      expect(updatedArtist.customCover, isFalse);
+    });
+
+    test('resetArtistCover clears the cover when no scanner cover exists',
+        () async {
+      musicDataSource.artists[0] = const ArtistModel(
+        id: 7,
+        name: 'Artist',
+        coverPath: '/custom/artist.jpg',
+        color: dart_ui.Color(0xff112233),
+        customCover: true,
+      );
+
+      await repository.resetArtistCover(musicDataSource.artists.single);
+
+      final updatedArtist = musicDataSource.updatedArtist!;
+      expect(updatedArtist.coverPath, isNull);
+      expect(updatedArtist.color, isNull);
+      expect(updatedArtist.customCover, isFalse);
+    });
+
+    test('restoreArtistCover validates and applies an imported cover', () async {
+      final importedCover = File('${supportDir.path}/imported.jpg');
+      final image = img.Image(width: 2, height: 2);
+      img.fill(image, color: img.ColorRgb8(200, 40, 40));
+      importedCover.writeAsBytesSync(img.encodePng(image));
+
+      await repository.restoreArtistCover(
+        musicDataSource.artists.single,
+        imagePath: importedCover.path,
+        color: 0xff112233,
+      );
+
+      final updatedArtist = musicDataSource.updatedArtist!;
+      expect(updatedArtist.coverPath, importedCover.path);
+      expect(updatedArtist.color, const dart_ui.Color(0xff112233));
+      expect(updatedArtist.customCover, isTrue);
+    });
+
+    test('restoreArtistCover rejects an invalid image', () async {
+      final importedCover = File('${supportDir.path}/invalid.jpg')
+        ..writeAsStringSync('not an image');
+
+      await expectLater(
+        repository.restoreArtistCover(
+          musicDataSource.artists.single,
+          imagePath: importedCover.path,
+          color: null,
+        ),
+        throwsFormatException,
+      );
+      expect(musicDataSource.updatedArtist, isNull);
+    });
+  });
+
   group('cleanupCustomCovers', () {
     late Directory supportDir;
     late Directory coversDir;
@@ -244,6 +405,19 @@ void main() {
       await repository.cleanupCustomCovers();
 
       expect(songCover.existsSync(), isTrue);
+    });
+
+    test('keeps custom covers referenced by artists', () async {
+      repository = buildRepository();
+      final artistCover = File('${coversDir.path}/custom_artist_7_a.jpg')
+        ..writeAsBytesSync([1]);
+      musicDataSource.artists.add(
+        ArtistModel(id: 7, name: 'Artist', coverPath: artistCover.path),
+      );
+
+      await repository.cleanupCustomCovers();
+
+      expect(artistCover.existsSync(), isTrue);
     });
 
     test('ignores files that are not custom covers', () async {

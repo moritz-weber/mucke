@@ -98,6 +98,20 @@ abstract class MusicDataRepository extends MusicDataInfoRepository {
   /// cover if the scan did not find one.
   Future<void> resetAlbumCover(Album album);
 
+  Future<void> setArtistCover(
+    Artist artist,
+    Uint8List imageBytes, {
+    CoverCrop? crop,
+  });
+
+  Future<void> restoreArtistCover(
+    Artist artist, {
+    required String imagePath,
+    required int? color,
+  });
+
+  Future<void> resetArtistCover(Artist artist);
+
   /// Deletes custom cover files that are no longer referenced by the database.
   ///
   /// Custom covers are not deleted when they are replaced, so that the UI keeps

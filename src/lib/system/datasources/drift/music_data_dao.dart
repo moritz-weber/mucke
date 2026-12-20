@@ -188,6 +188,22 @@ class MusicDataDao extends DatabaseAccessor<MainDatabase>
   }
 
   @override
+  Future<void> updateArtistCover(
+    ArtistModel artist, {
+    required String? coverPath,
+    required Color? color,
+    required bool customCover,
+  }) async {
+    await (update(artists)..where((t) => t.id.equals(artist.id))).write(
+      ArtistsCompanion(
+        coverPath: Value(coverPath),
+        color: Value(color?.toARGB32()),
+        customCover: Value(customCover),
+      ),
+    );
+  }
+
+  @override
   Future<SongModel?> getPredecessor(SongModel song) async {
     final albumSongs = await (select(songs)
           ..where((tbl) => tbl.albumId.equals(song.albumId))

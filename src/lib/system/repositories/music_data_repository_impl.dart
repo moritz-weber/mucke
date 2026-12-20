@@ -234,6 +234,64 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
   }
 
   @override
+  Future<void> setArtistCover(
+    Artist artist,
+    Uint8List imageBytes, {
+    CoverCrop? crop,
+  }) async {
+    final (imagePath, color) = await _storeCustomArtistCover(
+      artist.id,
+      imageBytes,
+      crop: crop,
+    );
+    await _applyArtistCover(
+      artist,
+      coverPath: imagePath,
+      color: color,
+      customCover: true,
+    );
+    _scheduleCustomCoverCleanup();
+  }
+
+  @override
+  Future<void> restoreArtistCover(
+    Artist artist, {
+    required String imagePath,
+    required int? color,
+  }) async {
+    if (!File(imagePath).existsSync()) {
+      throw const FormatException('Invalid custom cover image');
+    }
+
+    final detectedColor = await _accentColorFor(imagePath);
+    if (detectedColor == null) {
+      throw const FormatException('Invalid custom cover image');
+    }
+    await _applyArtistCover(
+      artist,
+      coverPath: imagePath,
+      color: color == null ? detectedColor : Color(color),
+      customCover: true,
+    );
+    _scheduleCustomCoverCleanup();
+  }
+
+  @override
+  Future<void> resetArtistCover(Artist artist) async {
+    final defaultCoverPath = await _defaultArtistCoverPath(artist.id);
+    final color = defaultCoverPath == null
+        ? null
+        : await _accentColorFor(defaultCoverPath);
+    await _applyArtistCover(
+      artist,
+      coverPath: defaultCoverPath,
+      color: color,
+      customCover: false,
+    );
+    _scheduleCustomCoverCleanup();
+  }
+
+  @override
   Future<void> cleanupCustomCovers() => _deleteUnreferencedCustomCovers();
 
   /// Crops [imageBytes] to [crop], or a centered square when it is omitted,
@@ -263,6 +321,28 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
     return (file.path, Color(processed.accentColor));
   }
 
+  Future<(String, Color)> _storeCustomArtistCover(
+    int artistId,
+    Uint8List imageBytes, {
+    CoverCrop? crop,
+  }) async {
+    final processed = await compute(
+      _processCoverImage,
+      (imageBytes, crop?.toList()),
+    );
+
+    final dir = Directory(
+      '${(await getApplicationSupportDirectory()).path}/covers',
+    );
+    if (!dir.existsSync()) dir.createSync(recursive: true);
+
+    final file = File(
+      '${dir.path}/custom_artist_${artistId}_${DateTime.now().millisecondsSinceEpoch}.jpg',
+    );
+    await file.writeAsBytes(processed.jpegBytes);
+    return (file.path, Color(processed.accentColor));
+  }
+
   /// Deletes custom cover files that are not referenced by the database and
   /// were not written while the referenced paths were collected.
   ///
@@ -280,6 +360,8 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
         if (album.albumArtPath != null) album.albumArtPath!,
       for (final song in await _musicDataSource.getSongs())
         if (song.albumArtPath != null) song.albumArtPath!,
+      for (final artist in await _musicDataSource.getArtists())
+        if (artist.coverPath != null) artist.coverPath!,
     };
     final snapshotTime = DateTime.now();
 
@@ -335,6 +417,27 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
     // refreshed explicitly; otherwise the home widget keeps showing the old
     // cover until the next minute tick.
     _updateHighlightStreams();
+  }
+
+  Future<void> _applyArtistCover(
+    Artist artist, {
+    required String? coverPath,
+    required Color? color,
+    required bool customCover,
+  }) async {
+    await _musicDataSource.updateArtistCover(
+      artist as ArtistModel,
+      coverPath: coverPath,
+      color: color,
+      customCover: customCover,
+    );
+    _updateHighlightStreams();
+  }
+
+  Future<String?> _defaultArtistCoverPath(int artistId) async {
+    final dir = await getApplicationSupportDirectory();
+    final path = '${dir.path}/artist_covers/$artistId';
+    return File(path).existsSync() ? path : null;
   }
 
   /// The cover the library scan cached for [albumId], or `null` if the scan did

@@ -2,39 +2,40 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mucke/l10n/localizations.dart';
 
-import '../../domain/entities/album.dart';
 import '../state/navigation_store.dart';
 import '../theming.dart';
-import '../utils.dart';
 
-/// Displays the cover of an album enlarged on a dark background.
-///
-/// The cover can be zoomed with a pinch gesture. The edit action is the entry
-/// point for customizing the album cover.
-class AlbumCoverPage extends StatefulWidget {
-  const AlbumCoverPage({
+class CoverPage extends StatefulWidget {
+  const CoverPage({
     Key? key,
-    required this.album,
+    required this.title,
+    required this.image,
+    required this.customCover,
+    this.subtitle,
     this.onEditCover,
     this.onResetCover,
+    this.editKey = const ValueKey('ALBUM_COVER_EDIT'),
+    this.resetKey = const ValueKey('ALBUM_COVER_RESET'),
   }) : super(key: key);
 
-  final Album album;
+  final String title;
+  final String? subtitle;
+  final ImageProvider image;
+  final bool customCover;
   final Future<void> Function()? onEditCover;
   final Future<void> Function()? onResetCover;
+  final Key editKey;
+  final Key resetKey;
 
   @override
-  State<AlbumCoverPage> createState() => _AlbumCoverPageState();
+  State<CoverPage> createState() => _CoverPageState();
 }
 
-class _AlbumCoverPageState extends State<AlbumCoverPage> {
+class _CoverPageState extends State<CoverPage> {
   static const List<Shadow> _shadows = [
-    // Shadow(color: DARK1, blurRadius: 8.0),
     Shadow(color: DARK1, blurRadius: 16.0),
   ];
 
-  /// Whether a cover action is running. Picking and processing an image can
-  /// take a while, so the page signals progress and blocks further actions.
   bool _isBusy = false;
 
   Future<void> _run(Future<void> Function() action) async {
@@ -50,7 +51,6 @@ class _AlbumCoverPageState extends State<AlbumCoverPage> {
   @override
   Widget build(BuildContext context) {
     final NavigationStore navStore = GetIt.I<NavigationStore>();
-    final Album album = widget.album;
 
     return Scaffold(
       backgroundColor: DARK1,
@@ -72,16 +72,16 @@ class _AlbumCoverPageState extends State<AlbumCoverPage> {
           onPressed: () => navStore.pop(context),
         ),
         actions: [
-          if (widget.onResetCover != null && album.customCover)
+          if (widget.onResetCover != null && widget.customCover)
             IconButton(
-              key: const ValueKey('ALBUM_COVER_RESET'),
+              key: widget.resetKey,
               icon: const Icon(Icons.restart_alt_rounded, shadows: _shadows),
               tooltip: L10n.of(context)!.resetCover,
               onPressed: _isBusy ? null : () => _run(widget.onResetCover!),
             ),
           if (widget.onEditCover != null)
             IconButton(
-              key: const ValueKey('ALBUM_COVER_EDIT'),
+              key: widget.editKey,
               icon: const Icon(Icons.insert_photo_rounded, shadows: _shadows),
               tooltip: L10n.of(context)!.customizeCover,
               onPressed: _isBusy ? null : () => _run(widget.onEditCover!),
@@ -96,7 +96,7 @@ class _AlbumCoverPageState extends State<AlbumCoverPage> {
             maxScale: 4.0,
             child: SizedBox.expand(
               child: Image(
-                image: getAlbumImage(album.albumArtPath),
+                image: widget.image,
                 fit: BoxFit.contain,
               ),
             ),
@@ -126,16 +126,18 @@ class _AlbumCoverPageState extends State<AlbumCoverPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        album.title,
+                        widget.title,
                         style: TEXT_HEADER.copyWith(shadows: _shadows),
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: 4.0),
-                      Text(
-                        album.artist,
-                        style: TEXT_SUBTITLE.copyWith(shadows: _shadows),
-                        textAlign: TextAlign.center,
-                      ),
+                      if (widget.subtitle != null) ...[
+                        const SizedBox(height: 4.0),
+                        Text(
+                          widget.subtitle!,
+                          style: TEXT_SUBTITLE.copyWith(shadows: _shadows),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                     ],
                   ),
                 ),

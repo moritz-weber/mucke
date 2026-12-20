@@ -27,8 +27,8 @@ import '../widgets/like_count_options.dart';
 import '../widgets/song_bottom_sheet.dart';
 import '../widgets/song_list_tile_numbered.dart';
 import 'album_cover_crop_page.dart';
-import 'album_cover_page.dart';
 import 'artist_details_page.dart';
+import 'cover_page.dart';
 
 class AlbumDetailsPage extends StatefulWidget {
   const AlbumDetailsPage({Key? key, required this.album}) : super(key: key);
@@ -245,8 +245,11 @@ class _AlbumDetailsPageState extends State<AlbumDetailsPage> {
                     ?.firstWhereOrNull((a) => a.id == widget.album.id) ??
                 widget.album;
 
-            return AlbumCoverPage(
-              album: album,
+            return CoverPage(
+              title: album.title,
+              subtitle: album.artist,
+              image: utils.getAlbumImage(album.albumArtPath),
+              customCover: album.customCover,
               onEditCover: () => _pickCoverImage(context, album),
               onResetCover: () => _resetCover(context, album),
             );
