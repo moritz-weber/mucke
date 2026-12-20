@@ -19,6 +19,7 @@ import '../theming.dart';
 import '../utils.dart' as utils;
 import '../widgets/artist_albums.dart';
 import '../widgets/artist_header.dart';
+import '../widgets/artist_header_simple.dart';
 import '../widgets/artist_highlighted_songs.dart';
 import 'album_cover_crop_page.dart';
 import 'album_details_page.dart';
@@ -66,7 +67,10 @@ class _ArtistDetailsPageState extends State<ArtistDetailsPage> {
         return Scaffold(
           body: CustomScrollView(
             slivers: [
-              ArtistHeader(artist: artist),
+              if (artist.coverPath == null)
+                ArtistHeaderSimple(artist: artist)
+              else
+                ArtistHeader(artist: artist),
               SliverList(
                 delegate: SliverChildListDelegate(
                   [
