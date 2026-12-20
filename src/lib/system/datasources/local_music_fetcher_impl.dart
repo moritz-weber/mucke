@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:async_task/async_task.dart';
 import 'package:collection/collection.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/foundation.dart' show compute, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:haudiotagger/haudiotagger.dart';
 import 'package:image/image.dart' as img;
@@ -22,6 +23,7 @@ import '../models/default_values.dart';
 import '../models/song_model.dart';
 import '../models/synced_lyrics_model.dart';
 import '../utils.dart';
+import 'artist_cover_finder.dart';
 import 'library_scan_result.dart';
 import 'local_music_fetcher.dart';
 import 'music_data_source_contract.dart';
@@ -294,10 +296,18 @@ class LocalMusicFetcherImpl implements LocalMusicFetcher {
       if (color != null) songs[i] = songs[i].copyWith(color: color);
     }
 
+    final updatedArtists = await updateArtistCovers(
+      artists.toList(),
+      albums,
+      songs,
+      artistsInDb,
+      musicDirectories.toList(),
+    );
+
     return LibraryScanResult(
       songs: songs,
       albums: albums,
-      artists: artists.toList(),
+      artists: updatedArtists,
       failures: failures,
     );
   }
@@ -360,6 +370,86 @@ class LocalMusicFetcherImpl implements LocalMusicFetcher {
     file.writeAsBytesSync(albumArt);
 
     return albumArtPath;
+  }
+
+  Future<String> cacheArtistArt(Uint8List artistArt, int artistId) async {
+    final Directory dir = await getApplicationSupportDirectory();
+    final artistArtDir = Directory(p.join(dir.path, 'artist_covers'))
+      ..createSync(recursive: true);
+    final artistArtPath = p.join(artistArtDir.path, artistId.toString());
+    File(artistArtPath).writeAsBytesSync(artistArt);
+
+    return artistArtPath;
+  }
+
+  Future<void> _clearCachedArtistCover(int artistId) async {
+    final Directory dir = await getApplicationSupportDirectory();
+    final cachedCover = File(p.join(dir.path, 'artist_covers', artistId.toString()));
+    if (cachedCover.existsSync()) cachedCover.deleteSync();
+  }
+
+  @visibleForTesting
+  Future<List<ArtistModel>> updateArtistCovers(
+    List<ArtistModel> artists,
+    List<AlbumModel> albums,
+    List<SongModel> songs,
+    List<ArtistModel> artistsInDb,
+    List<String> libraryFolders,
+  ) async {
+    final albumArtistById = {for (final album in albums) album.id: album.artist};
+    final songPathsByArtist = <String, List<String>>{};
+    for (final song in songs) {
+      final albumArtist = albumArtistById[song.albumId];
+      if (albumArtist == null) continue;
+      songPathsByArtist.putIfAbsent(albumArtist, () => []).add(song.path);
+    }
+
+    final artistsByName = {for (final artist in artistsInDb) artist.name: artist};
+    final coverFinder = ArtistCoverFinder();
+    final updatedArtists = <ArtistModel>[];
+    for (final artist in artists) {
+      final existingArtist = artistsByName[artist.name];
+      if (existingArtist != null && existingArtist.customCover) {
+        updatedArtists.add(existingArtist);
+        continue;
+      }
+
+      if (existingArtist != null &&
+          !existingArtist.customCover &&
+          existingArtist.coverPath != null) {
+        await _clearCachedArtistCover(existingArtist.id);
+      }
+
+      final sourceCoverPath = coverFinder.find(
+        songPathsByArtist[artist.name] ?? const [],
+        libraryFolders,
+      );
+      if (sourceCoverPath == null) {
+        updatedArtists.add(artist.withCover());
+        continue;
+      }
+
+      try {
+        final imageBytes = await File(sourceCoverPath).readAsBytes();
+        final color = await compute(accentColorOfImage, imageBytes);
+        if (color == null) {
+          throw const FormatException('Could not decode artist cover image');
+        }
+        final cachedCoverPath = await cacheArtistArt(imageBytes, artist.id);
+        updatedArtists.add(
+          artist.withCover(
+            coverPath: cachedCoverPath,
+            color: Color(color),
+          ),
+        );
+      } catch (e) {
+        _log.warning('Could not use artist cover for ${artist.name}: $e');
+        await _clearCachedArtistCover(artist.id);
+        updatedArtists.add(artist.withCover());
+      }
+    }
+
+    return updatedArtists;
   }
 
   /// Maps all the songs that where scanned previously, and their Albums and Artists to the new data structures

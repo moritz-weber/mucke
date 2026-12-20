@@ -78,6 +78,13 @@ ImageProvider getAlbumImage(String? albumArtPath) {
   return FileImage(File(albumArtPath));
 }
 
+ImageProvider getArtistImage(String? coverPath) {
+  if (coverPath == null || !File(coverPath).existsSync()) {
+    return const AssetImage('assets/no_cover.png');
+  }
+  return FileImage(File(coverPath));
+}
+
 String msToTimeString(Duration duration) {
   String twoDigits(num n) {
     if (n >= 10) {
