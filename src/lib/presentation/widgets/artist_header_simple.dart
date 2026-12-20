@@ -8,9 +8,11 @@ class ArtistHeaderSimple extends StatelessWidget {
   const ArtistHeaderSimple({
     Key? key,
     required this.artist,
+    this.onSelectCover,
   }) : super(key: key);
 
   final Artist artist;
+  final VoidCallback? onSelectCover;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +30,13 @@ class ArtistHeaderSimple extends StatelessWidget {
         icon: const Icon(Icons.chevron_left_rounded),
         onPressed: () => navStore.pop(context),
       ),
+      actions: [
+        if (onSelectCover != null)
+          IconButton(
+            icon: const Icon(Icons.add_photo_alternate_rounded),
+            onPressed: onSelectCover,
+          ),
+      ],
       flexibleSpace: FlexibleSpaceBar(
         centerTitle: true,
         titlePadding: EdgeInsets.only(

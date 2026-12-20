@@ -14,6 +14,7 @@ class CoverPage extends StatefulWidget {
     this.subtitle,
     this.onEditCover,
     this.onResetCover,
+    this.onLoad,
     this.editKey = const ValueKey('ALBUM_COVER_EDIT'),
     this.resetKey = const ValueKey('ALBUM_COVER_RESET'),
   }) : super(key: key);
@@ -24,6 +25,7 @@ class CoverPage extends StatefulWidget {
   final bool customCover;
   final Future<void> Function()? onEditCover;
   final Future<void> Function()? onResetCover;
+  final Future<void> Function()? onLoad;
   final Key editKey;
   final Key resetKey;
 
@@ -45,6 +47,17 @@ class _CoverPageState extends State<CoverPage> {
       await action();
     } finally {
       if (mounted) setState(() => _isBusy = false);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final onLoad = widget.onLoad;
+    if (onLoad != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _run(onLoad);
+      });
     }
   }
 

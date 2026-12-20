@@ -14,9 +14,11 @@ class ArtistHeader extends StatelessWidget {
   const ArtistHeader({
     Key? key,
     required this.artist,
+    this.onViewCover,
   }) : super(key: key);
 
   final Artist artist;
+  final VoidCallback? onViewCover;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +40,13 @@ class ArtistHeader extends StatelessWidget {
         icon: const Icon(Icons.chevron_left_rounded),
         onPressed: () => navStore.pop(context),
       ),
+      actions: [
+        if (onViewCover != null)
+          IconButton(
+            icon: const Icon(Icons.zoom_in_rounded),
+            onPressed: onViewCover,
+          ),
+      ],
       flexibleSpace: Builder(
         builder: (context) {
           final settings = context
@@ -154,6 +163,18 @@ class _ArtistCoverState extends State<ArtistCover> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _resolveImage();
+  }
+
+  @override
+  void didUpdateWidget(covariant ArtistCover oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.image != oldWidget.image) {
+      _resolveImage();
+    }
+  }
+
+  void _resolveImage() {
     final stream = widget.image.resolve(
       createLocalImageConfiguration(context),
     );

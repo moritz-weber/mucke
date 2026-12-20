@@ -68,9 +68,15 @@ class _ArtistDetailsPageState extends State<ArtistDetailsPage> {
           body: CustomScrollView(
             slivers: [
               if (artist.coverPath == null)
-                ArtistHeaderSimple(artist: artist)
+                ArtistHeaderSimple(
+                  artist: artist,
+                  onSelectCover: () => _selectNewCover(context, artist),
+                )
               else
-                ArtistHeader(artist: artist),
+                ArtistHeader(
+                  artist: artist,
+                  onViewCover: () => _openCover(context),
+                ),
               SliverList(
                 delegate: SliverChildListDelegate(
                   [
@@ -156,6 +162,77 @@ class _ArtistDetailsPageState extends State<ArtistDetailsPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _selectNewCover(BuildContext context, Artist artist) async {
+    final navStore = GetIt.I<NavigationStore>();
+
+    try {
+      final picked = await FilePicker.pickFile(type: FileType.image);
+      if (picked == null || !context.mounted) return;
+
+      final imageBytes = await picked.readAsBytes();
+      if (!context.mounted) return;
+
+      final crop = await navStore.push<CoverCrop>(
+        context,
+        MaterialPageRoute<CoverCrop>(
+          builder: (context) => AlbumCoverCropPage(imageBytes: imageBytes),
+        ),
+      );
+      if (crop == null || !context.mounted) return;
+
+      final setArtistCover = GetIt.I<SetArtistCover>();
+      await navStore.push<Widget>(
+        context,
+        MaterialPageRoute<Widget>(
+          builder: (context) => CoverPage(
+            title: artist.name,
+            image: MemoryImage(imageBytes),
+            customCover: true,
+            onEditCover: () => _pickCoverImage(context, artist),
+            onResetCover: () => _resetCover(context, artist),
+            editKey: const ValueKey('ARTIST_COVER_EDIT'),
+            resetKey: const ValueKey('ARTIST_COVER_RESET'),
+            onLoad: () async {
+              try {
+                await setArtistCover(artist, imageBytes, crop: crop);
+              } catch (e) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Row(
+                      children: [
+                        const Icon(Icons.error_rounded, color: RED),
+                        const SizedBox(width: 16.0),
+                        Expanded(child: Text(L10n.of(context)!.errorSetCover)),
+                      ],
+                    ),
+                    duration: const Duration(seconds: 5),
+                    showCloseIcon: true,
+                  ),
+                );
+              }
+            },
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.error_rounded, color: RED),
+              const SizedBox(width: 16.0),
+              Expanded(child: Text(L10n.of(context)!.errorSetCover)),
+            ],
+          ),
+          duration: const Duration(seconds: 5),
+          showCloseIcon: true,
+        ),
+      );
+    }
   }
 
   Future<void> _pickCoverImage(BuildContext context, Artist artist) async {
