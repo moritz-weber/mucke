@@ -30,14 +30,16 @@ class _ArtistsPageState extends State<ArtistsPage> with AutomaticKeepAliveClient
       final List<Artist> artists = musicDataStore.artistStream.value ?? [];
       return Scrollbar(
         controller: _scrollController,
-        child: ListView.separated(
+        child: ListView.builder(
           controller: _scrollController,
+          padding: const EdgeInsets.only(top: 8.0),
           itemCount: artists.length,
           itemBuilder: (_, int index) {
             final Artist artist = artists[index];
             return ListTile(
               leading: ArtistCover(size: 56, coverPath: artist.coverPath),
               title: Text(artist.name),
+              minTileHeight: 72.0,
               onTap: () {
                 navStore.push(
                   context,
@@ -50,9 +52,6 @@ class _ArtistsPageState extends State<ArtistsPage> with AutomaticKeepAliveClient
               },
             );
           },
-          separatorBuilder: (BuildContext context, int index) => const SizedBox(
-            height: 4.0,
-          ),
         ),
       );
     });

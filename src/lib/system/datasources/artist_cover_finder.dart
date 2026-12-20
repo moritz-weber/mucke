@@ -10,9 +10,14 @@ String? findArtistCoverImage(
 ) =>
     ArtistCoverFinder().find(songPaths, libraryFolders);
 
+/// The idea behind the artist cover finder: For each song, we search its parent paths
+/// for a file that matches one of the specified artist cover filenames.
+/// This is done for all songs that belong to the same artist to determine the appropriate image.
 class ArtistCoverFinder {
   final _directoryCache = <(String, String), String?>{};
 
+  /// For a given list of [songPaths] (that should belong to the same artist),
+  /// find the artist image that has the most songs in the file tree below it.
   String? find(List<String> songPaths, List<String> libraryFolders) {
     final matches = <String, int>{};
 
