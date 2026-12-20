@@ -571,11 +571,11 @@ class L10nId extends L10n {
   String get songsAlbumsArtists => 'Lagu, album, dan artis';
 
   @override
-  String get customCovers => 'Custom album covers';
+  String get customCovers => 'Custom cover images';
 
   @override
   String customCoversAvailable(int num) {
-    return '$num custom album covers available';
+    return '$num custom covers available';
   }
 
   @override

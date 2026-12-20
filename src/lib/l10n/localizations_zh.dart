@@ -561,11 +561,11 @@ class L10nZh extends L10n {
   String get songsAlbumsArtists => '歌曲、专辑以及艺人';
 
   @override
-  String get customCovers => 'Custom album covers';
+  String get customCovers => 'Custom cover images';
 
   @override
   String customCoversAvailable(int num) {
-    return '$num custom album covers available';
+    return '$num custom covers available';
   }
 
   @override

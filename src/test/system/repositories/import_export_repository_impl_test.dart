@@ -11,6 +11,7 @@ import 'package:get_it/get_it.dart';
 import 'package:image/image.dart' as img;
 import 'package:mucke/domain/entities/album.dart';
 import 'package:mucke/domain/entities/app_data.dart';
+import 'package:mucke/domain/entities/artist.dart';
 import 'package:mucke/domain/repositories/music_data_repository.dart';
 import 'package:mucke/system/datasources/drift_database.dart';
 import 'package:mucke/system/datasources/library_scan_result.dart';
@@ -22,6 +23,7 @@ import 'package:mucke/system/models/song_model.dart';
 import 'package:mucke/system/repositories/import_export_repository_impl.dart';
 import 'package:mucke/system/repositories/music_data_repository_impl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -39,7 +41,9 @@ class _FakeLocalMusicFetcher implements LocalMusicFetcher {
 
 class _FakeMusicDataRepository implements MusicDataRepository {
   final restored = <(Album, String, int?)>[];
+  final restoredArtists = <(Artist, String, int?)>[];
   bool failNextRestore = false;
+  bool failNextArtistRestore = false;
 
   @override
   Future<void> restoreAlbumCover(
@@ -52,6 +56,19 @@ class _FakeMusicDataRepository implements MusicDataRepository {
       throw const FormatException('Test restore failure');
     }
     restored.add((album, imagePath, color));
+  }
+
+  @override
+  Future<void> restoreArtistCover(
+    Artist artist, {
+    required String imagePath,
+    required int? color,
+  }) async {
+    if (failNextArtistRestore) {
+      failNextArtistRestore = false;
+      throw const FormatException('Test artist restore failure');
+    }
+    restoredArtists.add((artist, imagePath, color));
   }
 
   @override
@@ -164,6 +181,18 @@ void main() {
     ]);
   }
 
+  Future<void> insertArtist(MainDatabase db, int artistId, String? coverPath) async {
+    await db.musicDataDao.insertArtists([
+      ArtistModel(
+        id: artistId,
+        name: 'Artist',
+        coverPath: coverPath,
+        color: const Color(0xff112233),
+        customCover: coverPath != null,
+      ),
+    ]);
+  }
+
   DataSelection selection({required bool customCovers}) => DataSelection(
         songsAlbumsArtists: true,
         customCovers: customCovers,
@@ -180,6 +209,7 @@ void main() {
     final cover = File('${tempDir.path}/source_cover.jpg')
       ..writeAsBytesSync(coverBytes);
     await insertLibrary(sourceDb, 7, cover.path);
+    await insertArtist(sourceDb, 9, cover.path);
 
     final path = (await sourceRepository.exportData(
       tempDir.path,
@@ -190,6 +220,13 @@ void main() {
     final data = json.decode(await File(path).readAsString()) as Map<String, dynamic>;
     final album = (data[ALBUMS] as Map).values.single as Map;
     expect(album, {'title': 'Album', 'artist': 'Artist', 'customCover': true});
+    final artists = (data[ARTISTS] as Map).values.whereType<Map>().toList();
+    expect(
+      artists.where((artist) => artist['customCover'] == true),
+      [
+        {'name': 'Artist', 'customCover': true},
+      ],
+    );
   });
 
   test('uses JSON when the cover option is on but no custom covers exist', () async {
@@ -227,10 +264,10 @@ void main() {
     await insertLibrary(destinationDb, 42, null);
     destinationMusicRepository.failNextRestore = true;
     await expectLater(
-      destinationRepository.importAlbumCovers(),
+      destinationRepository.importCustomCovers(),
       throwsA(isA<FormatException>()),
     );
-    await destinationRepository.importAlbumCovers();
+    await destinationRepository.importCustomCovers();
 
     final album = (await destinationDb.musicDataDao.getAlbums()).single;
     final song = (await destinationDb.musicDataDao.getSongs()).single;
@@ -245,6 +282,107 @@ void main() {
     expect(restoredPath, isNot(sourceCover.path));
     expect(File(restoredPath).readAsBytesSync(), coverBytes);
     expect(restoredColor, 0xff112233);
+  });
+
+  test('round-trips artist covers with a different local artist ID', () async {
+    final sourceCover = File('${tempDir.path}/source_artist.jpg')
+      ..writeAsBytesSync(coverBytes);
+    await insertArtist(sourceDb, 7, sourceCover.path);
+
+    final path = (await sourceRepository.exportData(
+      tempDir.path,
+      selection(customCovers: true),
+    ))!;
+    expect(path, endsWith('.zip'));
+
+    final archive = ZipDecoder().decodeBytes(await File(path).readAsBytes());
+    expect(archive.files.map((file) => file.name),
+        containsAll(['data.json', 'covers/custom_artist_7.jpg']));
+    final data = await destinationRepository.readDataFile(path);
+    final artist = (data![ARTISTS] as Map).values.single as Map;
+    expect(artist['coverFile'], 'covers/custom_artist_7.jpg');
+    expect(artist['color'], 0xff112233);
+
+    await insertArtist(destinationDb, 42, null);
+    destinationMusicRepository.failNextArtistRestore = true;
+    await expectLater(
+      destinationRepository.importCustomCovers(),
+      throwsA(isA<FormatException>()),
+    );
+    expect(Directory('${supportDir.path}/covers').listSync(), isEmpty);
+
+    await destinationRepository.importCustomCovers();
+
+    final (restoredArtist, restoredPath, restoredColor) =
+        destinationMusicRepository.restoredArtists.single;
+    expect(restoredArtist.id, 42);
+    expect(restoredPath, isNot(sourceCover.path));
+    expect(p.basename(restoredPath), startsWith('custom_artist_42_'));
+    expect(File(restoredPath).readAsBytesSync(), coverBytes);
+    expect(restoredColor, 0xff112233);
+  });
+
+  test('rejects ambiguous artist cover references', () async {
+    final sourceCover = File('${tempDir.path}/source_artist.jpg')
+      ..writeAsBytesSync(coverBytes);
+    await insertArtist(sourceDb, 7, sourceCover.path);
+    final path = (await sourceRepository.exportData(
+      tempDir.path,
+      selection(customCovers: true),
+    ))!;
+    await destinationRepository.readDataFile(path);
+    await destinationDb.musicDataDao.insertArtists([
+      const ArtistModel(id: 1, name: 'Artist'),
+      const ArtistModel(id: 2, name: 'Artist'),
+    ]);
+
+    await expectLater(
+      destinationRepository.importCustomCovers(),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
+  test('rejects invalid artist cover metadata and references', () async {
+    final invalidMetadata = File('${tempDir.path}/invalid_artist_metadata.zip');
+    final data = {
+      APP_VERSION: '1.0.0',
+      BUILD_NUMBER: 1,
+      DB_VERSION: 23,
+      ARTISTS: {
+        '7': {
+          'name': 'Artist',
+          'customCover': false,
+          'coverFile': 'covers/custom_artist_7.jpg',
+        },
+      },
+    };
+    final archive = Archive()
+      ..add(ArchiveFile.string('data.json', json.encode(data)))
+      ..add(ArchiveFile.bytes('covers/custom_artist_7.jpg', coverBytes));
+    await invalidMetadata.writeAsBytes(ZipEncoder().encodeBytes(archive));
+
+    await expectLater(
+      destinationRepository.readDataFile(invalidMetadata.path),
+      throwsA(isA<FormatException>()),
+    );
+
+    final invalidReference = File('${tempDir.path}/invalid_artist_reference.zip');
+    data[ARTISTS] = {
+      '7': {
+        'name': 'Artist',
+        'customCover': true,
+        'coverFile': 'covers/custom_artist_../7.jpg',
+      },
+    };
+    final invalidArchive = Archive()
+      ..add(ArchiveFile.string('data.json', json.encode(data)))
+      ..add(ArchiveFile.bytes('covers/custom_artist_../7.jpg', coverBytes));
+    await invalidReference.writeAsBytes(ZipEncoder().encodeBytes(invalidArchive));
+
+    await expectLater(
+      destinationRepository.readDataFile(invalidReference.path),
+      throwsA(isA<FormatException>()),
+    );
   });
 
   test('restoreAlbumCover updates the album and all of its songs', () async {
@@ -290,7 +428,7 @@ void main() {
 
     expect(data, isNotNull);
     expect(destinationRepository.getAppData(data!).albums?.length, 1);
-    await destinationRepository.importAlbumCovers();
+    await destinationRepository.importCustomCovers();
   });
 
   test('rejects unsafe ZIP entry paths', () async {

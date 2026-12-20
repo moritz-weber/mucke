@@ -574,11 +574,11 @@ class L10nDe extends L10n {
   String get songsAlbumsArtists => 'Lieder, Alben und Künstler';
 
   @override
-  String get customCovers => 'Eigene Albumcover';
+  String get customCovers => 'Eigene Coverbilder';
 
   @override
   String customCoversAvailable(int num) {
-    return '$num eigene Albumcover verfügbar';
+    return '$num eigene Album-/Künstlerbilder verfügbar';
   }
 
   @override

@@ -68,9 +68,13 @@ class ArtistModel extends Artist {
         customCover: Value(customCover),
       );
 
-  Map<String, dynamic> toExportMap() => {
+  Map<String, dynamic> toExportMap({String? coverFile}) => {
         'name': name,
         'customCover': customCover,
+        if (coverFile != null) ...{
+          'color': color?.toARGB32(),
+          'coverFile': coverFile,
+        },
       };
 }
 

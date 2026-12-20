@@ -146,8 +146,8 @@
     },
     "logFilesSaveFailed": "Speichern der Log-Dateien fehlgeschlagen!",
     "songsAlbumsArtists": "Lieder, Alben und Künstler",
-    "customCovers": "Eigene Albumcover",
-    "customCoversAvailable": "{num} eigene Albumcover verfügbar",
+    "customCovers": "Eigene Coverbilder",
+    "customCoversAvailable": "{num} eigene Album-/Künstlerbilder verfügbar",
     "@customCoversAvailable": {
         "placeholders": {
             "num": {

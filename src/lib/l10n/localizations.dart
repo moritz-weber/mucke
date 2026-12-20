@@ -1112,16 +1112,16 @@ abstract class L10n {
   /// **'Songs, Albums, and Artists'**
   String get songsAlbumsArtists;
 
-  /// Include user-provided album cover files in the export.
+  /// Include user-provided album and artist cover files in the export.
   ///
   /// In en, this message translates to:
-  /// **'Custom album covers'**
+  /// **'Custom cover images'**
   String get customCovers;
 
   /// No description provided for @customCoversAvailable.
   ///
   /// In en, this message translates to:
-  /// **'{num} custom album covers available'**
+  /// **'{num} custom covers available'**
   String customCoversAvailable(int num);
 
   /// No description provided for @customCoversDescription.

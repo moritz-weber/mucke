@@ -423,11 +423,11 @@
   "@exportDescription": {},
   "songsAlbumsArtists": "Songs, Albums, and Artists",
   "@songsAlbumsArtists": {},
-  "customCovers": "Custom album covers",
+  "customCovers": "Custom cover images",
   "@customCovers": {
-    "description": "Include user-provided album cover files in the export."
+    "description": "Include user-provided album and artist cover files in the export."
   },
-  "customCoversAvailable": "{num} custom album covers available",
+  "customCoversAvailable": "{num} custom covers available",
   "@customCoversAvailable": {
     "placeholders": {
       "num": {

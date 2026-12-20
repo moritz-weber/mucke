@@ -581,11 +581,11 @@ class L10nTa extends L10n {
   String get songsAlbumsArtists => 'பாடல்கள், ஆல்பங்கள் மற்றும் கலைஞர்கள்';
 
   @override
-  String get customCovers => 'Custom album covers';
+  String get customCovers => 'Custom cover images';
 
   @override
   String customCoversAvailable(int num) {
-    return '$num custom album covers available';
+    return '$num custom covers available';
   }
 
   @override

@@ -569,11 +569,11 @@ class L10nAr extends L10n {
   String get songsAlbumsArtists => 'Songs, Albums, and Artists';
 
   @override
-  String get customCovers => 'Custom album covers';
+  String get customCovers => 'Custom cover images';
 
   @override
   String customCoversAvailable(int num) {
-    return '$num custom album covers available';
+    return '$num custom covers available';
   }
 
   @override

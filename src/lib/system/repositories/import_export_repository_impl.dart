@@ -123,9 +123,17 @@ class ImportExportRepositoryImpl implements ImportExportRepository {
       }
 
       final artists = await _musicDataSource.getArtists();
-      data[ARTISTS] = <String, Map>{
-        for (final artist in artists) artist.id.toString(): artist.toExportMap()
-      };
+      final artistExports = <String, Map>{};
+      data[ARTISTS] = artistExports;
+      for (final artist in artists) {
+        String? coverFile;
+        if (selection.customCovers && artist.customCover && artist.coverPath != null) {
+          coverFile = 'covers/custom_artist_${artist.id}.jpg';
+          final bytes = await File(artist.coverPath!).readAsBytes();
+          coverFiles.add(ArchiveFile.noCompress(coverFile, bytes.length, bytes));
+        }
+        artistExports[artist.id.toString()] = artist.toExportMap(coverFile: coverFile);
+      }
     }
     if (selection.smartlists) {
       final smartlists = await _playlistDataSource.getSmartlists();
@@ -184,13 +192,14 @@ class ImportExportRepositoryImpl implements ImportExportRepository {
   }
 
   @override
-  Future<void> importAlbumCovers() async {
+  Future<void> importCustomCovers() async {
     final data = _importData;
     final archive = _importArchive;
     if (data == null) return;
 
     final coverAlbums = _coverAlbums(data);
-    if (coverAlbums.isEmpty) {
+    final coverArtists = _coverArtists(data);
+    if (coverAlbums.isEmpty && coverArtists.isEmpty) {
       _importArchive = null;
       _importData = null;
       return;
@@ -210,30 +219,64 @@ class ImportExportRepositoryImpl implements ImportExportRepository {
         throw const FormatException('Album cover reference is ambiguous');
       }
 
-      final coverFile = exported['coverFile'] as String;
-      final bytes = _coverBytes(archive, coverFile);
       final localAlbum = matches.single;
-      final supportDir = await getApplicationSupportDirectory();
-      final coversDir = Directory('${supportDir.path}/covers');
-      await coversDir.create(recursive: true);
-      final cover = File(
-        '${coversDir.path}/custom_${localAlbum.id}_${DateTime.now().microsecondsSinceEpoch}.jpg',
-      );
-      await cover.writeAsBytes(bytes);
-      try {
-        await _musicDataRepository.restoreAlbumCover(
+      await _restoreCover(
+        archive: archive,
+        coverFile: exported['coverFile'] as String,
+        fileName: 'custom_${localAlbum.id}',
+        restore: (imagePath) => _musicDataRepository.restoreAlbumCover(
           localAlbum,
-          imagePath: cover.path,
+          imagePath: imagePath,
           color: exported['color'] as int?,
-        );
-      } catch (_) {
-        await cover.delete();
-        rethrow;
+        ),
+      );
+    }
+
+    final localArtists = await _musicDataSource.getArtists();
+    for (final exported in coverArtists) {
+      final matches = localArtists.where((artist) => artist.name == exported['name']);
+      if (matches.isEmpty) continue;
+      if (matches.length != 1) {
+        throw const FormatException('Artist cover reference is ambiguous');
       }
+
+      final localArtist = matches.single;
+      await _restoreCover(
+        archive: archive,
+        coverFile: exported['coverFile'] as String,
+        fileName: 'custom_artist_${localArtist.id}',
+        restore: (imagePath) => _musicDataRepository.restoreArtistCover(
+          localArtist,
+          imagePath: imagePath,
+          color: exported['color'] as int?,
+        ),
+      );
     }
 
     _importArchive = null;
     _importData = null;
+  }
+
+  Future<void> _restoreCover({
+    required Archive archive,
+    required String coverFile,
+    required String fileName,
+    required Future<void> Function(String imagePath) restore,
+  }) async {
+    final bytes = _coverBytes(archive, coverFile);
+    final supportDir = await getApplicationSupportDirectory();
+    final coversDir = Directory('${supportDir.path}/covers');
+    await coversDir.create(recursive: true);
+    final cover = File(
+      '${coversDir.path}/${fileName}_${DateTime.now().microsecondsSinceEpoch}.jpg',
+    );
+    await cover.writeAsBytes(bytes);
+    try {
+      await restore(cover.path);
+    } catch (_) {
+      await cover.delete();
+      rethrow;
+    }
   }
 }
 
@@ -317,8 +360,32 @@ List<Map<String, dynamic>> _coverAlbums(Map<String, dynamic> data) {
   return covers;
 }
 
-Set<String> _coverReferences(Map<String, dynamic> data) =>
-    _coverAlbums(data).map((album) => album['coverFile'] as String).toSet();
+List<Map<String, dynamic>> _coverArtists(Map<String, dynamic> data) {
+  final artists = data[ARTISTS];
+  if (artists is! Map) return [];
+
+  final covers = <Map<String, dynamic>>[];
+  for (final value in artists.values) {
+    if (value is! Map) continue;
+    final artist = Map<String, dynamic>.from(value);
+    if (!artist.containsKey('coverFile')) continue;
+
+    final coverFile = artist['coverFile'];
+    if (artist['customCover'] != true ||
+        coverFile is! String ||
+        artist['name'] is! String ||
+        (artist['color'] != null && artist['color'] is! int)) {
+      throw const FormatException('Invalid artist cover metadata');
+    }
+    covers.add(artist);
+  }
+  return covers;
+}
+
+Set<String> _coverReferences(Map<String, dynamic> data) => {
+      ..._coverAlbums(data).map((album) => album['coverFile'] as String),
+      ..._coverArtists(data).map((artist) => artist['coverFile'] as String),
+    };
 
 Uint8List _coverBytes(Archive archive, String reference) {
   final matches =
@@ -329,7 +396,7 @@ Uint8List _coverBytes(Archive archive, String reference) {
 
 void _validateCoverReferences(Map<String, dynamic> data, Archive archive) {
   final references = _coverReferences(data);
-  const coverPattern = r'^covers/custom_[0-9]+\.jpg$';
+  const coverPattern = r'^covers/custom_(?:artist_)?[0-9]+\.jpg$';
   for (final reference in references) {
     if (!RegExp(coverPattern).hasMatch(reference)) {
       throw FormatException('Invalid cover file reference: $reference');

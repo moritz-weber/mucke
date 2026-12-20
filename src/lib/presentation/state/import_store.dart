@@ -41,10 +41,17 @@ abstract class _ImportStore with Store {
   Map<String, Map>? get songs => appData?.songs;
   List<String>? get playlists => appData?.playlists?.map((e) => e['name'] as String).toList();
   List<String>? get smartlists => appData?.smartlists?.map((e) => e['name'] as String).toList();
-  int get customCoverCount => appData?.albums?.values
-          .where((album) => album['customCover'] == true && album['coverFile'] is String)
-          .length ??
-      0;
+  int get customCoverCount =>
+      (appData?.albums?.values
+              .where((album) =>
+                  album['customCover'] == true && album['coverFile'] is String)
+              .length ??
+          0) +
+      (appData?.artists?.values
+              .where((artist) =>
+                  artist['customCover'] == true && artist['coverFile'] is String)
+              .length ??
+          0);
 
   @observable
   bool scanned = false;
@@ -113,7 +120,7 @@ abstract class _ImportStore with Store {
     importing = true;
     importError = false;
     try {
-      await _importExportRepository.importAlbumCovers();
+      await _importExportRepository.importCustomCovers();
       importedCovers = true;
     } catch (_) {
       importError = true;
