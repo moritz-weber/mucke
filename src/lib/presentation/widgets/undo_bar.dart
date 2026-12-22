@@ -31,11 +31,13 @@ class UndoSlot extends StatelessWidget {
         ListenableBuilder(
           listenable: undoController,
           builder: (context, _) {
-            final action = undoController.latest;
+            final action = undoController.action;
+            // the end of the list also covers positions that do not exist anymore
             final isVisible = action != null &&
                 action.list == list &&
                 (action.position == position || child == null && action.position > position);
 
+            // no height, but the full width of the list
             if (!isVisible) return const SizedBox(width: double.infinity);
 
             return GestureDetector(
@@ -43,7 +45,7 @@ class UndoSlot extends StatelessWidget {
               onLongPress: () {},
               child: UndoBar(
                 message: action.message,
-                onUndo: undoController.undoLatest,
+                onUndo: undoController.undo,
                 onDismiss: undoController.dismiss,
               ),
             );

@@ -56,25 +56,19 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
-  testWidgets('should undo several actions, starting with the latest', (tester) async {
+  testWidgets('should only undo the latest action', (tester) async {
     await pumpApp(tester);
     await show(tester, 'A');
     await show(tester, 'B');
-    await show(tester, 'C');
-    expect(find.text('C'), findsOneWidget);
+    expect(find.text('A'), findsNothing);
+    expect(find.text('B'), findsOneWidget);
 
     await tapUndo(tester);
-    expect(undone, ['C']);
-    expect(find.text('B'), findsOneWidget);
-    await tapUndo(tester);
-    expect(undone, ['C', 'B']);
-    expect(find.text('A'), findsOneWidget);
-    await tapUndo(tester);
-    expect(undone, ['C', 'B', 'A']);
+    expect(undone, ['B']);
     expect(find.byType(SnackBar), findsNothing);
   });
 
-  testWidgets('should disappear on its own and forget the actions', (tester) async {
+  testWidgets('should disappear on its own and forget the action', (tester) async {
     await pumpApp(tester);
     await show(tester, 'A');
     await tester.pump(UndoController.duration);
@@ -93,7 +87,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsNothing);
-    expect(sut.latest, isNull);
+    expect(sut.action, isNull);
     expect(undone, isEmpty);
   });
 
@@ -102,6 +96,6 @@ void main() {
     await show(tester, 'A', success: false);
     await tapUndo(tester);
     expect(find.text('Das lässt sich nicht mehr rückgängig machen.'), findsOneWidget);
-    expect(sut.latest, isNull);
+    expect(sut.action, isNull);
   });
 }

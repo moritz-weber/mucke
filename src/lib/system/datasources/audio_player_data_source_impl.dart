@@ -276,6 +276,7 @@ class AudioPlayerDataSourceImpl implements AudioPlayerDataSource {
     }
     _lockUpdate = false;
 
+    // load more songs, if necessary, and report the new index
     if (!await _updateLoadedQueue(_audioPlayer.currentIndex)) {
       _updateCurrentIndex(_audioPlayer.currentIndex);
     }

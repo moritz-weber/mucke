@@ -54,14 +54,22 @@ class _SwipeToRemoveState extends State<SwipeToRemove> with SingleTickerProvider
   /// The part of [_travel] that was necessary to be recognized as a swipe.
   double _slop = 0.0;
 
+  /// The horizontal position where the finger touched the screen.
   double _downX = 0.0;
+
+  /// The width of the item.
   double _width = 0.0;
+
+  /// Whether the system took over the current touch, e.g. for its own gestures.
   bool _isInterrupted = false;
+
+  /// Whether the item was removed, but the list has not been updated yet.
   bool _isRemoved = false;
 
   /// Whether the item is going to be removed when the finger is lifted.
   bool _isArmed = false;
 
+  /// 1 if items are swiped to the right, -1 if they are swiped to the left.
   double get _direction => Directionality.of(context) == TextDirection.ltr ? 1.0 : -1.0;
 
   @override
@@ -91,6 +99,7 @@ class _SwipeToRemoveState extends State<SwipeToRemove> with SingleTickerProvider
 
   void _onUpdate(DragUpdateDetails details) {
     _travel += details.primaryDelta! * _direction;
+    // without the slop, so that the item does not jump when the swipe is recognized
     _offset.value = (_travel - _slop) / _width;
 
     final isArmed = _travel >= SwipeToRemove.threshold * _width;
@@ -105,6 +114,7 @@ class _SwipeToRemoveState extends State<SwipeToRemove> with SingleTickerProvider
       setState(() => _isRemoved = true);
       widget.onRemove();
     } else {
+      // slide the item back to its place
       _offset.reverse();
       setState(() => _isArmed = false);
     }
@@ -173,6 +183,12 @@ class _Background extends StatelessWidget {
     required this.isArmed,
   }) : super(key: key);
 
+  /// Limits the red color as long as the threshold is not reached.
+  static const double maxTint = 0.7;
+
+  /// Breaks the text into two lines, so that it is readable early during the swipe.
+  static const double maxTextWidth = 124.0;
+
   final IconData icon;
 
   /// How much of the necessary distance is done, from 0 to 1.
@@ -184,8 +200,8 @@ class _Background extends StatelessWidget {
     final l10n = L10n.of(context)!;
 
     return Container(
-      // gets more and more red, the full color is reserved for the actual removal
-      color: isArmed ? RED : Color.lerp(DARK4, RED, 0.7 * progress.clamp(0.0, 1.0)),
+      // gets more and more red, but the full color is only shown if the item is going to be removed
+      color: isArmed ? RED : Color.lerp(DARK4, RED, maxTint * progress.clamp(0.0, 1.0)),
       padding: const EdgeInsets.symmetric(horizontal: HORIZONTAL_PADDING),
       child: Row(
         children: [
@@ -195,9 +211,8 @@ class _Background extends StatelessWidget {
             child: Icon(icon, color: Colors.white),
           ),
           const SizedBox(width: 12.0),
-          // break the line early, so that the text is readable before the threshold is reached
           ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 124.0),
+            constraints: const BoxConstraints(maxWidth: maxTextWidth),
             child: Text(
               isArmed ? l10n.releaseToRemove : l10n.swipeFurtherToRemove,
               maxLines: 2,

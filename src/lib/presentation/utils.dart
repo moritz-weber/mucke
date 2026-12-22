@@ -96,6 +96,7 @@ Future<void> removeFromPlaylist(
     UndoableAction(
       message: _removalMessage(context, songs),
       undo: () async => musicDataStore.restorePlaylistEntries(playlist.id, await removal),
+      // several songs don't have a common position to show the undo button at
       list: positions.length == 1 ? playlistUndoKey(playlist) : null,
       position: positions.first,
     ),
@@ -124,6 +125,7 @@ Future<void> removeFromQueue(
         GetIt.I<QueuePageStore>().deselectAll();
         return success;
       },
+      // several songs don't have a common position to show the undo button at
       list: indices.length == 1 ? QUEUE_UNDO_KEY : null,
       position: indices.first,
     ),

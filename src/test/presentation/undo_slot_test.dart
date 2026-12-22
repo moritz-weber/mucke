@@ -140,22 +140,19 @@ void main() {
     expect(y(tester, 'E'), position);
   });
 
-  testWidgets('should undo several removals, starting with the latest', (tester) async {
+  testWidgets('should only undo the latest removal', (tester) async {
     await pumpList(tester);
-    for (final song in ['B', 'D', 'A']) {
+    for (final song in ['B', 'D']) {
       await swipe(tester, song);
       await tester.pump(const Duration(milliseconds: 50));
       expect(find.text('$song entfernt'), findsOneWidget);
       expect(find.byType(UndoBar), findsOneWidget);
     }
-    expect(songs.value, ['C', 'E']);
 
-    for (int i = 0; i < 3; i++) {
-      await tester.tap(find.text('Rückgängig'));
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.pumpAndSettle();
-    }
-    expect(songs.value, ['A', 'B', 'C', 'D', 'E']);
+    await tester.tap(find.text('Rückgängig'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpAndSettle();
+    expect(songs.value, ['A', 'C', 'D', 'E']);
     expect(find.byType(UndoBar), findsNothing);
   });
 

@@ -5,17 +5,14 @@ import 'package:mucke/l10n/localizations.dart';
 
 import 'widgets/undo_bar.dart';
 
-/// Offers to undo destructive actions for a limited time.
+/// Offers to undo the latest destructive action for a limited time.
 ///
 /// If the action affected a single position of a list, the offer is shown right there by an
 /// [UndoSlot]. Otherwise, it is shown in a snackbar.
-///
-/// If there are several actions in quick succession, they can be undone one after the other,
-/// starting with the latest. This way, every action is reverted in the same state it left behind.
 class UndoController extends ChangeNotifier {
   static const Duration duration = Duration(seconds: 10);
 
-  final List<UndoableAction> _actions = [];
+  UndoableAction? _action;
   Timer? _timer;
   bool _isUndoing = false;
 
@@ -23,52 +20,51 @@ class UndoController extends ChangeNotifier {
   late L10n _l10n;
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _snackBar;
 
-  /// The action that is going to be undone next.
-  UndoableAction? get latest => _actions.lastOrNull;
+  /// The action that can be undone.
+  UndoableAction? get action => _action;
 
   void show(BuildContext context, UndoableAction action) {
     // the offer might outlive the page that requested it
     _messenger = ScaffoldMessenger.of(context);
     _l10n = L10n.of(context)!;
-    _actions.add(action);
+    _action = action;
     _update();
   }
 
-  Future<void> undoLatest() async {
-    if (_isUndoing || _actions.isEmpty) return;
+  Future<void> undo() async {
+    final action = _action;
+    if (_isUndoing || action == null) return;
     _isUndoing = true;
     _timer?.cancel();
 
-    final action = _actions.last;
     bool success = false;
     try {
       success = await action.undo();
     } finally {
       _isUndoing = false;
-      if (success)
-        _actions.remove(action);
-      else
-        _actions.clear();
-      _update();
+      // there might be a new action by now
+      if (_action == action) dismiss();
     }
 
     if (!success && _messenger.mounted)
       _messenger.showSnackBar(SnackBar(content: Text(_l10n.undoNotPossible)));
   }
 
-  /// Give up the possibility to undo the actions.
+  /// Stop offering to undo the action.
   void dismiss() {
-    _actions.clear();
+    _action = null;
     _update();
   }
 
+  /// Restart the timer and show or hide the offer, depending on [_action].
   void _update() {
     _timer?.cancel();
-    _timer = _actions.isEmpty ? null : Timer(duration, dismiss);
+    _timer = _action == null ? null : Timer(duration, dismiss);
 
     _snackBar?.close();
     _snackBar = null;
-    if (latest != null && latest!.list == null && _messenger.mounted) _showSnackBar(latest!);
+    final action = _action;
+    if (action != null && action.list == null && _messenger.mounted) _showSnackBar(action);
 
     notifyListeners();
   }
@@ -77,7 +73,7 @@ class UndoController extends ChangeNotifier {
     _messenger.removeCurrentSnackBar();
     final snackBar = _messenger.showSnackBar(
       SnackBar(
-        content: UndoBar(message: action.message, onUndo: undoLatest, onDismiss: dismiss),
+        content: UndoBar(message: action.message, onUndo: undo, onDismiss: dismiss),
         padding: EdgeInsets.zero,
         // closed by the timer
         duration: const Duration(days: 1),
@@ -100,6 +96,7 @@ class UndoableAction {
   final Future<bool> Function() undo;
 
   /// Identifies the list that contained the affected item at [position].
+  /// If null, the offer is shown in a snackbar.
   final String? list;
   final int position;
 }
