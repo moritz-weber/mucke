@@ -1,7 +1,10 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../../domain/entities/playable.dart';
+import '../../../domain/entities/removed_entries.dart';
 import '../../../domain/entities/shuffle_mode.dart';
 import '../../../domain/entities/smart_list.dart' as sl;
 import '../../models/playlist_model.dart';
@@ -146,24 +149,77 @@ class PlaylistDao extends DatabaseAccessor<MainDatabase>
   }
 
   @override
-  Future<void> removeIndex(int playlistId, int index) async {
-    final entries =
-        await (select(playlistEntries)..where((tbl) => tbl.playlistId.equals(playlistId))).get();
-    final count = entries.length;
+  Future<List<RemovedPlaylistEntry>> removeIndices(int playlistId, List<int> indices) {
+    return transaction(() async {
+      final removed = <RemovedPlaylistEntry>[];
 
-    transaction(() async {
-      await (delete(playlistEntries)
-            ..where((tbl) => tbl.position.equals(index) & tbl.playlistId.equals(playlistId)))
-          .go();
-      for (int i = index + 1; i < count; i++) {
-        await (update(playlistEntries)
-              ..where((tbl) => tbl.position.equals(i) & tbl.playlistId.equals(playlistId)))
-            .write(PlaylistEntriesCompanion(position: Value(i - 1)));
+      // descending order, so that the remaining indices stay valid
+      final sortedIndices = indices.toSet().toList()..sort((a, b) => b.compareTo(a));
+      for (final index in sortedIndices) {
+        final entries = await (select(playlistEntries)
+              ..where((tbl) => tbl.position.equals(index) & tbl.playlistId.equals(playlistId)))
+            .get();
+        if (entries.isEmpty) continue;
+
+        await (delete(playlistEntries)
+              ..where((tbl) => tbl.position.equals(index) & tbl.playlistId.equals(playlistId)))
+            .go();
+        await _shiftEntries(playlistId, from: index + 1, offset: -1);
+        for (final entry in entries) {
+          removed.add(RemovedPlaylistEntry(songPath: entry.songPath, position: index));
+        }
       }
 
-      await (update(playlists)..where((tbl) => tbl.id.equals(playlistId)))
-          .write(PlaylistsCompanion(timeChanged: Value(DateTime.now())));
+      if (removed.isNotEmpty) await _updateTimeChanged(playlistId);
+      return removed;
     });
+  }
+
+  @override
+  Future<bool> restoreEntries(int playlistId, List<RemovedPlaylistEntry> entries) {
+    return transaction(() async {
+      final playlist =
+          await (select(playlists)..where((tbl) => tbl.id.equals(playlistId))).getSingleOrNull();
+      if (playlist == null) return false;
+
+      int count =
+          (await (select(playlistEntries)..where((tbl) => tbl.playlistId.equals(playlistId))).get())
+              .length;
+
+      // ascending order, so that every entry ends up at its original position
+      final sortedEntries = entries.toList()..sort((a, b) => a.position.compareTo(b.position));
+      for (final entry in sortedEntries) {
+        // the playlist might have gotten shorter in the meantime
+        final position = min(entry.position, count);
+        await _shiftEntries(playlistId, from: position, offset: 1);
+        await into(playlistEntries).insert(
+          PlaylistEntriesCompanion(
+            playlistId: Value(playlistId),
+            songPath: Value(entry.songPath),
+            position: Value(position),
+          ),
+        );
+        count++;
+      }
+
+      await _updateTimeChanged(playlistId);
+      return true;
+    });
+  }
+
+  /// Move all entries at position [from] and after by [offset].
+  Future<void> _shiftEntries(int playlistId, {required int from, required int offset}) async {
+    await (update(playlistEntries)
+          ..where((tbl) =>
+              tbl.position.isBiggerOrEqualValue(from) & tbl.playlistId.equals(playlistId)))
+        .write(PlaylistEntriesCompanion.custom(
+      position: playlistEntries.position + Constant(offset),
+    ));
+  }
+
+  Future<void> _updateTimeChanged(int playlistId) async {
+    await (update(playlists)..where((tbl) => tbl.id.equals(playlistId)))
+        .write(PlaylistsCompanion(timeChanged: Value(DateTime.now())));
   }
 
   @override

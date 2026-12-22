@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:mucke/l10n/localizations.dart';
 
 import '../domain/entities/album.dart';
@@ -9,10 +10,15 @@ import '../domain/entities/playlist.dart';
 import '../domain/entities/scan_failure.dart';
 import '../domain/entities/scan_result.dart';
 import '../domain/entities/smart_list.dart';
+import '../domain/entities/song.dart';
 import 'gradients.dart';
 import 'mucke_icons.dart';
 import 'pages/scan_failures_page.dart';
+import 'state/audio_store.dart';
+import 'state/music_data_store.dart';
+import 'state/queue_page_store.dart';
 import 'theming.dart';
+import 'undo_controller.dart';
 import 'widgets/playlist_cover.dart';
 
 /// Shows a snackbar describing the result of a library scan.
@@ -67,6 +73,78 @@ void showScanResult(BuildContext context, ScanResult result) {
       showCloseIcon: true,
     ),
   );
+}
+
+/// Identify the lists for the [UndoController].
+const String QUEUE_UNDO_KEY = 'queue';
+String playlistUndoKey(Playlist playlist) => 'playlist-${playlist.id}';
+
+/// Remove the [songs] at the given [positions] and offer to undo this.
+Future<void> removeFromPlaylist(
+  BuildContext context, {
+  required Playlist playlist,
+  required List<Song> songs,
+  required List<int> positions,
+}) async {
+  if (positions.isEmpty) return;
+
+  final musicDataStore = GetIt.I<MusicDataStore>();
+  final removal = musicDataStore.removePlaylistEntries(playlist.id, positions);
+
+  GetIt.I<UndoController>().show(
+    context,
+    UndoableAction(
+      message: _removalMessage(context, songs),
+      undo: () async => musicDataStore.restorePlaylistEntries(playlist.id, await removal),
+      list: positions.length == 1 ? playlistUndoKey(playlist) : null,
+      position: positions.first,
+    ),
+  );
+  await removal;
+}
+
+/// Remove the [songs] at the given [indices] and offer to undo this.
+Future<void> removeFromQueue(
+  BuildContext context, {
+  required List<Song> songs,
+  required List<int> indices,
+}) async {
+  if (indices.isEmpty) return;
+
+  final audioStore = GetIt.I<AudioStore>();
+  final removal = audioStore.removeQueueIndices(indices);
+
+  GetIt.I<UndoController>().show(
+    context,
+    UndoableAction(
+      message: _removalMessage(context, songs),
+      undo: () async {
+        final success = await audioStore.restoreQueueItems(await removal);
+        // the selection is based on positions, which refer to other songs now
+        GetIt.I<QueuePageStore>().deselectAll();
+        return success;
+      },
+      list: indices.length == 1 ? QUEUE_UNDO_KEY : null,
+      position: indices.first,
+    ),
+  );
+  await removal;
+}
+
+String _removalMessage(BuildContext context, List<Song> songs) {
+  final l10n = L10n.of(context)!;
+  return songs.length == 1
+      ? l10n.songRemoved(songs.first.title)
+      : l10n.nSongsRemoved(songs.length);
+}
+
+/// Keys for a list that might contain the same song multiple times.
+List<Key> uniqueSongKeys(Iterable<Song> songs) {
+  final occurrences = <String, int>{};
+  return songs.map((song) {
+    final occurrence = occurrences.update(song.path, (n) => n + 1, ifAbsent: () => 0);
+    return ValueKey('${song.path}#$occurrence');
+  }).toList();
 }
 
 ImageProvider getAlbumImage(String? albumArtPath) {

@@ -439,6 +439,34 @@ class L10nTa extends L10n {
   String get removeFromPlaylist => 'பிளேலிச்ட்டிலிருந்து அகற்று';
 
   @override
+  String get swipeFurtherToRemove => 'Keep swiping to remove';
+
+  @override
+  String get releaseToRemove => 'Release to remove';
+
+  @override
+  String songRemoved(String title) {
+    return '“$title” removed';
+  }
+
+  @override
+  String nSongsRemoved(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: 'One song',
+    );
+    return '$_temp0 removed';
+  }
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get undoNotPossible => 'This can\'t be undone anymore.';
+
+  @override
   String get cancel => 'ரத்துசெய்';
 
   @override

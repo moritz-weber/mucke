@@ -11,7 +11,6 @@ import '../state/audio_store.dart';
 import '../state/music_data_store.dart';
 import '../state/navigation_store.dart';
 import '../state/play_list_page_store.dart';
-import '../theming.dart';
 import '../utils.dart' as utils;
 import '../widgets/bottom_sheet/add_to_playlist.dart';
 import '../widgets/bottom_sheet/remove_from_playlist.dart';
@@ -21,6 +20,8 @@ import '../widgets/play_shuffle_button.dart';
 import '../widgets/playlist_cover.dart';
 import '../widgets/song_bottom_sheet.dart';
 import '../widgets/song_list_tile.dart';
+import '../widgets/swipe_to_remove.dart';
+import '../widgets/undo_bar.dart';
 import 'playlist_form_page.dart';
 
 class PlaylistPage extends StatefulWidget {
@@ -59,6 +60,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
         builder: (context) {
           final songs = store.playlistSongStream.value ?? [];
           final playlist = store.playlistStream.value ?? widget.playlist;
+          final undoKey = utils.playlistUndoKey(playlist);
 
           final totalDuration = songs.fold(
             const Duration(milliseconds: 0),
@@ -159,55 +161,42 @@ class _PlaylistPageState extends State<PlaylistPage> {
                   builder: (context) {
                     final bool isMultiSelectEnabled = store.selection.isMultiSelectEnabled;
                     final List<bool> isSelected = store.selection.isSelected.toList();
+                    final keys = utils.uniqueSongKeys(songs);
 
                     return ReorderableSliverList(
                       enabled: !isMultiSelectEnabled,
                       delegate: ReorderableSliverChildBuilderDelegate(
                         (context, int index) {
                           final Song song = songs[index];
-                          return Dismissible(
-                            key: ValueKey(song.path),
-                            child: SongListTile(
-                              song: song,
-                              onTap: () => audioStore.playSong(index, songs, playlist),
-                              onTapMore: () => showModalBottomSheet(
-                                context: context,
-                                useRootNavigator: true,
-                                isScrollControlled: true,
-                                backgroundColor: Colors.transparent,
-                                // TODO: include RemoveFromPlaylist here!
-                                builder: (context) => SongBottomSheet(
-                                  song: song,
-                                ),
+                          return UndoSlot(
+                            list: undoKey,
+                            position: index,
+                            child: SwipeToRemove(
+                              key: keys[index],
+                              enabled: !isMultiSelectEnabled,
+                              onRemove: () => utils.removeFromPlaylist(
+                                context,
+                                playlist: playlist,
+                                songs: [song],
+                                positions: [index],
                               ),
-                              isSelectEnabled: isMultiSelectEnabled,
-                              isSelected: isMultiSelectEnabled && isSelected[index],
-                              onSelect: (bool selected) =>
-                                  store.selection.setSelected(selected, index),
-                            ),
-                            onDismissed: (direction) {
-                              musicDataStore.removePlaylistEntry(playlist.id, index);
-                            },
-                            background: Container(
-                              width: double.infinity,
-                              color: RED,
-                              child: const Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: HORIZONTAL_PADDING,
+                              child: SongListTile(
+                                song: song,
+                                onTap: () => audioStore.playSong(index, songs, playlist),
+                                onTapMore: () => showModalBottomSheet(
+                                  context: context,
+                                  useRootNavigator: true,
+                                  isScrollControlled: true,
+                                  backgroundColor: Colors.transparent,
+                                  // TODO: include RemoveFromPlaylist here!
+                                  builder: (context) => SongBottomSheet(
+                                    song: song,
+                                  ),
                                 ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Icon(
-                                      Icons.playlist_remove_rounded,
-                                      color: Colors.white,
-                                    ),
-                                    Icon(
-                                      Icons.playlist_remove_rounded,
-                                      color: Colors.white,
-                                    )
-                                  ],
-                                ),
+                                isSelectEnabled: isMultiSelectEnabled,
+                                isSelected: isMultiSelectEnabled && isSelected[index],
+                                onSelect: (bool selected) =>
+                                    store.selection.setSelected(selected, index),
                               ),
                             ),
                           );
@@ -218,7 +207,10 @@ class _PlaylistPageState extends State<PlaylistPage> {
                           musicDataStore.movePlaylistEntry(playlist.id, oldIndex, newIndex),
                     );
                   },
-                )
+                ),
+                SliverToBoxAdapter(
+                  child: UndoSlot.end(list: undoKey, length: songs.length),
+                ),
               ],
             ),
           );
@@ -279,8 +271,8 @@ class _PlaylistPageState extends State<PlaylistPage> {
               },
             ),
             RemoveFromPlaylistTile(
+              songs: songs,
               songPositions: songPositions,
-              musicDataStore: musicDataStore,
               playlist: playlist,
               callback: () => store.selection.deselectAll(),
             ),

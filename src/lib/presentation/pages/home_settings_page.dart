@@ -16,6 +16,7 @@ import '../state/home_page_store.dart';
 import '../state/navigation_store.dart';
 import '../theming.dart';
 import '../widgets/custom_modal_bottom_sheet.dart';
+import '../widgets/swipe_to_remove.dart';
 
 class HomeSettingsPage extends StatelessWidget {
   const HomeSettingsPage({Key? key}) : super(key: key);
@@ -54,7 +55,7 @@ class HomeSettingsPage extends StatelessWidget {
                   delegate: ReorderableSliverChildBuilderDelegate(
                     (context, int index) {
                       final widgetRepr = widgetReprs[index];
-                      return Dismissible(
+                      return SwipeToRemove(
                         key: UniqueKey(),
                         child: ListTile(
                           title: Text(
@@ -88,29 +89,8 @@ class HomeSettingsPage extends StatelessWidget {
                             8.0,
                           ),
                         ),
-                        onDismissed: (direction) {
-                          homeStore.removeHomeWidget(widgetRepr.homeWidgetEntity);
-                        },
-                        background: Container(
-                          width: double.infinity,
-                          color: RED,
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: HORIZONTAL_PADDING),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Icon(
-                                  Icons.delete_forever_rounded,
-                                  color: Colors.white,
-                                ),
-                                Icon(
-                                  Icons.delete_forever_rounded,
-                                  color: Colors.white,
-                                )
-                              ],
-                            ),
-                          ),
-                        ),
+                        icon: Icons.delete_forever_rounded,
+                        onRemove: () => homeStore.removeHomeWidget(widgetRepr.homeWidgetEntity),
                       );
                     },
                     childCount: widgetReprs.length,
