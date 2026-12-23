@@ -131,7 +131,7 @@ class _SearchPageState extends State<SearchPage> {
                 final playlists = searchStore.searchResultsPlaylists;
 
                 final artistHeight =
-                    artists.length * 56.0 + artists.isNotEmpty.toDouble() * (16.0 + 56.0);
+                    artists.length * 72.0 + artists.isNotEmpty.toDouble() * (16.0 + 56.0);
                 final albumsHeight =
                     albums.length * 72.0 + albums.isNotEmpty.toDouble() * (16.0 + 56.0);
                 final songsHeight =
@@ -240,6 +240,7 @@ class _SearchPageState extends State<SearchPage> {
                         ListTile(
                           title: Text(artist.name),
                           leading: ArtistCover(size: 56, coverPath: artist.coverPath),
+                          minTileHeight: 72.0,
                           onTap: () {
                             _navStore.pushOnLibrary(
                               MaterialPageRoute<Widget>(

@@ -1,3 +1,9 @@
+# Changelog
+
+## Unreleased
+
+- Allow setting album covers manually (#170).
+
 ## 1.7.2
 
 - Fix like button not working (#212) among other updating issues for currently loaded songs.
