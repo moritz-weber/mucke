@@ -10,6 +10,7 @@ import '../state/navigation_store.dart';
 import '../state/search_page_store.dart';
 import '../theming.dart';
 import '../widgets/album_art_list_tile.dart';
+import '../widgets/artist_cover.dart';
 import '../widgets/play_shuffle_button.dart';
 import '../widgets/playlist_cover.dart';
 import '../widgets/song_bottom_sheet.dart';
@@ -130,7 +131,7 @@ class _SearchPageState extends State<SearchPage> {
                 final playlists = searchStore.searchResultsPlaylists;
 
                 final artistHeight =
-                    artists.length * 56.0 + artists.isNotEmpty.toDouble() * (16.0 + 56.0);
+                    artists.length * 72.0 + artists.isNotEmpty.toDouble() * (16.0 + 56.0);
                 final albumsHeight =
                     albums.length * 72.0 + albums.isNotEmpty.toDouble() * (16.0 + 56.0);
                 final songsHeight =
@@ -238,11 +239,8 @@ class _SearchPageState extends State<SearchPage> {
                       for (final artist in artists)
                         ListTile(
                           title: Text(artist.name),
-                          leading: const SizedBox(
-                            child: Icon(Icons.person_rounded),
-                            width: 56.0,
-                            height: 56.0,
-                          ),
+                          leading: ArtistCover(size: 56, coverPath: artist.coverPath),
+                          minTileHeight: 72.0,
                           onTap: () {
                             _navStore.pushOnLibrary(
                               MaterialPageRoute<Widget>(

@@ -16,6 +16,7 @@ class CoverSliverAppBar extends StatefulWidget {
     required this.backgroundColor,
     this.button,
     this.onTapSubtitle,
+    this.onTapCover,
   }) : super(key: key);
 
   final String title;
@@ -26,6 +27,7 @@ class CoverSliverAppBar extends StatefulWidget {
   final Color backgroundColor;
   final Widget? button;
   final AsyncCallback? onTapSubtitle;
+  final VoidCallback? onTapCover;
 
   @override
   State<CoverSliverAppBar> createState() => _CoverSliverAppBarState();
@@ -57,6 +59,7 @@ class _CoverSliverAppBarState extends State<CoverSliverAppBar> {
         subtitle2: widget.subtitle2,
         button: widget.button,
         onTapSubtitle: widget.onTapSubtitle,
+        onTapCover: widget.onTapCover,
       ),
       leading: IconButton(
         icon: const Icon(Icons.chevron_left_rounded),
@@ -81,6 +84,7 @@ class Header extends StatelessWidget {
     required this.backgroundColor,
     this.button,
     this.onTapSubtitle,
+    this.onTapCover,
   }) : super(key: key);
 
   final String title;
@@ -92,6 +96,7 @@ class Header extends StatelessWidget {
   final double minHeight;
   final Widget? button;
   final AsyncCallback? onTapSubtitle;
+  final VoidCallback? onTapCover;
 
   @override
   Widget build(BuildContext context) {
@@ -269,6 +274,21 @@ class Header extends StatelessWidget {
   }
 
   Widget _buildImage(Animation<double> animation, BuildContext context) {
+    final image = Container(
+      clipBehavior: Clip.antiAlias,
+      child: cover,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(4.0),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black54,
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+    );
+
     return Positioned(
       width: 120,
       height: 120,
@@ -277,20 +297,12 @@ class Header extends StatelessWidget {
         begin: kToolbarHeight + MediaQuery.of(context).padding.top + 180,
         end: kToolbarHeight + MediaQuery.of(context).padding.top,
       ).evaluate(animation),
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        child: cover,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(4.0),
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black54,
-              blurRadius: 8,
-              offset: Offset(0, 2),
+      child: onTapCover == null
+          ? image
+          : GestureDetector(
+              onTap: onTapCover,
+              child: image,
             ),
-          ],
-        ),
-      ),
     );
   }
 

@@ -30,8 +30,9 @@ class _AlbumsPageState extends State<AlbumsPage> with AutomaticKeepAliveClientMi
       final List<Album> albums = store.albumStream.value ?? [];
       return Scrollbar(
         controller: _scrollController,
-        child: ListView.separated(
+        child: ListView.builder(
           controller: _scrollController,
+          padding: const EdgeInsets.only(top: 8.0),
           itemCount: albums.length,
           itemBuilder: (_, int index) {
             final Album album = albums[index];
@@ -51,9 +52,6 @@ class _AlbumsPageState extends State<AlbumsPage> with AutomaticKeepAliveClientMi
               },
             );
           },
-          separatorBuilder: (BuildContext context, int index) => const SizedBox(
-            height: 4.0,
-          ),
         ),
       );
     });

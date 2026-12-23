@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:rxdart/rxdart.dart';
 
 import '../entities/album.dart';
 import '../entities/artist.dart';
+import '../entities/cover_crop.dart';
 import '../entities/custom_list.dart';
 import '../entities/enums.dart';
 import '../entities/home_widgets/playlists.dart';
@@ -71,6 +74,51 @@ abstract class MusicDataInfoRepository {
 
 abstract class MusicDataRepository extends MusicDataInfoRepository {
   Future<ScanResult> updateDatabase({bool force = false});
+
+  /// Sets a user-provided cover image for [album].
+  ///
+  /// [imageBytes] are the raw bytes of the image the user picked and [crop]
+  /// is the selected area. The image is cropped, downscaled and stored. The
+  /// album and all of its songs are updated to use the new cover, and the
+  /// accent color is regenerated. Without [crop], a centered square is used.
+  Future<void> setAlbumCover(
+    Album album,
+    Uint8List imageBytes, {
+    CoverCrop? crop,
+  });
+
+  /// Restores an exported custom cover from a local image file.
+  Future<void> restoreAlbumCover(
+    Album album, {
+    required String imagePath,
+    required int? color,
+  });
+
+  /// Restores the cover that the library scan found for [album], or removes the
+  /// cover if the scan did not find one.
+  Future<void> resetAlbumCover(Album album);
+
+  Future<void> setArtistCover(
+    Artist artist,
+    Uint8List imageBytes, {
+    CoverCrop? crop,
+  });
+
+  Future<void> restoreArtistCover(
+    Artist artist, {
+    required String imagePath,
+    required int? color,
+  });
+
+  Future<void> resetArtistCover(Artist artist);
+
+  /// Deletes custom cover files that are no longer referenced by the database.
+  ///
+  /// Custom covers are not deleted when they are replaced, so that the UI keeps
+  /// showing them until the cover update reaches the album stream. This
+  /// housekeeping removes them afterwards; call it once on startup and
+  /// fire-and-forget after each cover change.
+  Future<void> cleanupCustomCovers();
 
   Future<void> setSongsBlockLevel(List<Song> songs, int blockLevel);
 

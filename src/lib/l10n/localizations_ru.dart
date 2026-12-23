@@ -275,6 +275,15 @@ class L10nRu extends L10n {
   String get customizeCover => 'Изменить обложку';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Режим воспроизведения';
 
   @override
@@ -565,6 +574,17 @@ class L10nRu extends L10n {
   String get songsAlbumsArtists => 'Песни, альбомы и исполнители';
 
   @override
+  String get customCovers => 'Custom cover images';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'Настройки Библиотеки';
 
   @override
@@ -574,6 +594,9 @@ class L10nRu extends L10n {
 
   @override
   String get dataExportFailed => 'Экспорт данных не удался!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'Ваши плейлисты';
@@ -634,6 +657,9 @@ class L10nRu extends L10n {
 
   @override
   String get errorReadData => 'Ошибка чтения файла данных.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Создание умных списков';

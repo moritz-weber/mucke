@@ -276,6 +276,15 @@ class L10nFr extends L10n {
   String get customizeCover => 'Personnaliser la pochette';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Mode de lecture';
 
   @override
@@ -570,6 +579,17 @@ class L10nFr extends L10n {
   String get songsAlbumsArtists => 'Chansons, albums et artistes';
 
   @override
+  String get customCovers => 'Custom cover images';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'Paramètres de la bibliothèque';
 
   @override
@@ -579,6 +599,9 @@ class L10nFr extends L10n {
 
   @override
   String get dataExportFailed => 'Échec de l\'exportation des données !';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'Vos listes de lecture';
@@ -640,6 +663,9 @@ class L10nFr extends L10n {
 
   @override
   String get errorReadData => 'Erreur de lecture du fichier de données.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Créer des listes intelligentes';

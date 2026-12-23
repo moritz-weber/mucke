@@ -1,5 +1,8 @@
 const int MAX_LIKE_COUNT = 3;
 
+/// Maximum width/height of a stored custom album cover image.
+const int MAX_COVER_SIZE = 1024;
+
 const String INITIALIZED = 'INITIALIZED';
 
 const String PERSISTENT_INDEX = 'PERSISTENT_INDEX';

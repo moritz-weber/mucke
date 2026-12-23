@@ -275,6 +275,15 @@ class L10nTr extends L10n {
   String get customizeCover => 'Kapağı Özelleştir';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Oynatma Modu';
 
   @override
@@ -565,6 +574,17 @@ class L10nTr extends L10n {
   String get songsAlbumsArtists => 'Şarkılar, Albümler ve Sanatçılar';
 
   @override
+  String get customCovers => 'Custom cover images';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'Kütüphane Ayarları';
 
   @override
@@ -574,6 +594,9 @@ class L10nTr extends L10n {
 
   @override
   String get dataExportFailed => 'Veri aktarımı başarısız oldu!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'Oynatma listeleriniz';
@@ -633,6 +656,9 @@ class L10nTr extends L10n {
 
   @override
   String get errorReadData => 'Veri dosyası okunurken hata oluştu.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Akıllı Listeler Oluşturun';

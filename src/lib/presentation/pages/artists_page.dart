@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import '../../domain/entities/artist.dart';
 import '../state/music_data_store.dart';
 import '../state/navigation_store.dart';
+import '../widgets/artist_cover.dart';
 import 'artist_details_page.dart';
 
 class ArtistsPage extends StatefulWidget {
@@ -29,13 +30,16 @@ class _ArtistsPageState extends State<ArtistsPage> with AutomaticKeepAliveClient
       final List<Artist> artists = musicDataStore.artistStream.value ?? [];
       return Scrollbar(
         controller: _scrollController,
-        child: ListView.separated(
+        child: ListView.builder(
           controller: _scrollController,
+          padding: const EdgeInsets.only(top: 8.0),
           itemCount: artists.length,
           itemBuilder: (_, int index) {
             final Artist artist = artists[index];
             return ListTile(
+              leading: ArtistCover(size: 56, coverPath: artist.coverPath),
               title: Text(artist.name),
+              minTileHeight: 72.0,
               onTap: () {
                 navStore.push(
                   context,
@@ -48,9 +52,6 @@ class _ArtistsPageState extends State<ArtistsPage> with AutomaticKeepAliveClient
               },
             );
           },
-          separatorBuilder: (BuildContext context, int index) => const SizedBox(
-            height: 4.0,
-          ),
         ),
       );
     });

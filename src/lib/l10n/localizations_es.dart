@@ -274,6 +274,15 @@ class L10nEs extends L10n {
   String get customizeCover => 'Personalizar Portada';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Modo de Reproducción';
 
   @override
@@ -567,6 +576,17 @@ class L10nEs extends L10n {
   String get songsAlbumsArtists => 'Canciones, Álbumes, y Artistas';
 
   @override
+  String get customCovers => 'Custom cover images';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'Ajustes de la Biblioteca';
 
   @override
@@ -576,6 +596,9 @@ class L10nEs extends L10n {
 
   @override
   String get dataExportFailed => '¡Exportación de datos fallida!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'Tus Listas de Reproducción';
@@ -638,6 +661,9 @@ class L10nEs extends L10n {
 
   @override
   String get errorReadData => 'Error al leer datos del fichero.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Crear Listas Inteligentes';

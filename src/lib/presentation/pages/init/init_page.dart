@@ -86,10 +86,10 @@ class InitPage extends StatelessWidget {
   Future<void> _importData(BuildContext context, NavigationStore navStore) async {
     try {
       final pickResult = await FilePicker.pickFiles(
-        allowedExtensions: ['json'],
+        allowedExtensions: ['json', 'zip'],
         type: FileType.custom,
       );
-      final importPath = pickResult.first.path;
+      final importPath = pickResult.isEmpty ? null : pickResult.first.path;
 
       if (importPath != null) {
         final importStore = GetIt.I<ImportStore>(param1: importPath);

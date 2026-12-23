@@ -614,6 +614,24 @@ abstract class L10n {
   /// **'Customize Cover'**
   String get customizeCover;
 
+  /// No description provided for @cropSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get cropSquare;
+
+  /// No description provided for @cropFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get cropFree;
+
+  /// No description provided for @resetCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Cover'**
+  String get resetCover;
+
   /// No description provided for @playbackMode.
   ///
   /// In en, this message translates to:
@@ -1094,6 +1112,24 @@ abstract class L10n {
   /// **'Songs, Albums, and Artists'**
   String get songsAlbumsArtists;
 
+  /// Include user-provided album and artist cover files in the export.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom cover images'**
+  String get customCovers;
+
+  /// No description provided for @customCoversAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{num} custom covers available'**
+  String customCoversAvailable(int num);
+
+  /// No description provided for @customCoversDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore custom cover images.'**
+  String get customCoversDescription;
+
   /// No description provided for @librarySettings.
   ///
   /// In en, this message translates to:
@@ -1111,6 +1147,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Data export failed!'**
   String get dataExportFailed;
+
+  /// No description provided for @dataImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Data import failed!'**
+  String get dataImportFailed;
 
   /// No description provided for @yourPlaylists.
   ///
@@ -1219,6 +1261,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Error reading data file.'**
   String get errorReadData;
+
+  /// No description provided for @errorSetCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not set the cover image.'**
+  String get errorSetCover;
 
   /// No description provided for @createSmartlists.
   ///

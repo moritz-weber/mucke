@@ -276,6 +276,15 @@ class L10nUk extends L10n {
   String get customizeCover => 'Налаштувати обкладинку';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Режим відтворення';
 
   @override
@@ -566,6 +575,17 @@ class L10nUk extends L10n {
   String get songsAlbumsArtists => 'Пісні, альбоми та виконавці';
 
   @override
+  String get customCovers => 'Custom cover images';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'Налаштування бібліотеки';
 
   @override
@@ -575,6 +595,9 @@ class L10nUk extends L10n {
 
   @override
   String get dataExportFailed => 'Не вдалося експортувати дані!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'Ваші списки відтворення';
@@ -634,6 +657,9 @@ class L10nUk extends L10n {
 
   @override
   String get errorReadData => 'Помилка читання файлу даних.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Створити розумні списки';

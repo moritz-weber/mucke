@@ -1,13 +1,19 @@
+import 'dart:io';
 import 'dart:math';
+import 'dart:ui';
 
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:string_similarity/string_similarity.dart';
 
 import '../../constants.dart';
 import '../../domain/entities/album.dart';
 import '../../domain/entities/artist.dart';
+import '../../domain/entities/cover_crop.dart';
 import '../../domain/entities/custom_list.dart';
 import '../../domain/entities/enums.dart';
 import '../../domain/entities/home_widgets/playlists.dart';
@@ -25,6 +31,13 @@ import '../models/artist_model.dart';
 import '../models/playlist_model.dart';
 import '../models/smart_list_model.dart';
 import '../models/song_model.dart';
+import '../utils.dart';
+
+ProcessedCover _processCoverImage((Uint8List, List<double>?) input) =>
+    processCoverImage(
+      input.$1,
+      crop: input.$2 == null ? null : CoverCrop.fromList(input.$2!),
+    );
 
 class MusicDataRepositoryImpl implements MusicDataRepository {
   MusicDataRepositoryImpl(
@@ -53,6 +66,9 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
   final BehaviorSubject<Set<String>> _blockedFilesSubject = BehaviorSubject();
 
   static final _log = Logger('MusicDataRepositoryImpl');
+
+  static const Duration _customCoverCleanupDelay = Duration(seconds: 10);
+  static const String _customCoverPrefix = 'custom_';
 
   @override
   Stream<Map<String, Song>> get songUpdateStream => _songUpdateSubject.stream;
@@ -164,6 +180,278 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
   Future<void> _updateAlbums(List<AlbumModel> albums) async {
     await _musicDataSource.deleteAllAlbums();
     await _musicDataSource.insertAlbums(albums);
+  }
+
+  @override
+  Future<void> setAlbumCover(
+    Album album,
+    Uint8List imageBytes, {
+    CoverCrop? crop,
+  }) async {
+    final (imagePath, color) = await _storeCustomCover(album.id, imageBytes, crop: crop);
+    await _applyAlbumCover(album, albumArtPath: imagePath, color: color, customCover: true);
+    // The previous cover file must outlive the database update: the album
+    // stream delivers the new path asynchronously, so deleting the old file
+    // right away would briefly show the placeholder image until the update
+    // arrives. Housekeeping reclaims it later.
+    _scheduleCustomCoverCleanup();
+  }
+
+  @override
+  Future<void> restoreAlbumCover(
+    Album album, {
+    required String imagePath,
+    required int? color,
+  }) async {
+    if (!File(imagePath).existsSync()) {
+      throw const FormatException('Invalid custom cover image');
+    }
+
+    final detectedColor = await _accentColorFor(imagePath);
+    if (detectedColor == null) {
+      throw const FormatException('Invalid custom cover image');
+    }
+    await _applyAlbumCover(
+      album,
+      albumArtPath: imagePath,
+      color: color == null ? detectedColor : Color(color),
+      customCover: true,
+    );
+    _scheduleCustomCoverCleanup();
+  }
+
+  @override
+  Future<void> resetAlbumCover(Album album) async {
+    final defaultCoverPath = await _defaultCoverPath(album.id);
+    final color = defaultCoverPath == null ? null : await _accentColorFor(defaultCoverPath);
+    await _applyAlbumCover(
+      album,
+      albumArtPath: defaultCoverPath,
+      color: color,
+      customCover: false,
+    );
+    _scheduleCustomCoverCleanup();
+  }
+
+  @override
+  Future<void> setArtistCover(
+    Artist artist,
+    Uint8List imageBytes, {
+    CoverCrop? crop,
+  }) async {
+    final (imagePath, color) = await _storeCustomArtistCover(
+      artist.id,
+      imageBytes,
+      crop: crop,
+    );
+    await _applyArtistCover(
+      artist,
+      coverPath: imagePath,
+      color: color,
+      customCover: true,
+    );
+    _scheduleCustomCoverCleanup();
+  }
+
+  @override
+  Future<void> restoreArtistCover(
+    Artist artist, {
+    required String imagePath,
+    required int? color,
+  }) async {
+    if (!File(imagePath).existsSync()) {
+      throw const FormatException('Invalid custom cover image');
+    }
+
+    final detectedColor = await _accentColorFor(imagePath);
+    if (detectedColor == null) {
+      throw const FormatException('Invalid custom cover image');
+    }
+    await _applyArtistCover(
+      artist,
+      coverPath: imagePath,
+      color: color == null ? detectedColor : Color(color),
+      customCover: true,
+    );
+    _scheduleCustomCoverCleanup();
+  }
+
+  @override
+  Future<void> resetArtistCover(Artist artist) async {
+    final defaultCoverPath = await _defaultArtistCoverPath(artist.id);
+    final color = defaultCoverPath == null
+        ? null
+        : await _accentColorFor(defaultCoverPath);
+    await _applyArtistCover(
+      artist,
+      coverPath: defaultCoverPath,
+      color: color,
+      customCover: false,
+    );
+    _scheduleCustomCoverCleanup();
+  }
+
+  @override
+  Future<void> cleanupCustomCovers() => _deleteUnreferencedCustomCovers();
+
+  /// Crops [imageBytes] to [crop], or a centered square when it is omitted,
+  /// downscales it and stores it as the custom cover of [albumId]. Returns the
+  /// path of the stored image and its accent color.
+  ///
+  /// The file name contains a timestamp so that replacing a cover produces a
+  /// new path. Flutter caches decoded images by path, so reusing the same path
+  /// would keep showing the old cover.
+  Future<(String, Color)> _storeCustomCover(
+    int albumId,
+    Uint8List imageBytes, {
+    CoverCrop? crop,
+  }) async {
+    // Decoding and resizing a full-size photo takes long enough to drop frames,
+    // so it happens on a background isolate.
+    final processed = await compute(
+      _processCoverImage,
+      (imageBytes, crop?.toList()),
+    );
+
+    final dir = Directory('${(await getApplicationSupportDirectory()).path}/covers');
+    if (!dir.existsSync()) dir.createSync(recursive: true);
+
+    final file = File('${dir.path}/custom_${albumId}_${DateTime.now().millisecondsSinceEpoch}.jpg');
+    await file.writeAsBytes(processed.jpegBytes);
+    return (file.path, Color(processed.accentColor));
+  }
+
+  Future<(String, Color)> _storeCustomArtistCover(
+    int artistId,
+    Uint8List imageBytes, {
+    CoverCrop? crop,
+  }) async {
+    final processed = await compute(
+      _processCoverImage,
+      (imageBytes, crop?.toList()),
+    );
+
+    final dir = Directory(
+      '${(await getApplicationSupportDirectory()).path}/covers',
+    );
+    if (!dir.existsSync()) dir.createSync(recursive: true);
+
+    final file = File(
+      '${dir.path}/custom_artist_${artistId}_${DateTime.now().millisecondsSinceEpoch}.jpg',
+    );
+    await file.writeAsBytes(processed.jpegBytes);
+    return (file.path, Color(processed.accentColor));
+  }
+
+  /// Deletes custom cover files that are not referenced by the database and
+  /// were not written while the referenced paths were collected.
+  ///
+  /// Formerly this ran directly after each cover change, but the album stream
+  /// delivers the new path asynchronously: deleting the old file before the
+  /// UI sees the new path made the placeholder image flash for a moment.
+  Future<void> _deleteUnreferencedCustomCovers() async {
+    final dir = Directory('${(await getApplicationSupportDirectory()).path}/covers');
+    if (!dir.existsSync()) return;
+
+    // Songs also carry the cover path of their album, so scanning both tables
+    // covers albums whose song rows could go stale in between.
+    final referenced = {
+      for (final album in await _musicDataSource.getAlbums())
+        if (album.albumArtPath != null) album.albumArtPath!,
+      for (final song in await _musicDataSource.getSongs())
+        if (song.albumArtPath != null) song.albumArtPath!,
+      for (final artist in await _musicDataSource.getArtists())
+        if (artist.coverPath != null) artist.coverPath!,
+    };
+    final snapshotTime = DateTime.now();
+
+    await for (final entity in dir.list()) {
+      if (entity is! File) continue;
+      if (!p.basename(entity.path).startsWith(_customCoverPrefix)) continue;
+      if (referenced.contains(entity.path)) continue;
+      // A cover written after the snapshot may have replaced a now-deleted
+      // database entry; keep it so a concurrent edit is never undone.
+      if (entity.lastModifiedSync().isAfter(snapshotTime)) continue;
+      try {
+        await entity.delete();
+      } catch (e) {
+        _log.warning('Could not delete stale custom cover ${entity.path}: $e');
+      }
+    }
+  }
+
+  /// Runs the custom cover cleanup once shortly after the current work, so a
+  /// deleted cover file outlives the database update but is still reclaimed
+  /// within the same app session. Called fire-and-forget.
+  void _scheduleCustomCoverCleanup() {
+    Future.delayed(_customCoverCleanupDelay, () async {
+      try {
+        await _deleteUnreferencedCustomCovers();
+      } catch (e) {
+        _log.warning('Custom cover cleanup failed: $e');
+      }
+    });
+  }
+
+  Future<void> _applyAlbumCover(
+    Album album, {
+    required String? albumArtPath,
+    required Color? color,
+    required bool customCover,
+  }) async {
+    final albumModel = album as AlbumModel;
+    final songs = await _musicDataSource.getAlbumSongStream(albumModel).first;
+    final updatedSongs = [
+      for (final song in songs) song.withCover(albumArtPath: albumArtPath, color: color),
+    ];
+
+    _songUpdateSubject.add({for (final s in updatedSongs) s.path: s});
+    await _musicDataSource.updateAlbumCover(
+      albumModel,
+      albumArtPath: albumArtPath,
+      color: color,
+      customCover: customCover,
+    );
+
+    // The album of the day subject holds an album snapshot, so it has to be
+    // refreshed explicitly; otherwise the home widget keeps showing the old
+    // cover until the next minute tick.
+    _updateHighlightStreams();
+  }
+
+  Future<void> _applyArtistCover(
+    Artist artist, {
+    required String? coverPath,
+    required Color? color,
+    required bool customCover,
+  }) async {
+    await _musicDataSource.updateArtistCover(
+      artist as ArtistModel,
+      coverPath: coverPath,
+      color: color,
+      customCover: customCover,
+    );
+    _updateHighlightStreams();
+  }
+
+  Future<String?> _defaultArtistCoverPath(int artistId) async {
+    final dir = await getApplicationSupportDirectory();
+    final path = '${dir.path}/artist_covers/$artistId';
+    return File(path).existsSync() ? path : null;
+  }
+
+  /// The cover the library scan cached for [albumId], or `null` if the scan did
+  /// not find one.
+  Future<String?> _defaultCoverPath(int albumId) async {
+    final dir = await getApplicationSupportDirectory();
+    final path = '${dir.path}/$albumId';
+    return File(path).existsSync() ? path : null;
+  }
+
+  Future<Color?> _accentColorFor(String imagePath) async {
+    final bytes = await File(imagePath).readAsBytes();
+    final argb = await compute(accentColorOfImage, bytes);
+    return argb == null ? null : Color(argb);
   }
 
   @override

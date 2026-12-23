@@ -278,6 +278,15 @@ class L10nTa extends L10n {
   String get customizeCover => 'கவர் தனிப்பயனாக்கு';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'பிளேபேக் பயன்முறை';
 
   @override
@@ -572,6 +581,17 @@ class L10nTa extends L10n {
   String get songsAlbumsArtists => 'பாடல்கள், ஆல்பங்கள் மற்றும் கலைஞர்கள்';
 
   @override
+  String get customCovers => 'Custom cover images';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'நூலக அமைப்புகள்';
 
   @override
@@ -581,6 +601,9 @@ class L10nTa extends L10n {
 
   @override
   String get dataExportFailed => 'தரவு ஏற்றுமதி தோல்வியடைந்தது!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'உங்கள் பிளேலிச்ட்கள்';
@@ -641,6 +664,9 @@ class L10nTa extends L10n {
 
   @override
   String get errorReadData => 'தரவு கோப்பைப் படிப்பதில் பிழை.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'அறிவுள்ள பட்டியல்களை உருவாக்கவும்';

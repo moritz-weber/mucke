@@ -274,6 +274,15 @@ class L10nFi extends L10n {
   String get customizeCover => 'Mukauta kantta';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Toistotila';
 
   @override
@@ -565,6 +574,17 @@ class L10nFi extends L10n {
   String get songsAlbumsArtists => 'Kappaleet, albumit ja esittäjät';
 
   @override
+  String get customCovers => 'Custom cover images';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'Kirjastoasetukset';
 
   @override
@@ -574,6 +594,9 @@ class L10nFi extends L10n {
 
   @override
   String get dataExportFailed => 'Tietojen vienti epäonnistui!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'Soittolistasi';
@@ -633,6 +656,9 @@ class L10nFi extends L10n {
 
   @override
   String get errorReadData => 'Virhe tiedostojen lukemisessa.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Luo älykkäitä listoja';

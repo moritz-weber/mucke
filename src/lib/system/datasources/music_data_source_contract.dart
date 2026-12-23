@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import '../models/album_model.dart';
 import '../models/artist_model.dart';
 import '../models/song_model.dart';
@@ -27,8 +29,23 @@ abstract class MusicDataSource {
   Future<void> insertAlbums(List<AlbumModel> albumModels);
   Future<void> deleteAllAlbums();
 
+  /// Updates the cover of a single album and of all songs belonging to it.
+  Future<void> updateAlbumCover(
+    AlbumModel album, {
+    required String? albumArtPath,
+    required Color? color,
+    required bool customCover,
+  });
+
   Future<void> insertArtists(List<ArtistModel> artistModels);
   Future<void> deleteAllArtists();
+
+  Future<void> updateArtistCover(
+    ArtistModel artist, {
+    required String? coverPath,
+    required Color? color,
+    required bool customCover,
+  });
 
   Future<void> setAlbumOfDay(AlbumOfDay albumOfDay);
   Future<AlbumOfDay?> getAlbumOfDay();

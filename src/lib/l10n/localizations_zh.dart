@@ -271,6 +271,15 @@ class L10nZh extends L10n {
   String get customizeCover => '自定义封面';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => '单曲循环模式';
 
   @override
@@ -552,6 +561,17 @@ class L10nZh extends L10n {
   String get songsAlbumsArtists => '歌曲、专辑以及艺人';
 
   @override
+  String get customCovers => 'Custom cover images';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => '曲库设置';
 
   @override
@@ -561,6 +581,9 @@ class L10nZh extends L10n {
 
   @override
   String get dataExportFailed => '导出数据失败！';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => '你的播放列表';
@@ -617,6 +640,9 @@ class L10nZh extends L10n {
 
   @override
   String get errorReadData => '读取数据文件时出错。';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => '创建智能歌单';

@@ -1,0 +1,23 @@
+import 'dart:typed_data';
+
+import '../entities/artist.dart';
+import '../entities/cover_crop.dart';
+import '../repositories/music_data_repository.dart';
+
+class SetArtistCover {
+  SetArtistCover(this._musicDataRepository);
+
+  final MusicDataRepository _musicDataRepository;
+
+  Future<void> call(
+    Artist artist,
+    Uint8List imageBytes, {
+    CoverCrop? crop,
+  }) async {
+    await _musicDataRepository.setArtistCover(
+      artist,
+      imageBytes,
+      crop: crop,
+    );
+  }
+}

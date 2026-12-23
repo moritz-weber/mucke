@@ -45,8 +45,9 @@ class _PlaylistsPageState extends State<PlaylistsPage> with AutomaticKeepAliveCl
       return Scaffold(
         body: Scrollbar(
           controller: _scrollController,
-          child: ListView.separated(
+          child: ListView.builder(
             controller: _scrollController,
+            padding: const EdgeInsets.only(top: 8.0),
             itemCount: smartLists.length + playlists.length,
             itemBuilder: (_, int index) {
               if (index < smartLists.length) {
@@ -96,9 +97,6 @@ class _PlaylistsPageState extends State<PlaylistsPage> with AutomaticKeepAliveCl
                 );
               }
             },
-            separatorBuilder: (BuildContext context, int index) => const SizedBox(
-              height: 4.0,
-            ),
           ),
         ),
         floatingActionButton: SpeedDial(

@@ -24,6 +24,9 @@ const String DRIFT_ISOLATE = 'DRIFT_ISOLATE';
 class Artists extends Table {
   TextColumn get name => text()();
   IntColumn get id => integer()();
+  TextColumn get coverPath => text().nullable()();
+  IntColumn get color => integer().nullable()();
+  BoolColumn get customCover => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -37,6 +40,7 @@ class Albums extends Table {
   TextColumn get albumArtPath => text().nullable()();
   IntColumn get color => integer().nullable()();
   IntColumn get year => integer().nullable()();
+  BoolColumn get customCover => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -223,7 +227,7 @@ class MainDatabase extends _$MainDatabase {
   MainDatabase.withQueryExecutor(QueryExecutor e) : super(e);
 
   @override
-  int get schemaVersion => 21;
+  int get schemaVersion => 23;
 
   /// Adds [column] to [table] unless it already exists.
   ///
@@ -437,6 +441,14 @@ class MainDatabase extends _$MainDatabase {
                 data: Value('{"dismissed":false}'),
               ),
             );
+          }
+          if (from < 22) {
+            await _addColumnIfMissing(m, albums, albums.customCover);
+          }
+          if (from < 23) {
+            await _addColumnIfMissing(m, artists, artists.coverPath);
+            await _addColumnIfMissing(m, artists, artists.color);
+            await _addColumnIfMissing(m, artists, artists.customCover);
           }
         },
       );
