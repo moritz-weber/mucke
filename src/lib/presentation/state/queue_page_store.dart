@@ -23,6 +23,11 @@ abstract class _QueuePageStore with Store {
   /// The latest removal, which can be undone.
   Future<RemovedQueueItems>? _removal;
 
+  /// The songs that were just put back into the list by their position. They are highlighted for a
+  /// short time.
+  @observable
+  Map<int, String> restoredSongs = {};
+
   @observable
   bool isMultiSelectEnabled = false;
 
@@ -71,10 +76,25 @@ abstract class _QueuePageStore with Store {
     final removal = _removal;
     if (removal == null) return false;
     _removal = null;
-    final success = await _audioStore.restoreQueueItems(await removal);
+    final removed = await removal;
+    _highlightRestoredSongs({
+      for (final item in removed.items) item.queueIndex: item.queueItem.song.path,
+    });
+    final success = await _audioStore.restoreQueueItems(removed);
     // the selection is based on positions, which refer to other songs now
     deselectAll();
     return success;
+  }
+
+  @action
+  void _highlightRestoredSongs(Map<int, String> songPaths) {
+    restoredSongs = songPaths;
+    Future.delayed(const Duration(milliseconds: 1500), _clearRestoredSongs);
+  }
+
+  @action
+  void _clearRestoredSongs() {
+    restoredSongs = {};
   }
 
   void dispose() {}

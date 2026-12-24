@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mucke/domain/entities/playlist.dart';
+import 'package:mucke/domain/entities/queue_item.dart';
 import 'package:mucke/domain/entities/removed_entries.dart';
 import 'package:mucke/domain/entities/shuffle_mode.dart';
+import 'package:mucke/domain/entities/song.dart';
 import 'package:mucke/domain/repositories/music_data_repository.dart';
 import 'package:mucke/presentation/state/audio_store.dart';
 import 'package:mucke/presentation/state/play_list_page_store.dart';
@@ -22,6 +24,13 @@ class FakeMusicDataRepository extends Fake implements MusicDataRepository {
   }
 }
 
+class FakeSong extends Fake implements Song {
+  FakeSong(this.path);
+
+  @override
+  final String path;
+}
+
 class FakeAudioStore extends Fake implements AudioStore {
   final List<int> restored = [];
   int _queueId = 0;
@@ -31,7 +40,17 @@ class FakeAudioStore extends Fake implements AudioStore {
 
   @override
   Future<RemovedQueueItems> removeQueueIndices(List<int> indices) async =>
-      RemovedQueueItems(queueId: ++_queueId, items: const []);
+      RemovedQueueItems(
+        queueId: ++_queueId,
+        items: [
+          for (final i in indices)
+            RemovedQueueItem(
+              queueItem: QueueItem(FakeSong('$i'), originalIndex: i, isAvailable: true),
+              queueIndex: i,
+              availableIndex: i,
+            ),
+        ],
+      );
 
   @override
   Future<bool> restoreQueueItems(RemovedQueueItems removed) async {
@@ -62,6 +81,9 @@ void main() {
     // undo has to wait until the songs are removed
     sut.removeSongs([2, 4]);
     expect(await sut.undoRemoval(), true);
+    expect(sut.restoredSongs, {2: '2', 4: '4'});
+    await Future.delayed(const Duration(milliseconds: 1600));
+    expect(sut.restoredSongs, isEmpty);
     expect(await sut.undoRemoval(), false);
     expect(repository.restored, [
       [2, 4]
@@ -77,6 +99,7 @@ void main() {
     sut.removeSongs([2]);
     sut.selectAll();
     expect(await sut.undoRemoval(), true);
+    expect(sut.restoredSongs, {2: '2'});
     expect(sut.isSelected, [false, false, false]);
     expect(await sut.undoRemoval(), false);
     expect(audioStore.restored, [2]);

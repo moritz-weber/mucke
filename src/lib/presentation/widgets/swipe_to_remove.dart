@@ -24,6 +24,7 @@ class SwipeToRemove extends StatefulWidget {
     required this.onRemove,
     this.icon = Icons.playlist_remove_rounded,
     this.enabled = true,
+    this.isRestored = false,
   }) : super(key: key);
 
   /// The fraction of the item's width the finger has to travel.
@@ -33,6 +34,10 @@ class SwipeToRemove extends StatefulWidget {
   final VoidCallback onRemove;
   final IconData icon;
   final bool enabled;
+
+  /// Whether the item was just put back into the list. It appears like a removal in reverse and is
+  /// highlighted until this is false again.
+  final bool isRestored;
 
   @override
   State<SwipeToRemove> createState() => _SwipeToRemoveState();
@@ -49,7 +54,7 @@ class _SwipeToRemoveState extends State<SwipeToRemove> with TickerProviderStateM
   late final AnimationController _height = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 200),
-    value: 1.0,
+    value: widget.isRestored ? 0.0 : 1.0,
   );
 
   /// 1 if the item is swiped to the right, -1 if it is swiped to the left.
@@ -75,6 +80,12 @@ class _SwipeToRemoveState extends State<SwipeToRemove> with TickerProviderStateM
 
   /// Whether the finger was lifted and the item is about to disappear.
   bool _isRemoving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isRestored) _height.forward();
+  }
 
   @override
   void didUpdateWidget(SwipeToRemove oldWidget) {
@@ -180,7 +191,12 @@ class _SwipeToRemoveState extends State<SwipeToRemove> with TickerProviderStateM
       sizeFactor: _height,
       child: AnimatedBuilder(
         animation: _offset,
-        child: widget.child,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 700),
+          color: LIGHT1.withValues(alpha: widget.isRestored ? 0.6 : 0.0),
+          // list tiles draw their touch effects on the closest Material
+          child: Material(type: MaterialType.transparency, child: widget.child),
+        ),
         builder: (context, child) => Stack(
           children: [
             if (_offset.value > 0.0)

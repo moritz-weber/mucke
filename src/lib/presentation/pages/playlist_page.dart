@@ -160,6 +160,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
                   builder: (context) {
                     final bool isMultiSelectEnabled = store.selection.isMultiSelectEnabled;
                     final List<bool> isSelected = store.selection.isSelected.toList();
+                    final restoredSongs = store.restoredSongs;
 
                     return ReorderableSliverList(
                       enabled: !isMultiSelectEnabled,
@@ -169,6 +170,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
                           return SwipeToRemove(
                             key: ValueKey(song.path),
                             enabled: !isMultiSelectEnabled,
+                            isRestored: restoredSongs[index] == song.path,
                             onRemove: () => _removeSongs([song], [index]),
                             child: SongListTile(
                               song: song,

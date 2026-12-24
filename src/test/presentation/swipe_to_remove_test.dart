@@ -220,6 +220,46 @@ void main() {
         itemHeight);
   });
 
+  testWidgets('should open a gap for a restored item and highlight it', (tester) async {
+    Future<void> pumpItem({required bool isRestored}) => tester.pumpWidget(
+          MaterialApp(
+            home: Column(
+              children: [
+                SwipeToRemove(
+                  isRestored: isRestored,
+                  onRemove: () {},
+                  child: const SizedBox(height: itemHeight, width: double.infinity),
+                ),
+              ],
+            ),
+          ),
+        );
+    double height() => tester.getSize(find.byType(SwipeToRemove)).height;
+    double opacity() {
+      final container = find.descendant(
+        of: find.byType(AnimatedContainer),
+        matching: find.byType(DecoratedBox),
+      );
+      final decoration = tester.widget<DecoratedBox>(container.first).decoration;
+      return (decoration as BoxDecoration).color!.a;
+    }
+
+    await pumpItem(isRestored: true);
+    expect(height(), 0.0);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(height(), closeTo(itemHeight / 2, 1.0));
+    await tester.pumpAndSettle();
+    expect(height(), itemHeight);
+    expect(opacity(), closeTo(0.6, 0.01));
+
+    await pumpItem(isRestored: false);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(height(), itemHeight);
+    expect(opacity(), inExclusiveRange(0.0, 0.6));
+    await tester.pumpAndSettle();
+    expect(opacity(), 0.0);
+  });
+
   testWidgets('should scroll when moving diagonally', (tester) async {
     await pumpList(tester);
     // even if the finger travels far enough to the right

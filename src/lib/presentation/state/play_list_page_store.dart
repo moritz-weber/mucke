@@ -28,6 +28,11 @@ abstract class _PlaylistPageStore with Store {
   /// The latest removal, which can be undone.
   Future<List<RemovedPlaylistEntry>>? _removal;
 
+  /// The songs that were just put back into the list by their position. They are highlighted for a
+  /// short time.
+  @observable
+  Map<int, String> restoredSongs = {};
+
   @observable
   late ObservableStream<Playlist> playlistStream =
       _musicDataRepository.getPlaylistStream(_playlist.id).asObservable();
@@ -46,7 +51,20 @@ abstract class _PlaylistPageStore with Store {
     final removal = _removal;
     if (removal == null) return false;
     _removal = null;
-    return _musicDataRepository.restorePlaylistEntries(_playlist.id, await removal);
+    final entries = await removal;
+    _highlightRestoredSongs({for (final e in entries) e.position: e.songPath});
+    return _musicDataRepository.restorePlaylistEntries(_playlist.id, entries);
+  }
+
+  @action
+  void _highlightRestoredSongs(Map<int, String> songPaths) {
+    restoredSongs = songPaths;
+    Future.delayed(const Duration(milliseconds: 1500), _clearRestoredSongs);
+  }
+
+  @action
+  void _clearRestoredSongs() {
+    restoredSongs = {};
   }
 
   void setupReactions() {

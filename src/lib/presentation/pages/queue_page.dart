@@ -138,6 +138,7 @@ class QueuePage extends StatelessWidget {
           final queue = audioStore.queue;
           final isMultiSelectEnabled = queuePageStore.isMultiSelectEnabled;
           final isSelected = queuePageStore.isSelected.toList();
+          final restoredSongs = queuePageStore.restoredSongs;
 
           while (isSelected.length < queue.length) isSelected.add(false);
 
@@ -154,6 +155,7 @@ class QueuePage extends StatelessWidget {
                       return SwipeToRemove(
                         key: ValueKey(queueItem.toString()),
                         enabled: !isMultiSelectEnabled,
+                        isRestored: restoredSongs[index] == queueItem.song.path,
                         onRemove: () => _removeSongs(context, [queueItem.song], [index]),
                         child: SongListTile(
                           song: queueItem.song,
