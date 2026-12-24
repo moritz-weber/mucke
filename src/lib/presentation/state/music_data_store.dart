@@ -135,10 +135,6 @@ abstract class _MusicDataStore with Store {
     _musicDataRepository.addSongsToPlaylist(playlist, songs);
   }
 
-  Future<void> removePlaylistEntry(int playlistId, int index) async {
-    _musicDataRepository.removePlaylistEntry(playlistId, index);
-  }
-
   Future<void> movePlaylistEntry(int playlistId, int oldIndex, int newIndex) async {
     _musicDataRepository.movePlaylistEntry(playlistId, oldIndex, newIndex);
   }

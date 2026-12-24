@@ -6,6 +6,7 @@ import '../../domain/entities/loop_mode.dart';
 import '../../domain/entities/playable.dart';
 import '../../domain/entities/playback_event.dart';
 import '../../domain/entities/queue_item.dart';
+import '../../domain/entities/removed_entries.dart';
 import '../../domain/entities/shuffle_mode.dart';
 import '../../domain/entities/song.dart';
 import '../../domain/modules/dynamic_queue.dart';
@@ -283,11 +284,11 @@ class AudioPlayerRepositoryImpl implements AudioPlayerRepository {
       });
 
   @override
-  Future<void> removeQueueIndices(List<int> indices) =>
+  Future<RemovedQueueItems> removeQueueIndices(List<int> indices) =>
       _enqueueTransition(() => _removeQueueIndices(indices, true));
 
-  Future<void> _removeQueueIndices(List<int> indices, bool permanent) async {
-    _dynamicQueue.removeQueueIndices(indices, permanent);
+  Future<RemovedQueueItems> _removeQueueIndices(List<int> indices, bool permanent) async {
+    final removed = _dynamicQueue.removeQueueIndices(indices, permanent);
     final newQueue = _dynamicQueue.queue;
 
     final newCurrentIndex =
@@ -304,7 +305,32 @@ class AudioPlayerRepositoryImpl implements AudioPlayerRepository {
     }
 
     await _audioPlayerDataSource.removeQueueIndices(indices);
+    return removed;
   }
+
+  @override
+  Future<bool> restoreQueueItems(RemovedQueueItems removed) => _enqueueTransition(() async {
+        final wasEmpty = _dynamicQueue.queue.isEmpty;
+        // the index as seen by the audio player, so that the song it is playing stays untouched
+        final oldIndex = _audioPlayerDataSource.currentIndexStream.valueOrNull ?? 0;
+
+        final newIndex = _dynamicQueue.restoreQueueItems(removed, wasEmpty ? 0 : oldIndex);
+        if (newIndex == null) return false;
+
+        final queue = _dynamicQueue.queue.map((e) => e as SongModel).toList();
+        if (wasEmpty) {
+          await _audioPlayerDataSource.loadQueue(queue: queue, initialIndex: newIndex);
+        } else {
+          await _audioPlayerDataSource.replaceQueueAroundIndex(
+            index: oldIndex,
+            before: queue.sublist(0, newIndex),
+            after: queue.sublist(newIndex + 1),
+          );
+        }
+        _currentIndex = newIndex;
+        _emitState();
+        return true;
+      });
 
   @override
   Future<bool> seekToNext() async {

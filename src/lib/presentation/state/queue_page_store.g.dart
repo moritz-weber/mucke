@@ -17,6 +17,22 @@ mixin _$QueuePageStore on _QueuePageStore, Store {
               name: '_QueuePageStore.isAllSelected'))
           .value;
 
+  late final _$restoredSongsAtom =
+      Atom(name: '_QueuePageStore.restoredSongs', context: context);
+
+  @override
+  Map<int, String> get restoredSongs {
+    _$restoredSongsAtom.reportRead();
+    return super.restoredSongs;
+  }
+
+  @override
+  set restoredSongs(Map<int, String> value) {
+    _$restoredSongsAtom.reportWrite(value, super.restoredSongs, () {
+      super.restoredSongs = value;
+    });
+  }
+
   late final _$isMultiSelectEnabledAtom =
       Atom(name: '_QueuePageStore.isMultiSelectEnabled', context: context);
 
@@ -109,8 +125,31 @@ mixin _$QueuePageStore on _QueuePageStore, Store {
   }
 
   @override
+  void _highlightRestoredSongs(Map<int, String> songPaths) {
+    final _$actionInfo = _$_QueuePageStoreActionController.startAction(
+        name: '_QueuePageStore._highlightRestoredSongs');
+    try {
+      return super._highlightRestoredSongs(songPaths);
+    } finally {
+      _$_QueuePageStoreActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
+  void _clearRestoredSongs() {
+    final _$actionInfo = _$_QueuePageStoreActionController.startAction(
+        name: '_QueuePageStore._clearRestoredSongs');
+    try {
+      return super._clearRestoredSongs();
+    } finally {
+      _$_QueuePageStoreActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   String toString() {
     return '''
+restoredSongs: ${restoredSongs},
 isMultiSelectEnabled: ${isMultiSelectEnabled},
 isSelected: ${isSelected},
 isAllSelected: ${isAllSelected}

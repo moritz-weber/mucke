@@ -5,6 +5,7 @@ import '../entities/loop_mode.dart';
 import '../entities/playable.dart';
 import '../entities/playback_event.dart';
 import '../entities/queue_item.dart';
+import '../entities/removed_entries.dart';
 import '../entities/shuffle_mode.dart';
 import '../entities/song.dart';
 import '../modules/managed_queue_info.dart';
@@ -81,7 +82,14 @@ abstract class AudioPlayerRepository extends AudioPlayerInfoRepository {
   Future<void> playNext(List<Song> songs);
   Future<void> addToNext(List<Song> songs);
   Future<void> moveQueueItem(int oldIndex, int newIndex);
-  Future<void> removeQueueIndices(List<int> indices);
+
+  /// Remove the queue items at the given [indices] and return what was removed.
+  Future<RemovedQueueItems> removeQueueIndices(List<int> indices);
+
+  /// Put items removed by [removeQueueIndices] back to their original positions
+  /// without affecting the current song.
+  /// Returns false, if the queue has been replaced since the removal.
+  Future<bool> restoreQueueItems(RemovedQueueItems removed);
 
   /// Set the ShuffleMode.
   Future<void> setShuffleMode(ShuffleMode shuffleMode, {bool updateQueue});

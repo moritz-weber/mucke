@@ -18,8 +18,10 @@ import '../widgets/custom_modal_bottom_sheet.dart';
 import '../widgets/exclude_level_options.dart';
 import '../widgets/like_count_options.dart';
 import '../widgets/queue_control_bar.dart';
+import '../widgets/removed_snackbar.dart';
 import '../widgets/song_bottom_sheet.dart';
 import '../widgets/song_list_tile.dart';
+import '../widgets/swipe_to_remove.dart';
 
 class QueuePage extends StatelessWidget {
   const QueuePage({Key? key}) : super(key: key);
@@ -136,6 +138,7 @@ class QueuePage extends StatelessWidget {
           final queue = audioStore.queue;
           final isMultiSelectEnabled = queuePageStore.isMultiSelectEnabled;
           final isSelected = queuePageStore.isSelected.toList();
+          final restoredSongs = queuePageStore.restoredSongs;
 
           while (isSelected.length < queue.length) isSelected.add(false);
 
@@ -149,8 +152,11 @@ class QueuePage extends StatelessWidget {
                     (context, int index) {
                       final QueueItem? queueItem = queue[index];
                       if (queueItem == null) return Container();
-                      return Dismissible(
+                      return SwipeToRemove(
                         key: ValueKey(queueItem.toString()),
+                        enabled: !isMultiSelectEnabled,
+                        isRestored: restoredSongs[index] == queueItem.song.path,
+                        onRemove: () => _removeSongs(context, [queueItem.song], [index]),
                         child: SongListTile(
                           song: queueItem.song,
                           highlight: index == activeIndex,
@@ -175,36 +181,12 @@ class QueuePage extends StatelessWidget {
                           onSelect: (bool selected) =>
                               queuePageStore.setSelected(selected, index),
                         ),
-                        background: Container(
-                          width: double.infinity,
-                          color: RED,
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: HORIZONTAL_PADDING),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Icon(
-                                  Icons.playlist_remove_rounded,
-                                  color: Colors.white,
-                                ),
-                                Icon(
-                                  Icons.playlist_remove_rounded,
-                                  color: Colors.white,
-                                )
-                              ],
-                            ),
-                          ),
-                        ),
-                        onDismissed: (direction) {
-                          audioStore.removeQueueIndices([index]);
-                        },
-                        confirmDismiss: (direction) async => !isMultiSelectEnabled,
                       );
                     },
                     childCount: queue.length,
                   ),
                   onReorder: (oldIndex, newIndex) => audioStore.moveQueueItem(oldIndex, newIndex),
-                )
+                ),
               ],
             ),
           );
@@ -217,6 +199,14 @@ class QueuePage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _removeSongs(BuildContext context, List<Song> songs, List<int> indices) async {
+    if (songs.isEmpty) return;
+    final queuePageStore = GetIt.I<QueuePageStore>();
+    final removal = queuePageStore.removeSongs(indices);
+    showRemovedSnackBar(context, songs: songs, onUndo: queuePageStore.undoRemoval);
+    await removal;
   }
 
   Future<void> _openMultiselectMenu(BuildContext context) async {
@@ -266,7 +256,7 @@ class QueuePage extends StatelessWidget {
               title: Text(L10n.of(context)!.removeFromQueue),
               leading: const Icon(Icons.playlist_remove_rounded),
               onTap: () async {
-                await audioStore.removeQueueIndices(indeces);
+                await _removeSongs(context, songs, indeces);
                 Navigator.of(context, rootNavigator: true).pop();
                 queuePageStore.deselectAll();
               },

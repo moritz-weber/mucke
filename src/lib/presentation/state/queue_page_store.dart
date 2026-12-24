@@ -1,5 +1,6 @@
 import 'package:mobx/mobx.dart';
 
+import '../../domain/entities/removed_entries.dart';
 import 'audio_store.dart';
 
 part 'queue_page_store.g.dart';
@@ -18,6 +19,14 @@ abstract class _QueuePageStore with Store {
   }
 
   final AudioStore _audioStore;
+
+  /// The latest removal, which can be undone.
+  Future<RemovedQueueItems>? _removal;
+
+  /// The songs that were just put back into the list by their position. They are highlighted for a
+  /// short time.
+  @observable
+  Map<int, String> restoredSongs = {};
 
   @observable
   bool isMultiSelectEnabled = false;
@@ -55,6 +64,37 @@ abstract class _QueuePageStore with Store {
   @action
   void deselectAll() {
     isSelected = List.generate(_audioStore.queueLength, (index) => false).asObservable();
+  }
+
+  Future<void> removeSongs(List<int> indices) async {
+    _removal = _audioStore.removeQueueIndices(indices);
+    await _removal;
+  }
+
+  /// Returns false, if there is nothing to undo (anymore).
+  Future<bool> undoRemoval() async {
+    final removal = _removal;
+    if (removal == null) return false;
+    _removal = null;
+    final removed = await removal;
+    _highlightRestoredSongs({
+      for (final item in removed.items) item.queueIndex: item.queueItem.song.path,
+    });
+    final success = await _audioStore.restoreQueueItems(removed);
+    // the selection is based on positions, which refer to other songs now
+    deselectAll();
+    return success;
+  }
+
+  @action
+  void _highlightRestoredSongs(Map<int, String> songPaths) {
+    restoredSongs = songPaths;
+    Future.delayed(const Duration(milliseconds: 1500), _clearRestoredSongs);
+  }
+
+  @action
+  void _clearRestoredSongs() {
+    restoredSongs = {};
   }
 
   void dispose() {}

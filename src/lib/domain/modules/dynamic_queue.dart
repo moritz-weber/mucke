@@ -9,6 +9,7 @@ import '../../system/models/queue_item_model.dart';
 import '../../system/models/song_model.dart';
 import '../entities/playable.dart';
 import '../entities/queue_item.dart';
+import '../entities/removed_entries.dart';
 import '../entities/shuffle_mode.dart';
 import '../entities/song.dart';
 import '../repositories/music_data_repository.dart';
@@ -58,6 +59,9 @@ class DynamicQueue implements ManagedQueueInfo {
   /// This is used to communicate changes to [_availableSongs] to the rest of the system.
   final BehaviorSubject<List<QueueItem>> _availableSongsSubject = BehaviorSubject.seeded([]);
 
+  /// Identifies the current queue. Changes whenever a completely new queue is set.
+  int _queueId = 0;
+
   /// This holds the current Playable as value and communicates it with the rest of the system.
   final BehaviorSubject<Playable> _playableSubject = BehaviorSubject();
 
@@ -79,6 +83,7 @@ class DynamicQueue implements ManagedQueueInfo {
     }
     _availableSongs = availableSongs;
     _queue = tmpQueue;
+    _queueId++;
 
     _playableSubject.add(playable);
     _availableSongsSubject.add(availableSongs);
@@ -97,6 +102,7 @@ class DynamicQueue implements ManagedQueueInfo {
     ShuffleMode shuffleMode, {
     bool keepIndex = false,
   }) async {
+    _queueId++;
     // create corresponing QueueItems for the given songs
     _availableSongs = List.generate(
       songs.length,
@@ -192,28 +198,76 @@ class DynamicQueue implements ManagedQueueInfo {
     _queueSubject.add(List<QueueItem>.from(_queue));
   }
 
-  void removeQueueIndices(List<int> indices, bool permanent) {
+  /// Remove the QueueItems at the given [indices].
+  ///
+  /// The result can be passed to [restoreQueueItems] to undo a [permanent] removal.
+  RemovedQueueItems removeQueueIndices(List<int> indices, bool permanent) {
     _log.fine('removeQueueIndices');
+    final removedItems = <RemovedQueueItem>[];
 
     for (final index in indices..sort((a, b) => -a.compareTo(b))) {
       final queueItem = _queue[index];
+      int availableIndex = -1;
 
       if (permanent) {
         // if a song is removed from the queue, it should not pop up again when reshuffling
-        _availableSongs.remove(queueItem);
+        availableIndex = _availableSongs.indexOf(queueItem);
 
-        // this needs to update originalIndex
-        for (int i = 0; i < _availableSongs.length; i++) {
-          if (_availableSongs[i].originalIndex > queueItem.originalIndex) {
-            _availableSongs[i].originalIndex -= 1;
+        // linked songs are not in _availableSongs and don't have an originalIndex of their own
+        if (availableIndex >= 0) {
+          _availableSongs.removeAt(availableIndex);
+
+          // this needs to update originalIndex
+          for (int i = 0; i < _availableSongs.length; i++) {
+            if (_availableSongs[i].originalIndex > queueItem.originalIndex) {
+              _availableSongs[i].originalIndex -= 1;
+            }
           }
         }
       }
       _queue.removeAt(index);
+      removedItems.add(RemovedQueueItem(
+        queueItem: queueItem,
+        queueIndex: index,
+        availableIndex: availableIndex,
+      ));
     }
 
     if (permanent) _availableSongsSubject.add(_availableSongs);
     _queueSubject.add(List<QueueItem>.from(_queue));
+
+    return RemovedQueueItems(queueId: _queueId, items: removedItems);
+  }
+
+  /// Put items back that were permanently removed by [removeQueueIndices].
+  ///
+  /// Returns the new index of the item currently at [currentIndex].
+  /// Returns null and does nothing, if the queue has been replaced since the removal.
+  int? restoreQueueItems(RemovedQueueItems removed, int currentIndex) {
+    _log.fine('restoreQueueItems');
+    if (removed.queueId != _queueId) return null;
+
+    int newCurrentIndex = currentIndex;
+    // exactly revert the steps of the removal
+    for (final item in removed.items.reversed) {
+      final queueItem = item.queueItem;
+
+      if (item.availableIndex >= 0) {
+        for (final qi in _availableSongs) {
+          if (qi.originalIndex >= queueItem.originalIndex) qi.originalIndex += 1;
+        }
+        _availableSongs.insert(min(item.availableIndex, _availableSongs.length), queueItem);
+      }
+
+      final index = min(item.queueIndex, _queue.length);
+      if (_queue.isNotEmpty && index <= newCurrentIndex) newCurrentIndex++;
+      _queue.insert(index, queueItem);
+    }
+
+    _availableSongsSubject.add(_availableSongs);
+    _queueSubject.add(List<QueueItem>.from(_queue));
+
+    return newCurrentIndex;
   }
 
   Future<int> reshuffleQueue(ShuffleMode shuffleMode, int currentIndex) async {

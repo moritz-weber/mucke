@@ -6,6 +6,7 @@ import '../entities/custom_list.dart';
 import '../entities/enums.dart';
 import '../entities/home_widgets/playlists.dart';
 import '../entities/playlist.dart';
+import '../entities/removed_entries.dart';
 import '../entities/scan_result.dart';
 import '../entities/shuffle_mode.dart';
 import '../entities/smart_list.dart';
@@ -91,7 +92,13 @@ abstract class MusicDataRepository extends MusicDataInfoRepository {
   Future<void> updatePlaylist(Playlist playlist);
   Future<void> removePlaylist(Playlist playlist);
   Future<void> addSongsToPlaylist(Playlist playlist, List<Song> songs);
-  Future<void> removePlaylistEntry(int playlistId, int index);
+
+  /// Remove the entries at the given [indices] and return what was removed.
+  Future<List<RemovedPlaylistEntry>> removePlaylistEntries(int playlistId, List<int> indices);
+
+  /// Put entries removed by [removePlaylistEntries] back to their original positions.
+  /// Returns false, if the playlist does not exist anymore.
+  Future<bool> restorePlaylistEntries(int playlistId, List<RemovedPlaylistEntry> entries);
   Future<void> movePlaylistEntry(int playlistId, int oldIndex, int newIndex);
 
   Future<void> insertSmartList({

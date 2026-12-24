@@ -171,7 +171,7 @@ Future<void> setupGetIt() async {
   getIt.registerFactoryParam<PlaylistPageStore, Playlist, void>(
     (Playlist? playlist, _) => PlaylistPageStore(
       playlist: playlist!,
-      musicDataInfoRepository: getIt(),
+      musicDataRepository: getIt(),
     ),
   );
   getIt.registerFactoryParam<SmartListFormStore, SmartList?, void>(

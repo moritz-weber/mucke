@@ -11,7 +11,6 @@ import '../state/audio_store.dart';
 import '../state/music_data_store.dart';
 import '../state/navigation_store.dart';
 import '../state/play_list_page_store.dart';
-import '../theming.dart';
 import '../utils.dart' as utils;
 import '../widgets/bottom_sheet/add_to_playlist.dart';
 import '../widgets/bottom_sheet/remove_from_playlist.dart';
@@ -19,8 +18,10 @@ import '../widgets/cover_sliver_appbar.dart';
 import '../widgets/custom_modal_bottom_sheet.dart';
 import '../widgets/play_shuffle_button.dart';
 import '../widgets/playlist_cover.dart';
+import '../widgets/removed_snackbar.dart';
 import '../widgets/song_bottom_sheet.dart';
 import '../widgets/song_list_tile.dart';
+import '../widgets/swipe_to_remove.dart';
 import 'playlist_form_page.dart';
 
 class PlaylistPage extends StatefulWidget {
@@ -159,14 +160,18 @@ class _PlaylistPageState extends State<PlaylistPage> {
                   builder: (context) {
                     final bool isMultiSelectEnabled = store.selection.isMultiSelectEnabled;
                     final List<bool> isSelected = store.selection.isSelected.toList();
+                    final restoredSongs = store.restoredSongs;
 
                     return ReorderableSliverList(
                       enabled: !isMultiSelectEnabled,
                       delegate: ReorderableSliverChildBuilderDelegate(
                         (context, int index) {
                           final Song song = songs[index];
-                          return Dismissible(
+                          return SwipeToRemove(
                             key: ValueKey(song.path),
+                            enabled: !isMultiSelectEnabled,
+                            isRestored: restoredSongs[index] == song.path,
+                            onRemove: () => _removeSongs([song], [index]),
                             child: SongListTile(
                               song: song,
                               onTap: () => audioStore.playSong(index, songs, playlist),
@@ -185,31 +190,6 @@ class _PlaylistPageState extends State<PlaylistPage> {
                               onSelect: (bool selected) =>
                                   store.selection.setSelected(selected, index),
                             ),
-                            onDismissed: (direction) {
-                              musicDataStore.removePlaylistEntry(playlist.id, index);
-                            },
-                            background: Container(
-                              width: double.infinity,
-                              color: RED,
-                              child: const Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: HORIZONTAL_PADDING,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Icon(
-                                      Icons.playlist_remove_rounded,
-                                      color: Colors.white,
-                                    ),
-                                    Icon(
-                                      Icons.playlist_remove_rounded,
-                                      color: Colors.white,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            ),
                           );
                         },
                         childCount: songs.length,
@@ -218,13 +198,19 @@ class _PlaylistPageState extends State<PlaylistPage> {
                           musicDataStore.movePlaylistEntry(playlist.id, oldIndex, newIndex),
                     );
                   },
-                )
+                ),
               ],
             ),
           );
         },
       ),
     );
+  }
+
+  void _removeSongs(List<Song> songs, List<int> positions) {
+    if (songs.isEmpty) return;
+    store.removeSongs(positions);
+    showRemovedSnackBar(context, songs: songs, onUndo: store.undoRemoval);
   }
 
   // TODO: customize; maybe DRY
@@ -279,10 +265,10 @@ class _PlaylistPageState extends State<PlaylistPage> {
               },
             ),
             RemoveFromPlaylistTile(
-              songPositions: songPositions,
-              musicDataStore: musicDataStore,
-              playlist: playlist,
-              callback: () => store.selection.deselectAll(),
+              onRemove: () {
+                _removeSongs(songs, songPositions);
+                store.selection.deselectAll();
+              },
             ),
             AddToPlaylistTile(songs: songs, musicDataStore: musicDataStore),
           ],

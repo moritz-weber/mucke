@@ -448,6 +448,87 @@ void main() {
     });
   });
 
+  group('restoreQueueItems', () {
+    late List<QueueItem> availableSongs;
+
+    /// A readable snapshot of everything that has to be restored.
+    List<String> describe(List<QueueItem> items) =>
+        items.map((e) => '${e.song.title} ${e.originalIndex} ${e.source.name}').toList();
+
+    setUp(() {
+      // the first song is contained twice, the last three are not queued yet
+      final songs = [claymanSongs[0], ...claymanSongs];
+      availableSongs = List<QueueItem>.generate(
+        songs.length,
+        (i) => QueueItemModel(songs[i], originalIndex: i, isAvailable: i >= songs.length - 3),
+      );
+      sut.init(availableSongs.sublist(0, songs.length - 3), availableSongs, clayman);
+    });
+
+    test('should revert the removal of every single position', () {
+      final queue = describe(sut.queueItems);
+      final available = describe(sut.availableSongsStream.value);
+
+      for (int i = 0; i < queue.length; i++) {
+        final removed = sut.removeQueueIndices([i], true);
+        expect(sut.queueItems.length, queue.length - 1);
+        expect(sut.restoreQueueItems(removed, 0), isNotNull);
+        expect(describe(sut.queueItems), queue);
+        expect(describe(sut.availableSongsStream.value), available);
+      }
+    });
+
+    test('should revert consecutive removals and multiple indices', () {
+      final queue = describe(sut.queueItems);
+      final available = describe(sut.availableSongsStream.value);
+
+      final removed1 = sut.removeQueueIndices([1], true);
+      final removed2 = sut.removeQueueIndices([0, 7, 3], true);
+      final removed3 = sut.removeQueueIndices([0], true);
+      sut.restoreQueueItems(removed3, 0);
+      sut.restoreQueueItems(removed2, 0);
+      sut.restoreQueueItems(removed1, 0);
+
+      expect(describe(sut.queueItems), queue);
+      expect(describe(sut.availableSongsStream.value), available);
+    });
+
+    test('should calculate the new current index', () {
+      // before, at, and after the current item
+      expect(sut.restoreQueueItems(sut.removeQueueIndices([2], true), 4), 5);
+      expect(sut.restoreQueueItems(sut.removeQueueIndices([4], true), 4), 5);
+      expect(sut.restoreQueueItems(sut.removeQueueIndices([5], true), 4), 4);
+      expect(sut.restoreQueueItems(sut.removeQueueIndices([1, 2, 8], true), 4), 6);
+    });
+
+    test('should restore linked songs without affecting the available songs', () {
+      final linked = QueueItemModel(
+        aggressiveSongs[0],
+        originalIndex: 3,
+        source: QueueItemSource.successor,
+        isAvailable: false,
+      );
+      sut.queueItems.insert(4, linked);
+      final queue = describe(sut.queueItems);
+      final available = describe(sut.availableSongsStream.value);
+
+      final removed = sut.removeQueueIndices([4], true);
+      expect(describe(sut.availableSongsStream.value), available);
+      sut.restoreQueueItems(removed, 0);
+      expect(describe(sut.queueItems), queue);
+      expect(describe(sut.availableSongsStream.value), available);
+    });
+
+    test('should do nothing if there is a new queue', () async {
+      final removed = sut.removeQueueIndices([2], true);
+      await sut.generateQueue(aggressiveSongs, clayman, 0, ShuffleMode.none);
+      final queue = describe(sut.queueItems);
+
+      expect(sut.restoreQueueItems(removed, 0), isNull);
+      expect(describe(sut.queueItems), queue);
+    });
+  });
+
   group('determineNewStartIndex', () {
     test('choose next song', () {
       // arrange
