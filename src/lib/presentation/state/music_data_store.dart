@@ -6,7 +6,6 @@ import '../../domain/entities/custom_list.dart';
 import '../../domain/entities/enums.dart';
 import '../../domain/entities/home_widgets/playlists.dart';
 import '../../domain/entities/playlist.dart';
-import '../../domain/entities/removed_entries.dart';
 import '../../domain/entities/scan_result.dart';
 import '../../domain/entities/shuffle_mode.dart';
 import '../../domain/entities/smart_list.dart';
@@ -135,12 +134,6 @@ abstract class _MusicDataStore with Store {
   Future<void> addSongsToPlaylist(Playlist playlist, List<Song> songs) async {
     _musicDataRepository.addSongsToPlaylist(playlist, songs);
   }
-
-  Future<List<RemovedPlaylistEntry>> removePlaylistEntries(int playlistId, List<int> indices) =>
-      _musicDataRepository.removePlaylistEntries(playlistId, indices);
-
-  Future<bool> restorePlaylistEntries(int playlistId, List<RemovedPlaylistEntry> entries) =>
-      _musicDataRepository.restorePlaylistEntries(playlistId, entries);
 
   Future<void> movePlaylistEntry(int playlistId, int oldIndex, int newIndex) async {
     _musicDataRepository.movePlaylistEntry(playlistId, oldIndex, newIndex);

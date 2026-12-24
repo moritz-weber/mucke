@@ -18,10 +18,10 @@ import '../widgets/cover_sliver_appbar.dart';
 import '../widgets/custom_modal_bottom_sheet.dart';
 import '../widgets/play_shuffle_button.dart';
 import '../widgets/playlist_cover.dart';
+import '../widgets/removed_snackbar.dart';
 import '../widgets/song_bottom_sheet.dart';
 import '../widgets/song_list_tile.dart';
 import '../widgets/swipe_to_remove.dart';
-import '../widgets/undo_bar.dart';
 import 'playlist_form_page.dart';
 
 class PlaylistPage extends StatefulWidget {
@@ -60,7 +60,6 @@ class _PlaylistPageState extends State<PlaylistPage> {
         builder: (context) {
           final songs = store.playlistSongStream.value ?? [];
           final playlist = store.playlistStream.value ?? widget.playlist;
-          final undoKey = utils.playlistUndoKey(playlist);
 
           final totalDuration = songs.fold(
             const Duration(milliseconds: 0),
@@ -161,43 +160,33 @@ class _PlaylistPageState extends State<PlaylistPage> {
                   builder: (context) {
                     final bool isMultiSelectEnabled = store.selection.isMultiSelectEnabled;
                     final List<bool> isSelected = store.selection.isSelected.toList();
-                    final keys = utils.uniqueSongKeys(songs);
 
                     return ReorderableSliverList(
                       enabled: !isMultiSelectEnabled,
                       delegate: ReorderableSliverChildBuilderDelegate(
                         (context, int index) {
                           final Song song = songs[index];
-                          return UndoSlot(
-                            list: undoKey,
-                            position: index,
-                            child: SwipeToRemove(
-                              key: keys[index],
-                              enabled: !isMultiSelectEnabled,
-                              onRemove: () => utils.removeFromPlaylist(
-                                context,
-                                playlist: playlist,
-                                songs: [song],
-                                positions: [index],
-                              ),
-                              child: SongListTile(
-                                song: song,
-                                onTap: () => audioStore.playSong(index, songs, playlist),
-                                onTapMore: () => showModalBottomSheet(
-                                  context: context,
-                                  useRootNavigator: true,
-                                  isScrollControlled: true,
-                                  backgroundColor: Colors.transparent,
-                                  // TODO: include RemoveFromPlaylist here!
-                                  builder: (context) => SongBottomSheet(
-                                    song: song,
-                                  ),
+                          return SwipeToRemove(
+                            key: ValueKey(song.path),
+                            enabled: !isMultiSelectEnabled,
+                            onRemove: () => _removeSongs([song], [index]),
+                            child: SongListTile(
+                              song: song,
+                              onTap: () => audioStore.playSong(index, songs, playlist),
+                              onTapMore: () => showModalBottomSheet(
+                                context: context,
+                                useRootNavigator: true,
+                                isScrollControlled: true,
+                                backgroundColor: Colors.transparent,
+                                // TODO: include RemoveFromPlaylist here!
+                                builder: (context) => SongBottomSheet(
+                                  song: song,
                                 ),
-                                isSelectEnabled: isMultiSelectEnabled,
-                                isSelected: isMultiSelectEnabled && isSelected[index],
-                                onSelect: (bool selected) =>
-                                    store.selection.setSelected(selected, index),
                               ),
+                              isSelectEnabled: isMultiSelectEnabled,
+                              isSelected: isMultiSelectEnabled && isSelected[index],
+                              onSelect: (bool selected) =>
+                                  store.selection.setSelected(selected, index),
                             ),
                           );
                         },
@@ -208,15 +197,18 @@ class _PlaylistPageState extends State<PlaylistPage> {
                     );
                   },
                 ),
-                SliverToBoxAdapter(
-                  child: UndoSlot.end(list: undoKey, length: songs.length),
-                ),
               ],
             ),
           );
         },
       ),
     );
+  }
+
+  void _removeSongs(List<Song> songs, List<int> positions) {
+    if (songs.isEmpty) return;
+    store.removeSongs(positions);
+    showRemovedSnackBar(context, songs: songs, onUndo: store.undoRemoval);
   }
 
   // TODO: customize; maybe DRY
@@ -271,10 +263,10 @@ class _PlaylistPageState extends State<PlaylistPage> {
               },
             ),
             RemoveFromPlaylistTile(
-              songs: songs,
-              songPositions: songPositions,
-              playlist: playlist,
-              callback: () => store.selection.deselectAll(),
+              onRemove: () {
+                _removeSongs(songs, songPositions);
+                store.selection.deselectAll();
+              },
             ),
             AddToPlaylistTile(songs: songs, musicDataStore: musicDataStore),
           ],

@@ -62,7 +62,6 @@ import 'presentation/state/smart_list_form_store.dart';
 import 'presentation/state/smart_list_page_store.dart';
 import 'presentation/state/song_store.dart';
 import 'presentation/state/whats_new_store.dart';
-import 'presentation/undo_controller.dart';
 import 'system/datasources/audio_player_data_source.dart';
 import 'system/datasources/audio_player_data_source_impl.dart';
 import 'system/datasources/drift_database.dart';
@@ -121,9 +120,6 @@ Future<void> setupGetIt() async {
   getIt.registerLazySingleton<NavigationStore>(
     () => NavigationStore(),
   );
-  getIt.registerLazySingleton<UndoController>(
-    () => UndoController(),
-  );
   getIt.registerLazySingleton<HomePageStore>(
     () => HomePageStore(
       homeWidgetRepository: getIt(),
@@ -175,7 +171,7 @@ Future<void> setupGetIt() async {
   getIt.registerFactoryParam<PlaylistPageStore, Playlist, void>(
     (Playlist? playlist, _) => PlaylistPageStore(
       playlist: playlist!,
-      musicDataInfoRepository: getIt(),
+      musicDataRepository: getIt(),
     ),
   );
   getIt.registerFactoryParam<SmartListFormStore, SmartList?, void>(
