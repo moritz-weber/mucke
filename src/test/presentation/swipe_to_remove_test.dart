@@ -110,11 +110,11 @@ void main() {
     expect(removed, [2]);
   });
 
-  testWidgets('should require 45 percent of the width', (tester) async {
+  testWidgets('should require 50 percent of the width', (tester) async {
     await pumpList(tester);
-    await swipe(tester, start, const Offset(172, 0));
+    await swipe(tester, start, const Offset(192, 0));
     expect(removed, isEmpty);
-    await swipe(tester, start, const Offset(188, 0));
+    await swipe(tester, start, const Offset(208, 0));
     expect(removed, [2]);
   });
 
@@ -137,9 +137,9 @@ void main() {
 
   testWidgets('should remove the item after a long swipe to the left', (tester) async {
     await pumpList(tester);
-    await swipe(tester, startRight, const Offset(-172, 0));
+    await swipe(tester, startRight, const Offset(-192, 0));
     expect(removed, isEmpty);
-    await swipe(tester, startRight, const Offset(-188, 0));
+    await swipe(tester, startRight, const Offset(-208, 0));
     expect(removed, [2]);
   });
 
@@ -193,10 +193,13 @@ void main() {
     final gesture = await tester.startGesture(start);
     for (int i = 0; i < 5; i++) await gesture.moveBy(const Offset(10, 0));
     await tester.pump();
-    expect(background()!.r, inInclusiveRange(DARK_RED.r, 0.7));
-    for (int i = 0; i < 15; i++) await gesture.moveBy(const Offset(10, 0));
+    expect(background()!.r, inInclusiveRange(DARK_RED.r, 0.4));
+    for (int i = 0; i < 14; i++) await gesture.moveBy(const Offset(10, 0));
     await tester.pump();
-    expect(background(), Color.lerp(DARK_RED, RED, 1.0));
+    expect(background()!.r, inInclusiveRange(0.5, 0.7));
+    for (int i = 0; i < 2; i++) await gesture.moveBy(const Offset(10, 0));
+    await tester.pump();
+    expect(background(), RED);
     await gesture.up();
     await tester.pumpAndSettle();
   });

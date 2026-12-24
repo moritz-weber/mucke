@@ -9,7 +9,7 @@ const Color DARK4 = Color(0xff56525b);
 const Color LIGHT1 = Color(0xff913af1);
 const Color LIGHT2 = Color(0xffac5bfb);
 
-const Color DARK_RED = Color(0xff5c1a1a);
+const Color DARK_RED = Color(0xff4a0c0c);
 const Color RED = Colors.red;
 const Color YELLOW = Colors.amber;
 const Color GREEN = Color.fromARGB(255, 61, 161, 65);

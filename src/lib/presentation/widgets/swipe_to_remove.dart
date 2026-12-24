@@ -27,7 +27,7 @@ class SwipeToRemove extends StatefulWidget {
   }) : super(key: key);
 
   /// The fraction of the item's width the finger has to travel.
-  static const double threshold = 0.45;
+  static const double threshold = 0.5;
 
   final Widget child;
   final VoidCallback onRemove;
@@ -216,6 +216,9 @@ class _Background extends StatelessWidget {
     required this.isOnLeft,
   }) : super(key: key);
 
+  /// Limits the red color as long as the threshold is not reached.
+  static const double maxTint = 0.5;
+
   /// Breaks the text into two lines, so that it is readable early during the swipe.
   static const double maxTextWidth = 124.0;
 
@@ -231,9 +234,12 @@ class _Background extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context)!;
+    // stays dark at first and gets brighter towards the threshold
+    final tint = maxTint * Curves.easeInQuad.transform(progress.clamp(0.0, 1.0));
 
     return Container(
-      color: Color.lerp(DARK_RED, RED, progress.clamp(0.0, 1.0)),
+      // the step to the full color shows that the item is going to be removed
+      color: isArmed ? RED : Color.lerp(DARK_RED, RED, tint),
       padding: const EdgeInsets.symmetric(horizontal: HORIZONTAL_PADDING),
       child: Row(
         textDirection: isOnLeft ? TextDirection.ltr : TextDirection.rtl,

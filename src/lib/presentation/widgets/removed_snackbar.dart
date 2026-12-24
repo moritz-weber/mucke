@@ -18,24 +18,32 @@ void showRemovedSnackBar(
   messenger.removeCurrentSnackBar();
   messenger.showSnackBar(
     SnackBar(
-      content: Text(
-        songs.length == 1 ? l10n.songRemoved(songs.first.title) : l10n.nSongsRemoved(songs.length),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
+      content: Row(
+        children: [
+          Expanded(
+            child: Text(
+              songs.length == 1
+                  ? l10n.songRemoved(songs.first.title)
+                  : l10n.nSongsRemoved(songs.length),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 12.0),
+          // easier to notice than a SnackBarAction
+          ElevatedButton.icon(
+            icon: const Icon(Icons.undo_rounded),
+            label: Text(l10n.undo),
+            onPressed: () async {
+              messenger.hideCurrentSnackBar();
+              final success = await onUndo();
+              if (!success && messenger.mounted)
+                messenger.showSnackBar(SnackBar(content: Text(l10n.undoNotPossible)));
+            },
+          ),
+        ],
       ),
-      action: SnackBarAction(
-        label: l10n.undo,
-        onPressed: () async {
-          final success = await onUndo();
-          if (!success && messenger.mounted)
-            messenger.showSnackBar(SnackBar(content: Text(l10n.undoNotPossible)));
-        },
-      ),
-      // keep the button next to the text
-      actionOverflowThreshold: 0.5,
       duration: const Duration(seconds: 10),
-      // snackbars with an action don't disappear on their own by default
-      persist: false,
       showCloseIcon: true,
     ),
   );
