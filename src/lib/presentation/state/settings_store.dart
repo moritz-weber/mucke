@@ -46,6 +46,14 @@ abstract class _SettingsStore with Store {
     initialValue: false,
   );
 
+  @observable
+  late ObservableStream<bool> swipeLeftToRemoveStream =
+      _settingsRepository.swipeLeftToRemoveStream.asObservable(initialValue: true);
+
+  @observable
+  late ObservableStream<bool> swipeRightToRemoveStream =
+      _settingsRepository.swipeRightToRemoveStream.asObservable(initialValue: true);
+
     @observable
   late ObservableStream<bool> manageExternalStorageGranted =
       _settingsRepository.manageExternalStorageGranted.asObservable(
@@ -78,6 +86,14 @@ abstract class _SettingsStore with Store {
 
   Future<void> setListenedPercentage(int percentage) async {
     await _settingsRepository.setListenedPercentage(percentage);
+  }
+
+  Future<void> setSwipeLeftToRemove(bool enabled) async {
+    await _settingsRepository.setSwipeLeftToRemove(enabled);
+  }
+
+  Future<void> setSwipeRightToRemove(bool enabled) async {
+    await _settingsRepository.setSwipeRightToRemove(enabled);
   }
 
   Future<void> setManageExternalStorageGranted(bool granted) async {

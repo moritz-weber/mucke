@@ -426,6 +426,15 @@ class L10nZh extends L10n {
   String get removeFromPlaylist => '从歌单移除';
 
   @override
+  String get swipeToRemove => 'Swipe to remove';
+
+  @override
+  String get swipeRight => 'Swipe right';
+
+  @override
+  String get swipeLeft => 'Swipe left';
+
+  @override
   String get swipeFurtherToRemove => 'Keep swiping to remove';
 
   @override

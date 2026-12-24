@@ -31,6 +31,8 @@ void showRemovedSnackBar(
             messenger.showSnackBar(SnackBar(content: Text(l10n.undoNotPossible)));
         },
       ),
+      // keep the button next to the text
+      actionOverflowThreshold: 0.5,
       duration: const Duration(seconds: 10),
       // snackbars with an action don't disappear on their own by default
       persist: false,

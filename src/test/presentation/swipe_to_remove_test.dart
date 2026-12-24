@@ -1,25 +1,48 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:get_it/get_it.dart';
+import 'package:mucke/domain/repositories/music_data_repository.dart';
+import 'package:mucke/domain/repositories/settings_repository.dart';
 import 'package:mucke/l10n/localizations.dart';
+import 'package:mucke/presentation/state/settings_store.dart';
+import 'package:mucke/presentation/theming.dart';
 import 'package:mucke/presentation/widgets/swipe_to_remove.dart';
+import 'package:rxdart/rxdart.dart';
 
 const Size screenSize = Size(400, 800);
 const double itemHeight = 72.0;
 
+class FakeSettingsRepository extends Fake implements SettingsRepository {
+  @override
+  final BehaviorSubject<bool> swipeLeftToRemoveStream = BehaviorSubject.seeded(true);
+  @override
+  final BehaviorSubject<bool> swipeRightToRemoveStream = BehaviorSubject.seeded(true);
+}
+
+class FakeMusicDataRepository extends Fake implements MusicDataRepository {}
+
 void main() {
+  late FakeSettingsRepository settingsRepository;
   late List<int> removed;
   late ScrollController scrollController;
 
   setUp(() {
     removed = [];
     scrollController = ScrollController();
+    settingsRepository = FakeSettingsRepository();
+    GetIt.I.registerSingleton(
+      SettingsStore(
+        settingsRepository: settingsRepository,
+        musicDataRepository: FakeMusicDataRepository(),
+      ),
+    );
   });
+
+  tearDown(() => GetIt.I.reset());
 
   Future<void> pumpList(
     WidgetTester tester, {
     bool enabled = true,
-    TextDirection textDirection = TextDirection.ltr,
     EdgeInsets systemGestureInsets = EdgeInsets.zero,
   }) async {
     tester.view.physicalSize = screenSize;
@@ -32,18 +55,20 @@ void main() {
         supportedLocales: const [Locale('en')],
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(systemGestureInsets: systemGestureInsets),
-          child: Directionality(textDirection: textDirection, child: child!),
+          child: child!,
         ),
         home: Scaffold(
           body: ListView.builder(
             controller: scrollController,
             itemCount: 50,
-            itemExtent: itemHeight,
             itemBuilder: (context, index) => SwipeToRemove(
               key: ValueKey(index),
               enabled: enabled,
               onRemove: () => removed.add(index),
-              child: ListTile(title: Text('Song $index'), onTap: () {}),
+              child: SizedBox(
+                height: itemHeight,
+                child: ListTile(title: Text('Song $index')),
+              ),
             ),
           ),
         ),
@@ -85,18 +110,18 @@ void main() {
     expect(removed, [2]);
   });
 
-  testWidgets('should require 60 percent of the width', (tester) async {
+  testWidgets('should require 45 percent of the width', (tester) async {
     await pumpList(tester);
-    await swipe(tester, start, const Offset(232, 0));
+    await swipe(tester, start, const Offset(172, 0));
     expect(removed, isEmpty);
-    await swipe(tester, start, const Offset(248, 0));
+    await swipe(tester, start, const Offset(188, 0));
     expect(removed, [2]);
   });
 
   testWidgets('should not remove the item after a short swipe', (tester) async {
     await pumpList(tester);
     final x = itemX(tester, 2);
-    await swipe(tester, start, const Offset(160, 0));
+    await swipe(tester, start, const Offset(120, 0));
     expect(removed, isEmpty);
     expect(itemX(tester, 2), x);
   });
@@ -104,30 +129,92 @@ void main() {
   testWidgets('should not remove the item after a short, but fast fling', (tester) async {
     await pumpList(tester);
     final x = itemX(tester, 2);
-    // 4000 pixels per second
-    await swipe(tester, start, const Offset(200, 0), duration: const Duration(milliseconds: 50));
+    // 3200 pixels per second
+    await swipe(tester, start, const Offset(160, 0), duration: const Duration(milliseconds: 50));
     expect(removed, isEmpty);
     expect(itemX(tester, 2), x);
   });
 
-  testWidgets('should not react to swipes in the opposite direction', (tester) async {
+  testWidgets('should remove the item after a long swipe to the left', (tester) async {
     await pumpList(tester);
-    final gesture = await tester.startGesture(startRight);
+    await swipe(tester, startRight, const Offset(-172, 0));
+    expect(removed, isEmpty);
+    await swipe(tester, startRight, const Offset(-188, 0));
+    expect(removed, [2]);
+  });
+
+  testWidgets('should not react to disabled directions', (tester) async {
+    await pumpList(tester);
+
+    settingsRepository.swipeLeftToRemoveStream.add(false);
+    await tester.pumpAndSettle();
+    await swipe(tester, startRight, const Offset(-340, 0));
+    expect(removed, isEmpty);
+    await swipe(tester, start, const Offset(340, 0));
+    expect(removed, [2]);
+
+    removed.clear();
+    settingsRepository.swipeLeftToRemoveStream.add(true);
+    settingsRepository.swipeRightToRemoveStream.add(false);
+    await pumpList(tester);
+    await tester.pumpAndSettle();
+    await swipe(tester, start, const Offset(340, 0));
+    expect(removed, isEmpty);
+    await swipe(tester, startRight, const Offset(-340, 0));
+    expect(removed, [2]);
+  });
+
+  testWidgets('should not change the direction during a swipe', (tester) async {
+    await pumpList(tester);
+    final gesture = await tester.startGesture(const Offset(200, 2.5 * itemHeight));
     final x = itemX(tester, 2);
-    for (int i = 0; i < 35; i++) await gesture.moveBy(const Offset(-10, 0));
+    for (int i = 0; i < 6; i++) await gesture.moveBy(const Offset(10, 0));
+    for (int i = 0; i < 25; i++) await gesture.moveBy(const Offset(-10, 0));
     await tester.pump();
     expect(itemX(tester, 2), x);
     await gesture.up();
     await tester.pumpAndSettle();
     expect(removed, isEmpty);
+  });
 
-    await swipe(
-      tester,
-      startRight,
-      const Offset(-370, 0),
-      duration: const Duration(milliseconds: 50),
-    );
+  testWidgets('should turn from dark red to red', (tester) async {
+    await pumpList(tester);
+    Color? background() => tester
+        .widget<Container>(
+          find
+              .ancestor(
+                of: find.byIcon(Icons.playlist_remove_rounded),
+                matching: find.byType(Container),
+              )
+              .first,
+        )
+        .color;
+
+    final gesture = await tester.startGesture(start);
+    for (int i = 0; i < 5; i++) await gesture.moveBy(const Offset(10, 0));
+    await tester.pump();
+    expect(background()!.r, inInclusiveRange(DARK_RED.r, 0.7));
+    for (int i = 0; i < 15; i++) await gesture.moveBy(const Offset(10, 0));
+    await tester.pump();
+    expect(background(), Color.lerp(DARK_RED, RED, 1.0));
+    await gesture.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('should close the gap before the item is removed', (tester) async {
+    await pumpList(tester);
+    final gesture = await tester.startGesture(start);
+    for (int i = 0; i < 25; i++) await gesture.moveBy(const Offset(10, 0));
+    await tester.pump();
+    await gesture.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(removed, isEmpty);
+
+    await tester.pumpAndSettle();
+    expect(removed, [2]);
+    expect(tester.getTopLeft(find.text('Song 3')).dy - tester.getTopLeft(find.text('Song 1')).dy,
+        itemHeight);
   });
 
   testWidgets('should scroll when moving diagonally', (tester) async {
@@ -151,7 +238,7 @@ void main() {
     for (int i = 0; i < 34; i++) await gesture.moveBy(const Offset(10, 0));
     await tester.pump();
     expect(find.text('Release to remove'), findsOneWidget);
-    for (int i = 0; i < 15; i++) await gesture.moveBy(const Offset(-10, 0));
+    for (int i = 0; i < 20; i++) await gesture.moveBy(const Offset(-10, 0));
     await tester.pump();
     expect(find.text('Keep swiping to remove'), findsOneWidget);
     await gesture.up();
@@ -181,13 +268,5 @@ void main() {
     await pumpList(tester, enabled: false);
     await swipe(tester, start, const Offset(340, 0));
     expect(removed, isEmpty);
-  });
-
-  testWidgets('should be mirrored for right-to-left languages', (tester) async {
-    await pumpList(tester, textDirection: TextDirection.rtl);
-    await swipe(tester, start, const Offset(340, 0));
-    expect(removed, isEmpty);
-    await swipe(tester, startRight, const Offset(-340, 0));
-    expect(removed, [2]);
   });
 }

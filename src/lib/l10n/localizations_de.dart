@@ -435,6 +435,15 @@ class L10nDe extends L10n {
   String get removeFromPlaylist => 'Von Playlist entfernen';
 
   @override
+  String get swipeToRemove => 'Wischen zum Entfernen';
+
+  @override
+  String get swipeRight => 'Nach rechts wischen';
+
+  @override
+  String get swipeLeft => 'Nach links wischen';
+
+  @override
   String get swipeFurtherToRemove => 'Zum Löschen weiterwischen';
 
   @override

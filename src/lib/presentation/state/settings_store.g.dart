@@ -125,6 +125,52 @@ mixin _$SettingsStore on _SettingsStore, Store {
     });
   }
 
+  late final _$swipeLeftToRemoveStreamAtom =
+      Atom(name: '_SettingsStore.swipeLeftToRemoveStream', context: context);
+
+  @override
+  ObservableStream<bool> get swipeLeftToRemoveStream {
+    _$swipeLeftToRemoveStreamAtom.reportRead();
+    return super.swipeLeftToRemoveStream;
+  }
+
+  bool _swipeLeftToRemoveStreamIsInitialized = false;
+
+  @override
+  set swipeLeftToRemoveStream(ObservableStream<bool> value) {
+    _$swipeLeftToRemoveStreamAtom.reportWrite(
+        value,
+        _swipeLeftToRemoveStreamIsInitialized
+            ? super.swipeLeftToRemoveStream
+            : null, () {
+      super.swipeLeftToRemoveStream = value;
+      _swipeLeftToRemoveStreamIsInitialized = true;
+    });
+  }
+
+  late final _$swipeRightToRemoveStreamAtom =
+      Atom(name: '_SettingsStore.swipeRightToRemoveStream', context: context);
+
+  @override
+  ObservableStream<bool> get swipeRightToRemoveStream {
+    _$swipeRightToRemoveStreamAtom.reportRead();
+    return super.swipeRightToRemoveStream;
+  }
+
+  bool _swipeRightToRemoveStreamIsInitialized = false;
+
+  @override
+  set swipeRightToRemoveStream(ObservableStream<bool> value) {
+    _$swipeRightToRemoveStreamAtom.reportWrite(
+        value,
+        _swipeRightToRemoveStreamIsInitialized
+            ? super.swipeRightToRemoveStream
+            : null, () {
+      super.swipeRightToRemoveStream = value;
+      _swipeRightToRemoveStreamIsInitialized = true;
+    });
+  }
+
   late final _$manageExternalStorageGrantedAtom = Atom(
       name: '_SettingsStore.manageExternalStorageGranted', context: context);
 
@@ -156,6 +202,8 @@ fileExtensionsStream: ${fileExtensionsStream},
 blockedFilesStream: ${blockedFilesStream},
 listenedPercentageStream: ${listenedPercentageStream},
 playAlbumsInOrderStream: ${playAlbumsInOrderStream},
+swipeLeftToRemoveStream: ${swipeLeftToRemoveStream},
+swipeRightToRemoveStream: ${swipeRightToRemoveStream},
 manageExternalStorageGranted: ${manageExternalStorageGranted},
 numBlockedFiles: ${numBlockedFiles}
     ''';

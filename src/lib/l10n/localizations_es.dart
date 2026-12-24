@@ -435,6 +435,15 @@ class L10nEs extends L10n {
   String get removeFromPlaylist => 'Eliminar de la lista de reproducción';
 
   @override
+  String get swipeToRemove => 'Swipe to remove';
+
+  @override
+  String get swipeRight => 'Swipe right';
+
+  @override
+  String get swipeLeft => 'Swipe left';
+
+  @override
   String get swipeFurtherToRemove => 'Keep swiping to remove';
 
   @override
