@@ -12,8 +12,6 @@ class SettingsRepositoryImpl implements SettingsRepository {
     _settingsDataSource.listenedPercentageStream.listen(
       (value) => _listenedPercentageSubject.add(value),
     );
-    _settingsDataSource.swipeLeftToRemoveStream.listen(_swipeLeftToRemoveSubject.add);
-    _settingsDataSource.swipeRightToRemoveStream.listen(_swipeRightToRemoveSubject.add);
   }
 
   final SettingsDataSource _settingsDataSource;
@@ -22,8 +20,6 @@ class SettingsRepositoryImpl implements SettingsRepository {
   final BehaviorSubject<String> _fileExtensionsSubject = BehaviorSubject();
   final BehaviorSubject<bool> _playAlbumsInOrderSubject = BehaviorSubject();
   final BehaviorSubject<int> _listenedPercentageSubject = BehaviorSubject();
-  final BehaviorSubject<bool> _swipeLeftToRemoveSubject = BehaviorSubject();
-  final BehaviorSubject<bool> _swipeRightToRemoveSubject = BehaviorSubject();
 
   @override
   Stream<List<String>> get libraryFoldersStream => _settingsDataSource.libraryFoldersStream;
@@ -80,21 +76,5 @@ class SettingsRepositoryImpl implements SettingsRepository {
   @override
   Future<void> setListenedPercentage(int percentage) async {
     await _settingsDataSource.setListenedPercentage(percentage);
-  }
-
-  @override
-  ValueStream<bool> get swipeLeftToRemoveStream => _swipeLeftToRemoveSubject.stream;
-
-  @override
-  Future<void> setSwipeLeftToRemove(bool enabled) async {
-    await _settingsDataSource.setSwipeLeftToRemove(enabled);
-  }
-
-  @override
-  ValueStream<bool> get swipeRightToRemoveStream => _swipeRightToRemoveSubject.stream;
-
-  @override
-  Future<void> setSwipeRightToRemove(bool enabled) async {
-    await _settingsDataSource.setSwipeRightToRemove(enabled);
   }
 }

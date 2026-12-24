@@ -1,44 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_it/get_it.dart';
-import 'package:mucke/domain/repositories/music_data_repository.dart';
-import 'package:mucke/domain/repositories/settings_repository.dart';
 import 'package:mucke/l10n/localizations.dart';
-import 'package:mucke/presentation/state/settings_store.dart';
 import 'package:mucke/presentation/theming.dart';
 import 'package:mucke/presentation/widgets/swipe_to_remove.dart';
-import 'package:rxdart/rxdart.dart';
 
 const Size screenSize = Size(400, 800);
 const double itemHeight = 72.0;
 
-class FakeSettingsRepository extends Fake implements SettingsRepository {
-  @override
-  final BehaviorSubject<bool> swipeLeftToRemoveStream = BehaviorSubject.seeded(true);
-  @override
-  final BehaviorSubject<bool> swipeRightToRemoveStream = BehaviorSubject.seeded(true);
-}
-
-class FakeMusicDataRepository extends Fake implements MusicDataRepository {}
-
 void main() {
-  late FakeSettingsRepository settingsRepository;
   late List<int> removed;
   late ScrollController scrollController;
 
   setUp(() {
     removed = [];
     scrollController = ScrollController();
-    settingsRepository = FakeSettingsRepository();
-    GetIt.I.registerSingleton(
-      SettingsStore(
-        settingsRepository: settingsRepository,
-        musicDataRepository: FakeMusicDataRepository(),
-      ),
-    );
   });
-
-  tearDown(() => GetIt.I.reset());
 
   Future<void> pumpList(
     WidgetTester tester, {
@@ -140,27 +116,6 @@ void main() {
     await swipe(tester, startRight, const Offset(-192, 0));
     expect(removed, isEmpty);
     await swipe(tester, startRight, const Offset(-208, 0));
-    expect(removed, [2]);
-  });
-
-  testWidgets('should not react to disabled directions', (tester) async {
-    await pumpList(tester);
-
-    settingsRepository.swipeLeftToRemoveStream.add(false);
-    await tester.pumpAndSettle();
-    await swipe(tester, startRight, const Offset(-340, 0));
-    expect(removed, isEmpty);
-    await swipe(tester, start, const Offset(340, 0));
-    expect(removed, [2]);
-
-    removed.clear();
-    settingsRepository.swipeLeftToRemoveStream.add(true);
-    settingsRepository.swipeRightToRemoveStream.add(false);
-    await pumpList(tester);
-    await tester.pumpAndSettle();
-    await swipe(tester, start, const Offset(340, 0));
-    expect(removed, isEmpty);
-    await swipe(tester, startRight, const Offset(-340, 0));
     expect(removed, [2]);
   });
 

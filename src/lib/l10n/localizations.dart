@@ -872,24 +872,6 @@ abstract class L10n {
   /// **'Remove from playlist'**
   String get removeFromPlaylist;
 
-  /// No description provided for @swipeToRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Swipe to remove'**
-  String get swipeToRemove;
-
-  /// No description provided for @swipeRight.
-  ///
-  /// In en, this message translates to:
-  /// **'Swipe right'**
-  String get swipeRight;
-
-  /// No description provided for @swipeLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'Swipe left'**
-  String get swipeLeft;
-
   /// No description provided for @swipeFurtherToRemove.
   ///
   /// In en, this message translates to:

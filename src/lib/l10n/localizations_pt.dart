@@ -434,15 +434,6 @@ class L10nPt extends L10n {
   String get removeFromPlaylist => 'Remover da playlist';
 
   @override
-  String get swipeToRemove => 'Swipe to remove';
-
-  @override
-  String get swipeRight => 'Swipe right';
-
-  @override
-  String get swipeLeft => 'Swipe left';
-
-  @override
   String get swipeFurtherToRemove => 'Keep swiping to remove';
 
   @override

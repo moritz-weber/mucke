@@ -10,8 +10,6 @@ const SETTINGS_KEYS = [
   LISTENED_PERCENTAGE,
   SETTING_ALLOWED_EXTENSIONS,
   SETTING_PLAY_ALBUMS_IN_ORDER,
-  SETTING_SWIPE_LEFT_TO_REMOVE,
-  SETTING_SWIPE_RIGHT_TO_REMOVE,
 ];
 
 @DriftAccessor(tables: [LibraryFolders, KeyValueEntries, BlockedFiles])
@@ -69,32 +67,6 @@ class SettingsDao extends DatabaseAccessor<MainDatabase>
   Future<void> setListenedPercentage(int percentage) async {
     await (update(keyValueEntries)..where((tbl) => tbl.key.equals(LISTENED_PERCENTAGE)))
         .write(KeyValueEntriesCompanion(value: Value(percentage.toString())));
-  }
-
-  @override
-  Stream<bool> get swipeLeftToRemoveStream => _watchEnabled(SETTING_SWIPE_LEFT_TO_REMOVE);
-
-  @override
-  Future<void> setSwipeLeftToRemove(bool enabled) =>
-      _setEnabled(SETTING_SWIPE_LEFT_TO_REMOVE, enabled);
-
-  @override
-  Stream<bool> get swipeRightToRemoveStream => _watchEnabled(SETTING_SWIPE_RIGHT_TO_REMOVE);
-
-  @override
-  Future<void> setSwipeRightToRemove(bool enabled) =>
-      _setEnabled(SETTING_SWIPE_RIGHT_TO_REMOVE, enabled);
-
-  /// The setting is enabled until it is changed for the first time, so no migration is necessary.
-  Stream<bool> _watchEnabled(String key) =>
-      (select(keyValueEntries)..where((tbl) => tbl.key.equals(key)))
-          .watchSingleOrNull()
-          .map((event) => event?.value != 'false');
-
-  Future<void> _setEnabled(String key, bool enabled) async {
-    await into(keyValueEntries).insertOnConflictUpdate(
-      KeyValueEntriesCompanion(key: Value(key), value: Value(enabled ? 'true' : 'false')),
-    );
   }
 
   @override

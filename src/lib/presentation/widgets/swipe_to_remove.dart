@@ -1,11 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:get_it/get_it.dart';
 import 'package:mucke/l10n/localizations.dart';
 
-import '../state/settings_store.dart';
 import '../theming.dart';
 
 /// Lets the user remove a list item by deliberately swiping it to the side.
@@ -15,8 +12,7 @@ import '../theming.dart';
 /// between touching and releasing the screen counts, never the speed.
 ///
 /// Vertical scrolling takes precedence when the finger is moved diagonally, and touches starting in
-/// the area of the system's back gestures are ignored. The directions can be disabled in the
-/// settings.
+/// the area of the system's back gestures are ignored.
 class SwipeToRemove extends StatefulWidget {
   const SwipeToRemove({
     Key? key,
@@ -148,41 +144,29 @@ class _SwipeToRemoveState extends State<SwipeToRemove> with TickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    final settingsStore = GetIt.I<SettingsStore>();
+    final gestures = <Type, GestureRecognizerFactory>{
+      if (widget.enabled && !_isRemoving)
+        _SwipeGestureRecognizer: GestureRecognizerFactoryWithHandlers<_SwipeGestureRecognizer>(
+          () => _SwipeGestureRecognizer(debugOwner: this),
+          (recognizer) => recognizer
+            ..systemGestureInsets = MediaQuery.systemGestureInsetsOf(context)
+            ..screenWidth = MediaQuery.sizeOf(context).width
+            ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context)
+            ..onDown = ((details) => _downX = details.globalPosition.dx)
+            ..onStart = _onStart
+            ..onUpdate = _onUpdate
+            ..onEnd = _onEnd,
+        ),
+    };
 
-    return Observer(
-      builder: (context) {
-        final canSwipe = widget.enabled && !_isRemoving;
-        final canSwipeLeft = (settingsStore.swipeLeftToRemoveStream.value ?? true) && canSwipe;
-        final canSwipeRight = (settingsStore.swipeRightToRemoveStream.value ?? true) && canSwipe;
-
-        final gestures = <Type, GestureRecognizerFactory>{
-          if (canSwipeLeft || canSwipeRight)
-            _SwipeGestureRecognizer: GestureRecognizerFactoryWithHandlers<_SwipeGestureRecognizer>(
-              () => _SwipeGestureRecognizer(debugOwner: this),
-              (recognizer) => recognizer
-                ..canSwipeLeft = canSwipeLeft
-                ..canSwipeRight = canSwipeRight
-                ..systemGestureInsets = MediaQuery.systemGestureInsetsOf(context)
-                ..screenWidth = MediaQuery.sizeOf(context).width
-                ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context)
-                ..onDown = ((details) => _downX = details.globalPosition.dx)
-                ..onStart = _onStart
-                ..onUpdate = _onUpdate
-                ..onEnd = _onEnd,
-            ),
-        };
-
-        return Listener(
-          // a drag that is interrupted by the system is reported like a regular end of the drag
-          onPointerCancel: (_) => _isInterrupted = true,
-          child: RawGestureDetector(
-            gestures: gestures,
-            behavior: HitTestBehavior.opaque,
-            child: _buildItem(),
-          ),
-        );
-      },
+    return Listener(
+      // a drag that is interrupted by the system is reported like a regular end of the drag
+      onPointerCancel: (_) => _isInterrupted = true,
+      child: RawGestureDetector(
+        gestures: gestures,
+        behavior: HitTestBehavior.opaque,
+        child: _buildItem(),
+      ),
     );
   }
 
@@ -298,13 +282,11 @@ class _RevealClipper extends CustomClipper<Rect> {
   bool shouldReclip(_RevealClipper oldClipper) => oldClipper.offset != offset;
 }
 
-/// Recognizes horizontal drags in the enabled directions only and is less eager than the regular
-/// recognizer, so that a vertical scroll view wins if the finger is moved diagonally.
+/// Recognizes horizontal drags, but is less eager than the regular recognizer, so that a vertical
+/// scroll view wins if the finger is moved diagonally.
 class _SwipeGestureRecognizer extends HorizontalDragGestureRecognizer {
   _SwipeGestureRecognizer({Object? debugOwner}) : super(debugOwner: debugOwner);
 
-  bool canSwipeLeft = true;
-  bool canSwipeRight = true;
   double screenWidth = double.infinity;
   EdgeInsets systemGestureInsets = EdgeInsets.zero;
 
@@ -320,8 +302,6 @@ class _SwipeGestureRecognizer extends HorizontalDragGestureRecognizer {
     PointerDeviceKind pointerDeviceKind,
     double? deviceTouchSlop,
   ) {
-    final distance = globalDistanceMoved;
-    if (distance > 0.0 ? !canSwipeRight : !canSwipeLeft) return false;
-    return distance.abs() > 2 * computeHitSlop(pointerDeviceKind, gestureSettings);
+    return globalDistanceMoved.abs() > 2 * computeHitSlop(pointerDeviceKind, gestureSettings);
   }
 }

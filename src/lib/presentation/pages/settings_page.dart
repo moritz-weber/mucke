@@ -180,22 +180,6 @@ class SettingsPage extends StatelessWidget {
           ),
           const Divider(),
           PercentageSlider(settingsStore),
-          SettingsSection(text: L10n.of(context)!.swipeToRemove),
-          Observer(
-            builder: (context) => SwitchListTile(
-              value: settingsStore.swipeRightToRemoveStream.value ?? true,
-              onChanged: settingsStore.setSwipeRightToRemove,
-              title: Text(L10n.of(context)!.swipeRight),
-            ),
-          ),
-          const Divider(),
-          Observer(
-            builder: (context) => SwitchListTile(
-              value: settingsStore.swipeLeftToRemoveStream.value ?? true,
-              onChanged: settingsStore.setSwipeLeftToRemove,
-              title: Text(L10n.of(context)!.swipeLeft),
-            ),
-          ),
           SettingsSection(text: L10n.of(context)!.miscellaneous),
           ListTile(
             title: Text(L10n.of(context)!.exportData),

@@ -5,8 +5,6 @@ abstract class SettingsInfoRepository {
   ValueStream<String> get fileExtensionsStream;
   ValueStream<bool> get playAlbumsInOrderStream;
   ValueStream<int> get listenedPercentageStream;
-  ValueStream<bool> get swipeLeftToRemoveStream;
-  ValueStream<bool> get swipeRightToRemoveStream;
   ValueStream<bool> get manageExternalStorageGranted;
 }
 
@@ -16,7 +14,5 @@ abstract class SettingsRepository extends SettingsInfoRepository {
   Future<void> setFileExtension(String extensions);
   Future<void> setPlayAlbumsInOrder(bool playInOrder);
   Future<void> setListenedPercentage(int percentage);
-  Future<void> setSwipeLeftToRemove(bool enabled);
-  Future<void> setSwipeRightToRemove(bool enabled);
   Future<void> setManageExternalStorageGranted(bool granted);
 }
