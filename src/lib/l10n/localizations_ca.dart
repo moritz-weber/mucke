@@ -431,6 +431,14 @@ class L10nCa extends L10n {
   String get addToPlaylist => 'Afig a la llista de reproducció';
 
   @override
+  String get copyAsPlaylist => 'Copy as playlist';
+
+  @override
+  String copyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
   String get removeFromPlaylist => 'Elimina de la llista de reproducció';
 
   @override

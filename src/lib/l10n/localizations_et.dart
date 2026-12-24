@@ -432,6 +432,14 @@ class L10nEt extends L10n {
   String get addToPlaylist => 'Lisa esitusloendisse';
 
   @override
+  String get copyAsPlaylist => 'Copy as playlist';
+
+  @override
+  String copyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
   String get removeFromPlaylist => 'Eemalda esitusloendist';
 
   @override

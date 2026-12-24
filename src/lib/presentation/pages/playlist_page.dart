@@ -11,6 +11,7 @@ import '../state/audio_store.dart';
 import '../state/music_data_store.dart';
 import '../state/navigation_store.dart';
 import '../state/play_list_page_store.dart';
+import '../state/playlist_form_store.dart';
 import '../theming.dart';
 import '../utils.dart' as utils;
 import '../widgets/bottom_sheet/add_to_playlist.dart';
@@ -86,6 +87,21 @@ class _PlaylistPageState extends State<PlaylistPage> {
                                 ),
                               ),
                             ),
+                          );
+
+                        return Container();
+                      },
+                    ),
+                    Observer(
+                      builder: (context) {
+                        final isMultiSelectEnabled = store.selection.isMultiSelectEnabled;
+
+                        if (!isMultiSelectEnabled)
+                          return IconButton(
+                            key: GlobalKey(),
+                            icon: const Icon(Icons.copy_rounded),
+                            tooltip: L10n.of(context)!.copyAsPlaylist,
+                            onPressed: () => _copyAsPlaylist(playlist, songs),
                           );
 
                         return Container();
@@ -285,9 +301,32 @@ class _PlaylistPageState extends State<PlaylistPage> {
               callback: () => store.selection.deselectAll(),
             ),
             AddToPlaylistTile(songs: songs, musicDataStore: musicDataStore),
+            ListTile(
+              title: Text(L10n.of(context)!.copyAsPlaylist),
+              leading: const Icon(Icons.copy_rounded),
+              onTap: () {
+                Navigator.of(context, rootNavigator: true).pop();
+                _copyAsPlaylist(playlist, songs);
+              },
+            ),
           ],
         );
       }),
+    );
+  }
+
+  void _copyAsPlaylist(Playlist playlist, List<Song> songs) {
+    GetIt.I<NavigationStore>().push(
+      context,
+      MaterialPageRoute(
+        builder: (BuildContext context) => PlaylistFormPage(
+          copy: PlaylistCopy(
+            name: L10n.of(context)!.copyName(playlist.name),
+            original: playlist,
+            songs: songs,
+          ),
+        ),
+      ),
     );
   }
 }
