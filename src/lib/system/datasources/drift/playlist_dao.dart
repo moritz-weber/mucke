@@ -68,16 +68,30 @@ class PlaylistDao extends DatabaseAccessor<MainDatabase>
     String name,
     String iconString,
     String gradientString,
-    ShuffleMode? shuffleMode,
-  ) async {
-    await into(playlists).insert(
-      PlaylistsCompanion(
-        name: Value(name),
-        icon: Value(iconString),
-        gradient: Value(gradientString),
-        shuffleMode: Value(shuffleMode?.toString()),
-      ),
-    );
+    ShuffleMode? shuffleMode, {
+    List<SongModel> songs = const [],
+  }) async {
+    await transaction(() async {
+      final playlistId = await into(playlists).insert(
+        PlaylistsCompanion(
+          name: Value(name),
+          icon: Value(iconString),
+          gradient: Value(gradientString),
+          shuffleMode: Value(shuffleMode?.toString()),
+        ),
+      );
+
+      await batch((batch) {
+        batch.insertAll(playlistEntries, [
+          for (int i = 0; i < songs.length; i++)
+            PlaylistEntriesCompanion(
+              playlistId: Value(playlistId),
+              songPath: Value(songs[i].path),
+              position: Value(i),
+            ),
+        ]);
+      });
+    });
   }
 
   @override

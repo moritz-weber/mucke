@@ -432,6 +432,14 @@ class L10nNl extends L10n {
   String get addToPlaylist => 'Toevoegen aan afspeellijst';
 
   @override
+  String get copyAsPlaylist => 'Copy as playlist';
+
+  @override
+  String copyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
   String get removeFromPlaylist => 'Verwijderen van afspeellijst';
 
   @override

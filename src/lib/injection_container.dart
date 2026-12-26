@@ -164,9 +164,9 @@ Future<void> setupGetIt() async {
     (Album album, _) =>
         AlbumPageStore(album: album, musicDataInfoRepository: getIt()),
   );
-  getIt.registerFactoryParam<PlaylistFormStore, Playlist?, void>(
-    (Playlist? playlist, _) =>
-        PlaylistFormStore(musicDataRepository: getIt(), playlist: playlist),
+  getIt.registerFactoryParam<PlaylistFormStore, Playlist?, PlaylistCopy?>(
+    (Playlist? playlist, PlaylistCopy? copy) =>
+        PlaylistFormStore(musicDataRepository: getIt(), playlist: playlist, copy: copy),
   );
   getIt.registerFactoryParam<PlaylistPageStore, Playlist, void>(
     (Playlist? playlist, _) => PlaylistPageStore(

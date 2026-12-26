@@ -152,7 +152,6 @@ class Header extends StatelessWidget {
     String? subtitle2,
     AsyncCallback? onTapSubtitle,
   }) {
-    // TODO: padding right for enabled multi select
     return Align(
       alignment: AlignmentTween(
         begin: Alignment.center,
@@ -165,7 +164,7 @@ class Header extends StatelessWidget {
             end: kToolbarHeight + MediaQuery.of(context).padding.top + 8,
           ).evaluate(animation),
           left: Tween<double>(begin: 56, end: 152).evaluate(animation),
-          right: Tween<double>(begin: 56, end: 16).evaluate(animation),
+          right: Tween<double>(begin: 152, end: 16).evaluate(animation),
           bottom: Tween<double>(begin: 0, end: 16).evaluate(animation),
         ),
         child: Column(

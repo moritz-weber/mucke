@@ -433,6 +433,14 @@ class L10nUk extends L10n {
   String get addToPlaylist => 'Додати до списку відтворення';
 
   @override
+  String get copyAsPlaylist => 'Copy as playlist';
+
+  @override
+  String copyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
   String get removeFromPlaylist => 'Видалити зі списку відтворення';
 
   @override

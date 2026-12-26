@@ -402,9 +402,16 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
     String name,
     String iconString,
     String gradientString,
-    ShuffleMode? shuffleMode,
-  ) async {
-    _playlistDataSource.insertPlaylist(name, iconString, gradientString, shuffleMode);
+    ShuffleMode? shuffleMode, {
+    List<Song> songs = const [],
+  }) async {
+    await _playlistDataSource.insertPlaylist(
+      name,
+      iconString,
+      gradientString,
+      shuffleMode,
+      songs: songs.map((e) => e as SongModel).toList(),
+    );
   }
 
   @override

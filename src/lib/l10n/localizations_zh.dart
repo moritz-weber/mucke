@@ -423,6 +423,14 @@ class L10nZh extends L10n {
   String get addToPlaylist => '加入歌单';
 
   @override
+  String get copyAsPlaylist => 'Copy as playlist';
+
+  @override
+  String copyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
   String get removeFromPlaylist => '从歌单移除';
 
   @override

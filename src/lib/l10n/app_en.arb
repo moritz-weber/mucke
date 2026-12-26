@@ -321,6 +321,16 @@
   "@timeAdded": {},
   "addToPlaylist": "Add to playlist",
   "@addToPlaylist": {},
+  "copyAsPlaylist": "Copy as playlist",
+  "@copyAsPlaylist": {},
+  "copyName": "{name} (copy)",
+  "@copyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "removeFromPlaylist": "Remove from playlist",
   "@removeFromPlaylist": {},
   "cancel": "Cancel",

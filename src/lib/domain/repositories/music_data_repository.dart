@@ -86,8 +86,9 @@ abstract class MusicDataRepository extends MusicDataInfoRepository {
     String name,
     String iconString,
     String gradientString,
-    ShuffleMode? shuffleMode,
-  );
+    ShuffleMode? shuffleMode, {
+    List<Song> songs = const [],
+  });
   Future<void> updatePlaylist(Playlist playlist);
   Future<void> removePlaylist(Playlist playlist);
   Future<void> addSongsToPlaylist(Playlist playlist, List<Song> songs);

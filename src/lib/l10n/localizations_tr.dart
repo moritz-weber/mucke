@@ -432,6 +432,14 @@ class L10nTr extends L10n {
   String get addToPlaylist => 'Oynatma listesine ekle';
 
   @override
+  String get copyAsPlaylist => 'Copy as playlist';
+
+  @override
+  String copyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
   String get removeFromPlaylist => 'Oynatma listesinden kaldır';
 
   @override

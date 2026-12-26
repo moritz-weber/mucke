@@ -436,6 +436,14 @@ class L10nTa extends L10n {
   String get addToPlaylist => 'பிளேலிச்ட்டில் சேர்க்கவும்';
 
   @override
+  String get copyAsPlaylist => 'Copy as playlist';
+
+  @override
+  String copyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
   String get removeFromPlaylist => 'பிளேலிச்ட்டிலிருந்து அகற்று';
 
   @override

@@ -1,7 +1,9 @@
 import 'package:mobx/mobx.dart';
 
+import '../../domain/entities/custom_list.dart';
 import '../../domain/entities/playlist.dart';
 import '../../domain/entities/shuffle_mode.dart';
+import '../../domain/entities/song.dart';
 import '../../domain/repositories/music_data_repository.dart';
 import '../gradients.dart';
 import '../icons.dart';
@@ -9,34 +11,47 @@ import 'cover_customization_store.dart';
 
 part 'playlist_form_store.g.dart';
 
+class PlaylistCopy {
+  const PlaylistCopy({required this.name, required this.original, required this.songs});
+
+  final String name;
+  final CustomList original;
+  final List<Song> songs;
+}
+
 class PlaylistFormStore extends _PlaylistStore with _$PlaylistFormStore {
   PlaylistFormStore({
     required MusicDataRepository musicDataRepository,
     Playlist? playlist,
-  }) : super(musicDataRepository, playlist);
+    PlaylistCopy? copy,
+  }) : super(musicDataRepository, playlist, copy);
 }
 
 abstract class _PlaylistStore with Store {
   _PlaylistStore(
     this._musicDataRepository,
     this._playlist,
+    this._copy,
   );
 
   final MusicDataRepository _musicDataRepository;
   final Playlist? _playlist;
+  final PlaylistCopy? _copy;
+
+  late final CustomList? _initialValues = _playlist ?? _copy?.original;
 
   final FormErrorState error = FormErrorState();
 
   late CoverCustomizationStore cover = CoverCustomizationStore(
-    iconString: _playlist?.iconString ?? CUSTOM_ICONS.keys.first,
-    gradientString: _playlist?.gradientString ?? CUSTOM_GRADIENTS.keys.first,
+    iconString: _initialValues?.iconString ?? CUSTOM_ICONS.keys.first,
+    gradientString: _initialValues?.gradientString ?? CUSTOM_GRADIENTS.keys.first,
   );
 
   @observable
-  late String? name = _playlist?.name;
+  late String? name = _playlist?.name ?? _copy?.name;
 
   @observable
-  late ShuffleMode? shuffleMode = _playlist?.shuffleMode;
+  late ShuffleMode? shuffleMode = _initialValues?.shuffleMode;
   @computed
   int get shuffleModeIndex => _shuffleModeIndex(shuffleMode);
   @action
@@ -46,7 +61,7 @@ abstract class _PlaylistStore with Store {
 
   Future<void> save() async {
     if (_playlist == null) {
-      _createPlaylist();
+      await _createPlaylist();
     } else {
       _updatePlaylist();
     }
@@ -80,6 +95,7 @@ abstract class _PlaylistStore with Store {
       cover.iconString,
       cover.gradientString,
       shuffleMode,
+      songs: _copy?.songs ?? [],
     );
   }
 

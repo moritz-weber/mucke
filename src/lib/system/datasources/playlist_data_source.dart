@@ -11,8 +11,9 @@ abstract class PlaylistDataSource {
     String name,
     String iconString,
     String gradientString,
-    ShuffleMode? shuffleMode,
-  );
+    ShuffleMode? shuffleMode, {
+    List<SongModel> songs = const [],
+  });
   Future<void> updatePlaylist(PlaylistModel playlist);
   Future<void> removePlaylist(PlaylistModel playlist);
   Future<void> addSongsToPlaylist(PlaylistModel playlist, List<SongModel> songs);

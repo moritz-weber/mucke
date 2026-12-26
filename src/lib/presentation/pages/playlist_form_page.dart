@@ -11,9 +11,10 @@ import '../theming.dart';
 import '../widgets/cover_customization_card.dart';
 
 class PlaylistFormPage extends StatefulWidget {
-  const PlaylistFormPage({Key? key, this.playlist}) : super(key: key);
+  const PlaylistFormPage({Key? key, this.playlist, this.copy}) : super(key: key);
 
   final Playlist? playlist;
+  final PlaylistCopy? copy;
 
   @override
   _PlaylistFormPageState createState() => _PlaylistFormPageState();
@@ -26,7 +27,7 @@ class _PlaylistFormPageState extends State<PlaylistFormPage> {
 
   @override
   void initState() {
-    store = GetIt.I<PlaylistFormStore>(param1: widget.playlist);
+    store = GetIt.I<PlaylistFormStore>(param1: widget.playlist, param2: widget.copy);
     super.initState();
     store.setupValidations();
   }

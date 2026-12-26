@@ -866,6 +866,18 @@ abstract class L10n {
   /// **'Add to playlist'**
   String get addToPlaylist;
 
+  /// No description provided for @copyAsPlaylist.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as playlist'**
+  String get copyAsPlaylist;
+
+  /// No description provided for @copyName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (copy)'**
+  String copyName(String name);
+
   /// No description provided for @removeFromPlaylist.
   ///
   /// In en, this message translates to:

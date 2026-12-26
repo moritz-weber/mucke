@@ -430,6 +430,14 @@ class L10nId extends L10n {
   String get addToPlaylist => 'Tambah ke playlist';
 
   @override
+  String get copyAsPlaylist => 'Copy as playlist';
+
+  @override
+  String copyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
   String get removeFromPlaylist => 'Hapus dari playlist';
 
   @override

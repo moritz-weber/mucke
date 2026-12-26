@@ -428,6 +428,14 @@ class L10nNb extends L10n {
   String get addToPlaylist => 'Legg til i spilleliste';
 
   @override
+  String get copyAsPlaylist => 'Copy as playlist';
+
+  @override
+  String copyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
   String get removeFromPlaylist => 'Fjern fra spilleliste';
 
   @override
