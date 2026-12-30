@@ -5,8 +5,11 @@ import 'package:flutter/scheduler.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../domain/entities/artist.dart';
+import '../../domain/entities/shuffle_mode.dart';
 import '../state/navigation_store.dart';
+import '../theming.dart';
 import '../utils.dart' as utils;
+import 'play_shuffle_button.dart';
 
 const _artistCoverAlignment = Alignment(0.0, -0.33);
 
@@ -14,24 +17,29 @@ class ArtistHeader extends StatelessWidget {
   const ArtistHeader({
     Key? key,
     required this.artist,
+    required this.info,
+    required this.onPlay,
     this.onViewCover,
   }) : super(key: key);
 
   final Artist artist;
+  final String info;
+  final VoidCallback onPlay;
   final VoidCallback? onViewCover;
 
   @override
   Widget build(BuildContext context) {
     final navStore = GetIt.I<NavigationStore>();
 
-    const double height = 180.0;
+    final imageHeight = MediaQuery.sizeOf(context).width / 2;
+    final headerHeight = imageHeight + 48.0;
     final appBarColor = artist.color == null
         ? Theme.of(context).primaryColor
         : utils.bgColor(artist.color);
     final topPadding = MediaQuery.of(context).padding.top;
     return SliverAppBar(
       pinned: true,
-      expandedHeight: height,
+      expandedHeight: headerHeight,
       backgroundColor: appBarColor,
       iconTheme: const IconThemeData(
         color: Colors.white,
@@ -58,76 +66,119 @@ class ArtistHeader extends StatelessWidget {
                           (settings.maxExtent - settings.minExtent))
                       .clamp(0.0, 1.0);
           final compact = collapseProgress >= 1.0;
+          final infoFade = ((collapseProgress - 0.2) / 0.3).clamp(0.0, 1.0);
+          final buttonOffset = 64.0 * collapseProgress;
 
-          return FlexibleSpaceBar(
-            centerTitle: true,
-            titlePadding: EdgeInsets.only(
-              left: 48.0,
-              right: 48.0,
-              top: topPadding,
-              bottom: 8.0 * (1.0 - collapseProgress),
-            ),
-            title: SizedBox.expand(
-              child: Align(
-                alignment: Alignment(0.0, 1.0 - collapseProgress),
-                child: Text(
-                  artist.name,
-                  style: TextStyle.lerp(
-                    Theme.of(context).textTheme.displaySmall,
-                    Theme.of(context).textTheme.titleLarge,
-                    collapseProgress,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: compact ? 1 : 3,
-                  overflow: compact ? TextOverflow.ellipsis : null,
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              FlexibleSpaceBar(
+                centerTitle: true,
+                titlePadding: EdgeInsets.only(
+                  left: 48.0,
+                  right: 48.0,
+                  top: topPadding,
+                  bottom: 48.0 * (1.0 - collapseProgress),
                 ),
-              ),
-            ),
-            background: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (artist.coverPath != null)
-                  Positioned.fill(
-                    child: ArtistCover(
-                      image: utils.getArtistImage(artist.coverPath),
-                      topPadding: topPadding,
+                title: SizedBox.expand(
+                  child: Align(
+                    alignment: Alignment(0.0, 1.0 - collapseProgress),
+                    child: Text(
+                      artist.name,
+                      style: TextStyle.lerp(
+                        Theme.of(context).textTheme.displaySmall,
+                        Theme.of(context).textTheme.titleLarge,
+                        collapseProgress,
+                      ),
+                      textAlign: TextAlign.center,
+                      maxLines: compact ? 1 : 3,
+                      overflow: compact ? TextOverflow.ellipsis : null,
                     ),
                   ),
-                if (artist.coverPath != null)
-                  Positioned(
-                    top: 0.0,
-                    left: 0.0,
-                    right: 0.0,
-                    height: 72.0,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Theme.of(context)
-                                .scaffoldBackgroundColor
-                                .withAlpha(200),
-                            Colors.transparent,
-                          ],
-                        ),
+                ),
+                background: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ColoredBox(
+                      color: Theme.of(context).scaffoldBackgroundColor,
+                    ),
+                    Positioned(
+                      top: 0.0,
+                      left: 0.0,
+                      right: 0.0,
+                      height: imageHeight + topPadding,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          if (artist.coverPath != null)
+                            Positioned.fill(
+                              child: ArtistCover(
+                                image: utils.getArtistImage(artist.coverPath),
+                                topPadding: topPadding,
+                              ),
+                            ),
+                          Positioned(
+                            top: 0.0,
+                            left: 0.0,
+                            right: 0.0,
+                            height: 72.0,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Theme.of(context)
+                                        .scaffoldBackgroundColor
+                                        .withAlpha(200),
+                                    Colors.transparent,
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          Container(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.transparent,
+                                  Theme.of(context).scaffoldBackgroundColor,
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.transparent,
-                        Theme.of(context).scaffoldBackgroundColor,
-                      ],
-                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                right: HORIZONTAL_PADDING,
+                bottom: 4.0 - buttonOffset,
+                child: PlayShuffleButton(
+                  size: 56,
+                  shuffleMode: ShuffleMode.plus,
+                  onPressed: onPlay,
+                ),
+              ),
+              Positioned(
+                left: 80.0,
+                right: 80.0,
+                bottom: 24.0,
+                child: Opacity(
+                  opacity: 1.0 - infoFade,
+                  child: Text(
+                    info,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           );
         },
       ),

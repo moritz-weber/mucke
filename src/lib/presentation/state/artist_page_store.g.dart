@@ -53,11 +53,33 @@ mixin _$ArtistPageStore on _ArtistPageStore, Store {
     });
   }
 
+  late final _$artistSongStreamAtom =
+      Atom(name: '_ArtistPageStore.artistSongStream', context: context);
+
+  @override
+  ObservableStream<List<Song>> get artistSongStream {
+    _$artistSongStreamAtom.reportRead();
+    return super.artistSongStream;
+  }
+
+  bool _artistSongStreamIsInitialized = false;
+
+  @override
+  set artistSongStream(ObservableStream<List<Song>> value) {
+    _$artistSongStreamAtom.reportWrite(
+        value, _artistSongStreamIsInitialized ? super.artistSongStream : null,
+        () {
+      super.artistSongStream = value;
+      _artistSongStreamIsInitialized = true;
+    });
+  }
+
   @override
   String toString() {
     return '''
 artistAlbumStream: ${artistAlbumStream},
-artistHighlightedSongStream: ${artistHighlightedSongStream}
+artistHighlightedSongStream: ${artistHighlightedSongStream},
+artistSongStream: ${artistSongStream}
     ''';
   }
 }

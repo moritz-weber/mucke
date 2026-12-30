@@ -104,7 +104,7 @@ class L10nId extends L10n {
 
   @override
   String get artistCoverFileStemsDescription =>
-      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+      'A comma-separated list of file names used to find artist pictures. The default is \'artist\'. Supported extensions are jpg, jpeg, png, and webp. Lower- or uppercase doesn\'t matter.';
 
   @override
   String get manageBlockedFiles => 'Atur file yang diblokir';

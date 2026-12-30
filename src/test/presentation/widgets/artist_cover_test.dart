@@ -16,6 +16,9 @@ import 'package:mucke/presentation/state/music_data_store.dart';
 import 'package:mucke/presentation/state/navigation_store.dart';
 import 'package:mucke/presentation/utils.dart';
 import 'package:mucke/presentation/widgets/artist_cover.dart';
+import 'package:mucke/presentation/widgets/artist_header.dart' as artist_header;
+import 'package:mucke/presentation/widgets/artist_header_simple.dart';
+import 'package:mucke/presentation/widgets/play_shuffle_button.dart';
 import 'package:mucke/presentation/widgets/playlist_cover.dart';
 import 'package:path/path.dart' as p;
 import 'package:rxdart/rxdart.dart';
@@ -132,6 +135,94 @@ void main() {
       isA<FileImage>(),
     );
     expect(find.byType(PlaylistCover), findsNothing);
+  });
+
+  testWidgets('ArtistHeader uses a 2:1 image and adds 48 header height',
+      (tester) async {
+    GetIt.instance.registerSingleton<NavigationStore>(NavigationStore());
+    const artist = Artist(id: 1, name: 'Artist', coverPath: '/artist.jpg');
+
+    for (final width in [360.0, 480.0]) {
+      const topPadding = 24.0;
+      tester.view.physicalSize = Size(width, 800);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(top: topPadding);
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CustomScrollView(
+              slivers: [
+                artist_header.ArtistHeader(
+                  artist: artist,
+                  info: 'Info',
+                  onPlay: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      final appBar = tester.widget<SliverAppBar>(find.byType(SliverAppBar));
+      final settings = tester.widget<FlexibleSpaceBarSettings>(
+        find.byType(FlexibleSpaceBarSettings),
+      );
+      final cover = tester.widget<artist_header.ArtistCover>(
+        find.byType(artist_header.ArtistCover),
+      );
+      final coverSize = tester.getSize(find.byType(artist_header.ArtistCover));
+      final imageContainer = tester.widget<Positioned>(
+        find.descendant(
+          of: find.byType(FlexibleSpaceBar),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is Positioned && widget.height == width / 2 + topPadding,
+          ),
+        ),
+      );
+      expect(appBar.expandedHeight, width / 2 + 48);
+      expect(coverSize.height, width / 2 + topPadding);
+      expect(cover.topPadding, topPadding);
+      expect(imageContainer.height, width / 2 + topPadding);
+      expect(settings.maxExtent, width / 2 + 48 + topPadding);
+      expect(settings.currentExtent, settings.maxExtent);
+    }
+  });
+
+  testWidgets('ArtistHeaderSimple keeps its smaller height and play action',
+      (tester) async {
+    GetIt.instance.registerSingleton<NavigationStore>(NavigationStore());
+    var played = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              ArtistHeaderSimple(
+                artist: const Artist(
+                  id: 1,
+                  name: 'Nahko & Medicine for the People',
+                ),
+                info: 'Info',
+                onPlay: () => played = true,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.widget<SliverAppBar>(find.byType(SliverAppBar)).expandedHeight,
+      176,
+    );
+    expect(find.text('Info'), findsOneWidget);
+
+    await tester.tap(find.byType(PlayShuffleButton));
+    expect(played, isTrue);
   });
 
   testWidgets('ArtistsPage uses ArtistCover for artist list tiles',

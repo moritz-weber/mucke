@@ -63,6 +63,14 @@ class _ArtistDetailsPageState extends State<ArtistDetailsPage> {
         final artist = musicDataStore.artistStream.value
                 ?.firstWhereOrNull((a) => a.id == widget.artist.id) ??
             widget.artist;
+        final albums = store.artistAlbumStream.value ?? [];
+        final songs = store.artistSongStream.value ?? [];
+        final totalDuration = songs.fold(
+          Duration.zero,
+          (duration, song) => duration + song.duration,
+        );
+        final info =
+            '${albums.length} ${L10n.of(context)!.albums} • ${L10n.of(context)!.nSongs(songs.length)} • ${utils.msToTimeString(totalDuration)}';
 
         return Scaffold(
           body: CustomScrollView(
@@ -70,33 +78,26 @@ class _ArtistDetailsPageState extends State<ArtistDetailsPage> {
               if (artist.coverPath == null)
                 ArtistHeaderSimple(
                   artist: artist,
+                  info: info,
+                  onPlay: () => audioStore.playArtist(
+                    artist,
+                    ShuffleMode.plus,
+                  ),
                   onSelectCover: () => _selectNewCover(context, artist),
                 )
               else
                 ArtistHeader(
                   artist: artist,
+                  info: info,
+                  onPlay: () => audioStore.playArtist(
+                    artist,
+                    ShuffleMode.plus,
+                  ),
                   onViewCover: () => _openCover(context),
                 ),
               SliverList(
                 delegate: SliverChildListDelegate(
                   [
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        left: HORIZONTAL_PADDING,
-                        right: HORIZONTAL_PADDING,
-                        bottom: 8.0,
-                      ),
-                      child: ElevatedButton(
-                        child: Text(L10n.of(context)!.shuffle.toUpperCase()),
-                        onPressed: () =>
-                            audioStore.playArtist(artist, ShuffleMode.plus),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(context).highlightColor,
-                          elevation: 2.0,
-                          shape: const StadiumBorder(),
-                        ),
-                      ),
-                    ),
                     ListTile(
                       title: Text(L10n.of(context)!.highlights,
                           style: TEXT_HEADER),
@@ -128,6 +129,9 @@ class _ArtistDetailsPageState extends State<ArtistDetailsPage> {
                 albums: store.artistAlbumStream.value ?? [],
                 onTap: (Album album) => _tapAlbum(album, context),
                 onTapPlay: (Album album) => audioStore.playAlbum(album),
+              ),
+              const SliverPadding(
+                padding: EdgeInsets.only(bottom: 8.0),
               ),
             ],
           ),

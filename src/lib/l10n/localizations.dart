@@ -305,7 +305,7 @@ abstract class L10n {
   /// No description provided for @artistCoverFileStemsDescription.
   ///
   /// In en, this message translates to:
-  /// **'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.'**
+  /// **'A comma-separated list of file names used to find artist pictures. The default is \'artist\'. Supported extensions are jpg, jpeg, png, and webp. Lower- or uppercase doesn\'t matter.'**
   String get artistCoverFileStemsDescription;
 
   /// No description provided for @manageBlockedFiles.
