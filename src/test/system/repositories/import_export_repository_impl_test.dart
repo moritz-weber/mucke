@@ -12,6 +12,7 @@ import 'package:image/image.dart' as img;
 import 'package:mucke/domain/entities/album.dart';
 import 'package:mucke/domain/entities/app_data.dart';
 import 'package:mucke/domain/entities/artist.dart';
+import 'package:mucke/domain/entities/cover_crop.dart';
 import 'package:mucke/domain/repositories/music_data_repository.dart';
 import 'package:mucke/system/datasources/drift_database.dart';
 import 'package:mucke/system/datasources/library_scan_result.dart';
@@ -40,35 +41,37 @@ class _FakeLocalMusicFetcher implements LocalMusicFetcher {
 }
 
 class _FakeMusicDataRepository implements MusicDataRepository {
-  final restored = <(Album, String, int?)>[];
-  final restoredArtists = <(Artist, String, int?)>[];
+  final restored = <(Album, Uint8List, CoverCrop?, int?)>[];
+  final restoredArtists = <(Artist, Uint8List, CoverCrop?, int?)>[];
   bool failNextRestore = false;
   bool failNextArtistRestore = false;
 
   @override
-  Future<void> restoreAlbumCover(
-    Album album, {
-    required String imagePath,
-    required int? color,
+  Future<void> setAlbumCover(
+    Album album,
+    Uint8List imageBytes, {
+    CoverCrop? crop,
+    int? color,
   }) async {
     if (failNextRestore) {
       failNextRestore = false;
       throw const FormatException('Test restore failure');
     }
-    restored.add((album, imagePath, color));
+    restored.add((album, imageBytes, crop, color));
   }
 
   @override
-  Future<void> restoreArtistCover(
-    Artist artist, {
-    required String imagePath,
-    required int? color,
+  Future<void> setArtistCover(
+    Artist artist,
+    Uint8List imageBytes, {
+    CoverCrop? crop,
+    int? color,
   }) async {
     if (failNextArtistRestore) {
       failNextArtistRestore = false;
       throw const FormatException('Test artist restore failure');
     }
-    restoredArtists.add((artist, imagePath, color));
+    restoredArtists.add((artist, imageBytes, crop, color));
   }
 
   @override
@@ -276,12 +279,13 @@ void main() {
     expect(album.albumArtPath, isNull);
     expect(song.albumArtPath, isNull);
     expect(destinationMusicRepository.restored, hasLength(1));
-    final (restoredAlbum, restoredPath, restoredColor) =
+    final (restoredAlbum, restoredBytes, restoredCrop, restoredColor) =
         destinationMusicRepository.restored.single;
     expect(restoredAlbum.id, 42);
-    expect(restoredPath, isNot(sourceCover.path));
-    expect(File(restoredPath).readAsBytesSync(), coverBytes);
+    expect(restoredBytes, coverBytes);
+    expect(restoredCrop, CoverCrop.full);
     expect(restoredColor, 0xff112233);
+    expect(Directory('${supportDir.path}/covers').existsSync(), isFalse);
   });
 
   test('round-trips artist covers with a different local artist ID', () async {
@@ -309,17 +313,17 @@ void main() {
       destinationRepository.importCustomCovers(),
       throwsA(isA<FormatException>()),
     );
-    expect(Directory('${supportDir.path}/covers').listSync(), isEmpty);
+    expect(Directory('${supportDir.path}/covers').existsSync(), isFalse);
 
     await destinationRepository.importCustomCovers();
 
-    final (restoredArtist, restoredPath, restoredColor) =
+    final (restoredArtist, restoredBytes, restoredCrop, restoredColor) =
         destinationMusicRepository.restoredArtists.single;
     expect(restoredArtist.id, 42);
-    expect(restoredPath, isNot(sourceCover.path));
-    expect(p.basename(restoredPath), startsWith('custom_artist_42_'));
-    expect(File(restoredPath).readAsBytesSync(), coverBytes);
+    expect(restoredBytes, coverBytes);
+    expect(restoredCrop, CoverCrop.full);
     expect(restoredColor, 0xff112233);
+    expect(Directory('${supportDir.path}/covers').existsSync(), isFalse);
   });
 
   test('rejects ambiguous artist cover references', () async {
@@ -385,7 +389,7 @@ void main() {
     );
   });
 
-  test('restoreAlbumCover updates the album and all of its songs', () async {
+  test('setAlbumCover updates the album and all of its songs', () async {
     await insertLibrary(sourceDb, 7, null);
     final musicRepository = MusicDataRepositoryImpl(
       _FakeLocalMusicFetcher(),
@@ -394,12 +398,10 @@ void main() {
     );
     await Future<void>.delayed(Duration.zero);
 
-    final cover = File('${supportDir.path}/covers/imported.jpg');
-    await cover.parent.create(recursive: true);
-    await cover.writeAsBytes(coverBytes);
-    await musicRepository.restoreAlbumCover(
+    await musicRepository.setAlbumCover(
       (await sourceDb.musicDataDao.getAlbums()).single,
-      imagePath: cover.path,
+      coverBytes,
+      crop: CoverCrop.full,
       color: 0xff112233,
     );
     await Future<void>.delayed(Duration.zero);
@@ -408,7 +410,11 @@ void main() {
     final song = (await sourceDb.musicDataDao.getSongs()).single;
     expect(album.customCover, isTrue);
     expect(album.color?.toARGB32(), 0xff112233);
-    expect(File(album.albumArtPath!).readAsBytesSync(), coverBytes);
+    expect(p.dirname(album.albumArtPath!), '${supportDir.path}/covers');
+    expect(p.basename(album.albumArtPath!), startsWith('custom_7_'));
+    final storedImage = img.decodeJpg(File(album.albumArtPath!).readAsBytesSync())!;
+    expect(storedImage.width, 2);
+    expect(storedImage.height, 2);
     expect(song.albumArtPath, album.albumArtPath);
     expect(song.color?.toARGB32(), 0xff112233);
   });

@@ -9,7 +9,7 @@ import '../../domain/entities/cover_crop.dart';
 import '../state/navigation_store.dart';
 import '../theming.dart';
 
-enum CoverCropMode { square, free }
+enum CoverCropMode { square, free, original }
 
 /// Lets the user choose the part of a picked image used as an album cover.
 class AlbumCoverCropPage extends StatefulWidget {
@@ -56,7 +56,9 @@ class _AlbumCoverCropPageState extends State<AlbumCoverCropPage> {
   void _apply() {
     if (!_imageReady) return;
     final navStore = GetIt.I<NavigationStore>();
-    final crop = CoverCrop.fromRect(_controller.crop);
+    final crop = _mode == CoverCropMode.original
+        ? CoverCrop.full
+        : CoverCrop.fromRect(_controller.crop);
     _imageReady = false;
     navStore.pop<CoverCrop>(context, crop);
   }
@@ -123,6 +125,11 @@ class _AlbumCoverCropPageState extends State<AlbumCoverCropPage> {
                     value: CoverCropMode.free,
                     label: Text(l10n.cropFree),
                     icon: const Icon(Icons.crop_free_rounded),
+                  ),
+                  ButtonSegment<CoverCropMode>(
+                    value: CoverCropMode.original,
+                    label: Text(l10n.cropOriginal),
+                    icon: const Icon(Icons.image_rounded),
                   ),
                 ],
                 selected: {_mode},

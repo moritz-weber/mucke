@@ -6,10 +6,10 @@ import 'package:archive/archive.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../../constants.dart';
 import '../../domain/entities/app_data.dart';
+import '../../domain/entities/cover_crop.dart';
 import '../../domain/repositories/import_export_repository.dart';
 import '../../domain/repositories/music_data_repository.dart';
 import '../datasources/drift_database.dart';
@@ -41,7 +41,7 @@ class ImportExportRepositoryImpl implements ImportExportRepository {
     _importData = null;
 
     final Map<String, dynamic> data;
-    if (_isZip(bytes)) {
+    if (CodecsRecognizer.isZip(bytes)) {
       final archive = _decodeArchive(bytes);
       _validateArchivePaths(archive);
       final dataFiles =
@@ -211,15 +211,11 @@ class ImportExportRepositoryImpl implements ImportExportRepository {
       }
 
       final localAlbum = matches.single;
-      await _restoreCover(
-        archive: archive,
-        coverFile: exported['coverFile'] as String,
-        fileName: 'custom_${localAlbum.id}',
-        restore: (imagePath) => _musicDataRepository.restoreAlbumCover(
-          localAlbum,
-          imagePath: imagePath,
-          color: exported['color'] as int?,
-        ),
+      await _musicDataRepository.setAlbumCover(
+        localAlbum,
+        _coverBytes(archive, exported['coverFile'] as String),
+        crop: CoverCrop.full,
+        color: exported['color'] as int?,
       );
     }
 
@@ -232,15 +228,11 @@ class ImportExportRepositoryImpl implements ImportExportRepository {
       }
 
       final localArtist = matches.single;
-      await _restoreCover(
-        archive: archive,
-        coverFile: exported['coverFile'] as String,
-        fileName: 'custom_artist_${localArtist.id}',
-        restore: (imagePath) => _musicDataRepository.restoreArtistCover(
-          localArtist,
-          imagePath: imagePath,
-          color: exported['color'] as int?,
-        ),
+      await _musicDataRepository.setArtistCover(
+        localArtist,
+        _coverBytes(archive, exported['coverFile'] as String),
+        crop: CoverCrop.full,
+        color: exported['color'] as int?,
       );
     }
 
@@ -248,41 +240,6 @@ class ImportExportRepositoryImpl implements ImportExportRepository {
     _importData = null;
   }
 
-  Future<void> _restoreCover({
-    required Archive archive,
-    required String coverFile,
-    required String fileName,
-    required Future<void> Function(String imagePath) restore,
-  }) async {
-    final bytes = _coverBytes(archive, coverFile);
-    final supportDir = await getApplicationSupportDirectory();
-    final coversDir = Directory('${supportDir.path}/covers');
-    await coversDir.create(recursive: true);
-    final cover = File(
-      '${coversDir.path}/${fileName}_${DateTime.now().microsecondsSinceEpoch}.jpg',
-    );
-    await cover.writeAsBytes(bytes);
-    try {
-      await restore(cover.path);
-    } catch (_) {
-      await cover.delete();
-      rethrow;
-    }
-  }
-}
-
-bool _isZip(Uint8List bytes) {
-  const signatures = [
-    [0x50, 0x4b, 0x03, 0x04],
-    [0x50, 0x4b, 0x05, 0x06],
-    [0x50, 0x4b, 0x07, 0x08],
-  ];
-  return bytes.length >= 4 &&
-      signatures.any((signature) =>
-          bytes[0] == signature[0] &&
-          bytes[1] == signature[1] &&
-          bytes[2] == signature[2] &&
-          bytes[3] == signature[3]);
 }
 
 Archive _decodeArchive(Uint8List bytes) {

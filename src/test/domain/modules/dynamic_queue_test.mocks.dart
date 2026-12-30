@@ -228,6 +228,7 @@ class MockMusicDataRepository extends _i1.Mock
     _i9.Album? album,
     _i11.Uint8List? imageBytes, {
     _i12.CoverCrop? crop,
+    int? color,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -236,26 +237,7 @@ class MockMusicDataRepository extends _i1.Mock
             album,
             imageBytes,
           ],
-          {#crop: crop},
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
-
-  @override
-  _i6.Future<void> restoreAlbumCover(
-    _i9.Album? album, {
-    required String? imagePath,
-    required int? color,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #restoreAlbumCover,
-          [album],
-          {
-            #imagePath: imagePath,
-            #color: color,
-          },
+          {#crop: crop, #color: color},
         ),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
@@ -276,6 +258,7 @@ class MockMusicDataRepository extends _i1.Mock
     _i10.Artist? artist,
     _i11.Uint8List? imageBytes, {
     _i12.CoverCrop? crop,
+    int? color,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -284,26 +267,7 @@ class MockMusicDataRepository extends _i1.Mock
             artist,
             imageBytes,
           ],
-          {#crop: crop},
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
-
-  @override
-  _i6.Future<void> restoreArtistCover(
-    _i10.Artist? artist, {
-    required String? imagePath,
-    required int? color,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #restoreArtistCover,
-          [artist],
-          {
-            #imagePath: imagePath,
-            #color: color,
-          },
+          {#crop: crop, #color: color},
         ),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),

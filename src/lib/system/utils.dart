@@ -1,12 +1,12 @@
 import 'dart:collection';
+import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
-
-import '../constants.dart';
-import '../domain/entities/cover_crop.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 int? parseYear(String? yearString) {
   if (yearString == null || yearString == '') {
@@ -59,99 +59,76 @@ num colorWeight(Color color, int count) {
   return count * pow(hslColor.saturation, 2) * (0.55 - (hslColor.lightness - 0.55).abs());
 }
 
-/// Crops [image] to a centered square and downscales it to at most
-/// [maxSize] pixels per side.
-img.Image squareCoverImage(img.Image image, {int maxSize = MAX_COVER_SIZE}) {
-  final side = min(image.width, image.height);
-  var cover = img.copyCrop(
-    image,
-    x: (image.width - side) ~/ 2,
-    y: (image.height - side) ~/ 2,
-    width: side,
-    height: side,
-  );
-  if (cover.width > maxSize) {
-    cover = img.copyResize(cover, width: maxSize, height: maxSize);
-  }
-  return cover;
+Future<Directory> coversDirectory() async {
+  final supportDir = await getApplicationSupportDirectory();
+  return Directory(p.join(supportDir.path, 'covers'));
 }
 
-/// A cover image prepared for storage, together with its accent color.
-class ProcessedCover {
-  const ProcessedCover({required this.jpegBytes, required this.accentColor});
-
-  /// The cropped, downscaled cover encoded as JPEG.
-  final Uint8List jpegBytes;
-
-  /// ARGB value of the accent color derived from the cover.
-  final int accentColor;
+Future<String> automaticAlbumCoverPath(int albumId) async {
+  final coversDir = await coversDirectory();
+  return p.join(coversDir.path, 'album_$albumId');
 }
 
-/// Decodes [imageBytes], crops it to [crop], downscales it, encodes it as
-/// JPEG and derives its accent color. Without [crop], uses a centered square.
-///
-/// Decoding and resizing a full-size photo is too slow for the main isolate,
-/// so this is meant to be run via `compute`.
-ProcessedCover processCoverImage(
-  Uint8List imageBytes, {
-  CoverCrop? crop,
-}) {
-  final decoded = _decode(imageBytes);
-  if (decoded == null) {
-    throw ArgumentError('Could not decode the picked cover image');
-  }
+Future<String> automaticArtistCoverPath(int artistId) async {
+  final coversDir = await coversDirectory();
+  return p.join(coversDir.path, 'artist_$artistId');
+}
 
-  final cover = crop == null
-      ? squareCoverImage(decoded)
-      : _selectedCoverImage(decoded, crop);
-  return ProcessedCover(
-    jpegBytes: img.encodeJpg(cover, quality: 90),
-    accentColor: getBackgroundColor(cover).toARGB32(),
+Future<String> legacyAlbumCoverPath(int albumId) async {
+  final supportDir = await getApplicationSupportDirectory();
+  return p.join(supportDir.path, '$albumId');
+}
+
+Future<String> legacyArtistCoverPath(int artistId) async {
+  final supportDir = await getApplicationSupportDirectory();
+  return p.join(supportDir.path, 'artist_covers', '$artistId');
+}
+
+Future<String> customAlbumCoverPath(int albumId, DateTime timestamp) =>
+    _customCoverPath('custom_$albumId', timestamp);
+
+Future<String> customArtistCoverPath(int artistId, DateTime timestamp) =>
+    _customCoverPath('custom_artist_$artistId', timestamp);
+
+Future<String> _customCoverPath(String fileStem, DateTime timestamp) async {
+  final coversDir = await coversDirectory();
+  return p.join(
+    coversDir.path,
+    '${fileStem}_${timestamp.millisecondsSinceEpoch}.jpg',
   );
 }
 
-img.Image _selectedCoverImage(img.Image image, CoverCrop crop) {
-  final selection = crop.toRect();
-  final width = (selection.width * image.width).round().clamp(1, image.width);
-  final height = (selection.height * image.height).round().clamp(1, image.height);
-  final left = (selection.left * image.width).floor().clamp(0, image.width - width);
-  final top = (selection.top * image.height).floor().clamp(0, image.height - height);
+Future<String?> defaultAlbumCoverPath(int albumId) async {
+  return _firstExistingFile([
+    await automaticAlbumCoverPath(albumId),
+    await legacyAlbumCoverPath(albumId),
+  ]);
+}
 
-  var cover = img.copyCrop(
-    image,
-    x: left,
-    y: top,
-    width: width,
-    height: height,
-  );
-  final longestSide = max(cover.width, cover.height);
-  if (longestSide > MAX_COVER_SIZE) {
-    final scale = MAX_COVER_SIZE / longestSide;
-    cover = img.copyResize(
-      cover,
-      width: max(1, (cover.width * scale).round()),
-      height: max(1, (cover.height * scale).round()),
-    );
+Future<String?> defaultArtistCoverPath(int artistId) async {
+  return _firstExistingFile([
+    await automaticArtistCoverPath(artistId),
+    await legacyArtistCoverPath(artistId),
+  ]);
+}
+
+String? _firstExistingFile(List<String> paths) {
+  for (final path in paths) {
+    if (File(path).existsSync()) return path;
   }
-  return cover;
+  return null;
 }
 
 /// Derives the accent color of the image encoded in [imageBytes].
 ///
 /// Meant to be run via `compute`, since decoding the image is expensive.
 int? accentColorOfImage(Uint8List imageBytes) {
-  final decoded = _decode(imageBytes);
-  if (decoded == null) return null;
-  return getBackgroundColor(decoded).toARGB32();
-}
-
-/// Decodes [bytes], returning `null` for data that is not a supported image.
-img.Image? _decode(Uint8List bytes) {
+  img.Image? decoded;
   try {
-    return img.decodeImage(bytes);
+    decoded = img.decodeImage(imageBytes);
   } catch (_) {
-    // The image package throws for some malformed inputs instead of returning
-    // null.
     return null;
   }
+  if (decoded == null) return null;
+  return getBackgroundColor(decoded).toARGB32();
 }

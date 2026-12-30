@@ -281,6 +281,9 @@ class L10nRu extends L10n {
   String get cropFree => 'Free';
 
   @override
+  String get cropOriginal => 'Original';
+
+  @override
   String get resetCover => 'Reset Cover';
 
   @override

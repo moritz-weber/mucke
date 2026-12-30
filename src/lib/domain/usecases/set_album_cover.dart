@@ -14,11 +14,13 @@ class SetAlbumCover {
     Album album,
     Uint8List imageBytes, {
     CoverCrop? crop,
+    int? color,
   }) async {
     await _musicDataRepository.setAlbumCover(
       album,
       imageBytes,
       crop: crop,
+      color: color,
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as dart_ui;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -161,6 +162,107 @@ class _FakePathProviderPlatform extends PathProviderPlatform {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  group('processCoverImage', () {
+    test('returns a full-size JPEG and its accent color without a crop', () {
+      final image = img.Image(width: 400, height: 200);
+      img.fill(image, color: img.ColorRgb8(200, 40, 40));
+
+      final processed = processCoverImage(img.encodePng(image));
+
+      final cover = img.decodeJpg(processed.jpegBytes)!;
+      expect(cover.width, 400);
+      expect(cover.height, 200);
+      expect(processed.accentColor >> 24, 0xFF);
+    });
+
+    test('uses the same full-image processing for CoverCrop.full', () {
+      final image = img.Image(width: 400, height: 200);
+      img.fill(image, color: img.ColorRgb8(200, 40, 40));
+
+      final processed = processCoverImage(
+        img.encodePng(image),
+        crop: CoverCrop.full,
+      );
+
+      final cover = img.decodeJpg(processed.jpegBytes)!;
+      expect(cover.width, 400);
+      expect(cover.height, 200);
+    });
+
+    test('crops the selected rectangle without making it square', () {
+      final image = img.Image(width: 400, height: 200);
+      img.fill(image, color: img.ColorRgb8(200, 40, 40));
+      img.fillRect(
+        image,
+        x1: 100,
+        y1: 50,
+        x2: 299,
+        y2: 149,
+        color: img.ColorRgb8(20, 80, 180),
+        alphaBlend: false,
+      );
+
+      final processed = processCoverImage(
+        img.encodePng(image),
+        crop: const CoverCrop(left: 0.25, top: 0.25, right: 0.75, bottom: 0.75),
+      );
+
+      final cover = img.decodeJpg(processed.jpegBytes)!;
+      expect(cover.width, 200);
+      expect(cover.height, 100);
+      final pixel = cover.getPixel(100, 50);
+      expect(pixel.b, greaterThan(150));
+      expect(pixel.r, lessThan(50));
+    });
+
+    test('downscales a rectangular crop while preserving its aspect ratio', () {
+      final image = img.Image(width: 2000, height: 2000);
+      img.fill(image, color: img.ColorRgb8(200, 40, 40));
+
+      final processed = processCoverImage(
+        img.encodePng(image),
+        crop: const CoverCrop(left: 0, top: 0, right: 1, bottom: 0.5),
+      );
+
+      final cover = img.decodeJpg(processed.jpegBytes)!;
+      expect(cover.width, 1024);
+      expect(cover.height, 512);
+    });
+
+    test('keeps extremely narrow resized crops at least one pixel wide', () {
+      final image = img.Image(width: 10000, height: 10000);
+      img.fill(image, color: img.ColorRgb8(200, 40, 40));
+
+      final processed = processCoverImage(
+        img.encodePng(image),
+        crop: const CoverCrop(left: 0, top: 0, right: 0.0001, bottom: 1),
+      );
+
+      final cover = img.decodeJpg(processed.jpegBytes)!;
+      expect(cover.width, 1);
+      expect(cover.height, 1024);
+    });
+
+    test('does not upscale narrow crops when deriving the accent color', () {
+      final image = img.Image(width: 10000, height: 10000);
+      img.fill(image, color: img.ColorRgb8(20, 80, 180));
+
+      final processed = processCoverImage(
+        img.encodePng(image),
+        crop: const CoverCrop(left: 0, top: 0, right: 0.0001, bottom: 1),
+      );
+
+      expect(processed.accentColor >> 24, 0xFF);
+    });
+
+    test('throws for undecodable bytes', () {
+      expect(
+        () => processCoverImage(Uint8List.fromList([1, 2, 3])),
+        throwsArgumentError,
+      );
+    });
+  });
+
   group('setAlbumCover', () {
     late Directory supportDir;
     late _FakeMusicDataSource musicDataSource;
@@ -183,6 +285,37 @@ void main() {
 
     tearDown(() {
       supportDir.deleteSync(recursive: true);
+    });
+
+    test('stores a full landscape image when no crop is selected', () async {
+      final image = img.Image(width: 2000, height: 1000);
+      img.fill(image, color: img.ColorRgb8(200, 40, 40));
+
+      await repository.setAlbumCover(
+        musicDataSource.albums.single,
+        img.encodePng(image),
+      );
+
+      final coverPath = musicDataSource.updatedAlbum!.albumArtPath!;
+      expect(p.dirname(coverPath), '${supportDir.path}/covers');
+      expect(p.basename(coverPath), startsWith('custom_7_'));
+      final cover = img.decodeJpg(File(coverPath).readAsBytesSync())!;
+      expect(cover.width, 1024);
+      expect(cover.height, 512);
+    });
+
+    test('resetAlbumCover falls back to the legacy automatic cover', () async {
+      final defaultCover = File('${supportDir.path}/7')
+        ..createSync(recursive: true);
+      final image = img.Image(width: 2, height: 2);
+      img.fill(image, color: img.ColorRgb8(200, 40, 40));
+      defaultCover.writeAsBytesSync(img.encodePng(image));
+
+      await repository.resetAlbumCover(musicDataSource.albums.single);
+
+      expect(musicDataSource.updatedAlbum!.albumArtPath, defaultCover.path);
+      expect(musicDataSource.updatedAlbum!.customCover, isFalse);
+      expect(musicDataSource.updatedAlbum!.color, isNotNull);
     });
 
     test('stores the selected rectangle and updates the album and songs',
@@ -211,6 +344,8 @@ void main() {
       );
 
       final coverPath = musicDataSource.updatedAlbum!.albumArtPath!;
+      expect(p.dirname(coverPath), '${supportDir.path}/covers');
+      expect(p.basename(coverPath), startsWith('custom_7_'));
       final cover = img.decodeJpg(File(coverPath).readAsBytesSync())!;
       expect(cover.width, 200);
       expect(cover.height, 100);
@@ -280,8 +415,8 @@ void main() {
       expect(updatedArtist.color, isNotNull);
     });
 
-    test('resetArtistCover restores the scanner cover and its color', () async {
-      final defaultCover = File('${supportDir.path}/artist_covers/7')
+    test('resetArtistCover restores the new scanner cover and its color', () async {
+      final defaultCover = File('${supportDir.path}/covers/artist_7')
         ..createSync(recursive: true);
       final image = img.Image(width: 2, height: 2);
       img.fill(image, color: img.ColorRgb8(200, 40, 40));
@@ -302,6 +437,25 @@ void main() {
       expect(updatedArtist.customCover, isFalse);
     });
 
+    test('resetArtistCover falls back to the legacy scanner cover', () async {
+      final defaultCover = File('${supportDir.path}/artist_covers/7')
+        ..createSync(recursive: true);
+      final image = img.Image(width: 2, height: 2);
+      img.fill(image, color: img.ColorRgb8(200, 40, 40));
+      defaultCover.writeAsBytesSync(img.encodePng(image));
+      musicDataSource.artists[0] = const ArtistModel(
+        id: 7,
+        name: 'Artist',
+        coverPath: '/custom/artist.jpg',
+        customCover: true,
+      );
+
+      await repository.resetArtistCover(musicDataSource.artists.single);
+
+      expect(musicDataSource.updatedArtist!.coverPath, defaultCover.path);
+      expect(musicDataSource.updatedArtist!.customCover, isFalse);
+    });
+
     test('resetArtistCover clears the cover when no scanner cover exists',
         () async {
       musicDataSource.artists[0] = const ArtistModel(
@@ -320,35 +474,28 @@ void main() {
       expect(updatedArtist.customCover, isFalse);
     });
 
-    test('restoreArtistCover validates and applies an imported cover', () async {
-      final importedCover = File('${supportDir.path}/imported.jpg');
+    test('setArtistCover preserves an imported accent color', () async {
       final image = img.Image(width: 2, height: 2);
       img.fill(image, color: img.ColorRgb8(200, 40, 40));
-      importedCover.writeAsBytesSync(img.encodePng(image));
 
-      await repository.restoreArtistCover(
+      await repository.setArtistCover(
         musicDataSource.artists.single,
-        imagePath: importedCover.path,
+        img.encodePng(image),
         color: 0xff112233,
       );
 
       final updatedArtist = musicDataSource.updatedArtist!;
-      expect(updatedArtist.coverPath, importedCover.path);
       expect(updatedArtist.color, const dart_ui.Color(0xff112233));
       expect(updatedArtist.customCover, isTrue);
     });
 
-    test('restoreArtistCover rejects an invalid image', () async {
-      final importedCover = File('${supportDir.path}/invalid.jpg')
-        ..writeAsStringSync('not an image');
-
+    test('setArtistCover rejects an invalid image', () async {
       await expectLater(
-        repository.restoreArtistCover(
+        repository.setArtistCover(
           musicDataSource.artists.single,
-          imagePath: importedCover.path,
-          color: null,
+          Uint8List.fromList([1, 2, 3]),
         ),
-        throwsFormatException,
+        throwsArgumentError,
       );
       expect(musicDataSource.updatedArtist, isNull);
     });

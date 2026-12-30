@@ -78,40 +78,30 @@ abstract class MusicDataRepository extends MusicDataInfoRepository {
   /// Set a user-provided cover image for [album].
   ///
   /// The image is cropped and downscaled. The album and all of its songs are
-  /// updated to use the new cover, and the accent color is regenerated.
-  /// Without [crop], a centered square is used.
+  /// updated to use the new cover. Without [crop], the full image is resized
+  /// without changing its aspect ratio. [color] can preserve an imported accent
+  /// color; otherwise it is derived from the image.
   Future<void> setAlbumCover(
     Album album,
     Uint8List imageBytes, {
     CoverCrop? crop,
-  });
-
-  /// Restores an exported custom cover from a local image file.
-  Future<void> restoreAlbumCover(
-    Album album, {
-    required String imagePath,
-    required int? color,
+    int? color,
   });
 
   /// Restore the cover that the library scan found for [album], or remove the
   /// cover if the scan did not find one.
   Future<void> resetAlbumCover(Album album);
 
-  /// Set a user-provided cover image for [album].
+  /// Set a user-provided cover image for [artist].
   ///
-  /// The image is cropped and downscaled. The album and all of its songs are
-  /// updated to use the new cover, and the accent color is regenerated.
-  /// Without [crop], a centered square is used.
+  /// The image is cropped and downscaled. Without [crop], the full image is
+  /// resized without changing its aspect ratio. [color] can preserve an imported
+  /// accent color; otherwise it is derived from the image.
   Future<void> setArtistCover(
     Artist artist,
     Uint8List imageBytes, {
     CoverCrop? crop,
-  });
-
-  Future<void> restoreArtistCover(
-    Artist artist, {
-    required String imagePath,
-    required int? color,
+    int? color,
   });
 
   /// Restore the cover that the library scan found for [artist], or remove the

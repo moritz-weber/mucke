@@ -4,9 +4,9 @@ import 'dart:ui';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
+import 'package:image/image.dart' as img;
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:string_similarity/string_similarity.dart';
 
@@ -181,32 +181,18 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
     Album album,
     Uint8List imageBytes, {
     CoverCrop? crop,
+    int? color,
   }) async {
-    final (imagePath, color) =
-        await _storeCustomCover('custom_album_${album.id}', imageBytes, crop: crop);
-    await _applyAlbumCover(album, albumArtPath: imagePath, color: color, customCover: true);
-    // to prevent UI glitches, we delete the old cover later
-    _scheduleCustomCoverCleanup();
-  }
-
-  @override
-  Future<void> restoreAlbumCover(
-    Album album, {
-    required String imagePath,
-    required int? color,
-  }) async {
-    if (!File(imagePath).existsSync()) {
-      throw const FormatException('Invalid custom cover image');
-    }
-
-    final detectedColor = await _accentColorFor(imagePath);
-    if (detectedColor == null) {
-      throw const FormatException('Invalid custom cover image');
-    }
+    final (imagePath, accentColor) = await _storeCustomCover(
+      (timestamp) => customAlbumCoverPath(album.id, timestamp),
+      imageBytes,
+      crop: crop,
+      color: color,
+    );
     await _applyAlbumCover(
       album,
       albumArtPath: imagePath,
-      color: color == null ? detectedColor : Color(color),
+      color: accentColor,
       customCover: true,
     );
     // to prevent UI glitches, we delete the old cover later
@@ -215,7 +201,7 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
 
   @override
   Future<void> resetAlbumCover(Album album) async {
-    final defaultCoverPath = await _defaultCoverPath(album.id);
+    final defaultCoverPath = await defaultAlbumCoverPath(album.id);
     final color = defaultCoverPath == null ? null : await _accentColorFor(defaultCoverPath);
     await _applyAlbumCover(
       album,
@@ -232,40 +218,18 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
     Artist artist,
     Uint8List imageBytes, {
     CoverCrop? crop,
+    int? color,
   }) async {
-    final (imagePath, color) = await _storeCustomCover(
-      'custom_artist_${artist.id}',
+    final (imagePath, accentColor) = await _storeCustomCover(
+      (timestamp) => customArtistCoverPath(artist.id, timestamp),
       imageBytes,
       crop: crop,
-    );
-    await _applyArtistCover(
-      artist,
-      coverPath: imagePath,
       color: color,
-      customCover: true,
     );
-    // to prevent UI glitches, we delete the old cover later
-    _scheduleCustomCoverCleanup();
-  }
-
-  @override
-  Future<void> restoreArtistCover(
-    Artist artist, {
-    required String imagePath,
-    required int? color,
-  }) async {
-    if (!File(imagePath).existsSync()) {
-      throw const FormatException('Invalid custom cover image');
-    }
-
-    final detectedColor = await _accentColorFor(imagePath);
-    if (detectedColor == null) {
-      throw const FormatException('Invalid custom cover image');
-    }
     await _applyArtistCover(
       artist,
       coverPath: imagePath,
-      color: color == null ? detectedColor : Color(color),
+      color: accentColor,
       customCover: true,
     );
     // to prevent UI glitches, we delete the old cover later
@@ -274,7 +238,7 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
 
   @override
   Future<void> resetArtistCover(Artist artist) async {
-    final defaultCoverPath = await _defaultArtistCoverPath(artist.id);
+    final defaultCoverPath = await defaultArtistCoverPath(artist.id);
     final color = defaultCoverPath == null ? null : await _accentColorFor(defaultCoverPath);
     await _applyArtistCover(
       artist,
@@ -291,13 +255,13 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
 
   /// Decode, crop, downscale and store the cover image.
   ///
-  /// If no [crop] is provided, a centered square crop is applied.
-  ///
-  /// Returns the path of the stored image and its accent color.
+  /// If no [crop] is provided, the full image is resized without changing its
+  /// aspect ratio. Returns the stored path and the supplied or derived color.
   Future<(String, Color)> _storeCustomCover(
-    String fileStem,
+    Future<String> Function(DateTime timestamp) coverPath,
     Uint8List imageBytes, {
     CoverCrop? crop,
+    int? color,
   }) async {
     // compute heavy -> offload to background isolate
     final processed = await compute(
@@ -305,18 +269,17 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
       (imageBytes, crop?.toList()),
     );
 
-    final dir = Directory('${(await getApplicationSupportDirectory()).path}/covers');
-    if (!dir.existsSync()) dir.createSync(recursive: true);
-
-    // timestamp is necessary for flutter to identify the change
-    final file = File('${dir.path}/${fileStem}_${DateTime.now().millisecondsSinceEpoch}.jpg');
+    // A timestamp is necessary for Flutter to identify the change.
+    final imagePath = await coverPath(DateTime.now());
+    final file = File(imagePath);
+    await file.parent.create(recursive: true);
     await file.writeAsBytes(processed.jpegBytes);
-    return (file.path, Color(processed.accentColor));
+    return (file.path, Color(color ?? processed.accentColor));
   }
 
   /// Delete custom cover files that are not referenced by the database.
   Future<void> _deleteUnreferencedCustomCovers() async {
-    final dir = Directory('${(await getApplicationSupportDirectory()).path}/covers');
+    final dir = await coversDirectory();
     if (!dir.existsSync()) return;
 
     final referenced = {
@@ -394,20 +357,6 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
 
     // refresh home widgets to update any widgets potentially showing an old cover
     _updateHighlightStreams();
-  }
-
-  Future<String?> _defaultArtistCoverPath(int artistId) async {
-    final dir = await getApplicationSupportDirectory();
-    final path = '${dir.path}/artist_covers/$artistId';
-    return File(path).existsSync() ? path : null;
-  }
-
-  /// The cover the library scan cached for [albumId], or `null` if the scan did
-  /// not find one.
-  Future<String?> _defaultCoverPath(int albumId) async {
-    final dir = await getApplicationSupportDirectory();
-    final path = '${dir.path}/$albumId';
-    return File(path).existsSync() ? path : null;
   }
 
   Future<Color?> _accentColorFor(String imagePath) async {
@@ -853,3 +802,77 @@ ProcessedCover _processCoverImage((Uint8List, List<double>?) input) => processCo
       input.$1,
       crop: input.$2 == null ? null : CoverCrop.fromList(input.$2!),
     );
+
+/// A cover image prepared for storage, together with its accent color.
+class ProcessedCover {
+  const ProcessedCover({required this.jpegBytes, required this.accentColor});
+
+  /// The cropped, downscaled cover encoded as JPEG.
+  final Uint8List jpegBytes;
+
+  /// ARGB value of the accent color derived from the cover.
+  final int accentColor;
+}
+
+/// Decodes [imageBytes], applies [crop], downscales it, encodes it as JPEG and
+/// derives its accent color. Without [crop], the full image is resized without
+/// changing its aspect ratio.
+///
+/// Decoding and resizing a full-size photo is too slow for the main isolate,
+/// so this is meant to be run via `compute`.
+ProcessedCover processCoverImage(
+  Uint8List imageBytes, {
+  CoverCrop? crop,
+}) {
+  final decoded = _decodeCoverImage(imageBytes);
+  if (decoded == null) {
+    throw ArgumentError('Could not decode the picked cover image');
+  }
+
+  final cover = _selectedCoverImage(decoded, crop);
+  return ProcessedCover(
+    jpegBytes: img.encodeJpg(cover, quality: 90),
+    accentColor: getBackgroundColor(cover).toARGB32(),
+  );
+}
+
+img.Image _selectedCoverImage(img.Image image, CoverCrop? crop) {
+  var cover = image;
+  if (crop != null) {
+    final selection = crop.toRect();
+    final width = (selection.width * image.width).round().clamp(1, image.width);
+    final height = (selection.height * image.height).round().clamp(1, image.height);
+    final left = (selection.left * image.width).floor().clamp(0, image.width - width);
+    final top = (selection.top * image.height).floor().clamp(0, image.height - height);
+
+    cover = img.copyCrop(
+      image,
+      x: left,
+      y: top,
+      width: width,
+      height: height,
+    );
+  }
+
+  final longestSide = max(cover.width, cover.height);
+  if (longestSide > MAX_COVER_SIZE) {
+    final scale = MAX_COVER_SIZE / longestSide;
+    cover = img.copyResize(
+      cover,
+      width: max(1, (cover.width * scale).round()),
+      height: max(1, (cover.height * scale).round()),
+    );
+  }
+  return cover;
+}
+
+/// Decodes [bytes], returning `null` for data that is not a supported image.
+img.Image? _decodeCoverImage(Uint8List bytes) {
+  try {
+    return img.decodeImage(bytes);
+  } catch (_) {
+    // The image package throws for some malformed inputs instead of returning
+    // null.
+    return null;
+  }
+}

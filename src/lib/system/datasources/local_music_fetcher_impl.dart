@@ -12,7 +12,6 @@ import 'package:haudiotagger/haudiotagger.dart';
 import 'package:image/image.dart' as img;
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -363,28 +362,31 @@ class LocalMusicFetcherImpl implements LocalMusicFetcher {
   }
 
   Future<String> cacheAlbumArt(Uint8List albumArt, int albumId) async {
-    final Directory dir = await getApplicationSupportDirectory();
-    final albumArtPath = '${dir.path}/$albumId';
+    final albumArtPath = await automaticAlbumCoverPath(albumId);
     final file = File(albumArtPath);
-    file.writeAsBytesSync(albumArt);
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(albumArt);
 
     return albumArtPath;
   }
 
   Future<String> cacheArtistArt(Uint8List artistArt, int artistId) async {
-    final Directory dir = await getApplicationSupportDirectory();
-    final artistArtDir = Directory(p.join(dir.path, 'artist_covers'))
-      ..createSync(recursive: true);
-    final artistArtPath = p.join(artistArtDir.path, artistId.toString());
-    File(artistArtPath).writeAsBytesSync(artistArt);
+    final artistArtPath = await automaticArtistCoverPath(artistId);
+    final file = File(artistArtPath);
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(artistArt);
 
     return artistArtPath;
   }
 
   Future<void> _clearCachedArtistCover(int artistId) async {
-    final Directory dir = await getApplicationSupportDirectory();
-    final cachedCover = File(p.join(dir.path, 'artist_covers', artistId.toString()));
-    if (cachedCover.existsSync()) cachedCover.deleteSync();
+    for (final path in [
+      await automaticArtistCoverPath(artistId),
+      await legacyArtistCoverPath(artistId),
+    ]) {
+      final cachedCover = File(path);
+      if (cachedCover.existsSync()) await cachedCover.delete();
+    }
   }
 
   @visibleForTesting

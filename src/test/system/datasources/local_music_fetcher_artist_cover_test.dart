@@ -104,7 +104,7 @@ void main() {
     );
 
     final artist = result.single;
-    expect(artist.coverPath, p.join(supportDir.path, 'artist_covers', '7'));
+    expect(artist.coverPath, p.join(supportDir.path, 'covers', 'artist_7'));
     expect(artist.color, isNotNull);
     expect(artist.customCover, isFalse);
     expect(
@@ -191,7 +191,7 @@ void main() {
       color: Color(0xff112233),
     );
     final songPath = songFile(p.join('Artist', 'Song.mp3'));
-    final cachedCover = File(p.join(supportDir.path, 'artist_covers', '7'))
+    final cachedCover = File(p.join(supportDir.path, 'covers', 'artist_7'))
       ..createSync(recursive: true)
       ..writeAsBytesSync([1]);
 

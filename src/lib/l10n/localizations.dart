@@ -626,6 +626,12 @@ abstract class L10n {
   /// **'Free'**
   String get cropFree;
 
+  /// No description provided for @cropOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get cropOriginal;
+
   /// No description provided for @resetCover.
   ///
   /// In en, this message translates to:

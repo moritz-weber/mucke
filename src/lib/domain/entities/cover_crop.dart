@@ -37,4 +37,11 @@ class CoverCrop {
   Rect toRect() => Rect.fromLTRB(left, top, right, bottom);
 
   List<double> toList() => [left, top, right, bottom];
+
+  static const CoverCrop full = CoverCrop(
+    left: 0,
+    top: 0,
+    right: 1,
+    bottom: 1,
+  );
 }
