@@ -26,6 +26,7 @@ class ArtistHeaderSimple extends StatelessWidget {
     final navStore = GetIt.I<NavigationStore>();
 
     const double height = 176.0;
+    final topPadding = MediaQuery.of(context).padding.top;
     return SliverAppBar(
       pinned: true,
       expandedHeight: height,
@@ -54,6 +55,7 @@ class ArtistHeaderSimple extends StatelessWidget {
                   : ((settings.maxExtent - settings.currentExtent) /
                           (settings.maxExtent - settings.minExtent))
                       .clamp(0.0, 1.0);
+          final compact = collapseProgress >= 1.0;
           final infoFade = ((collapseProgress - 0.2) / 0.3).clamp(0.0, 1.0);
           final buttonOffset = 64.0 * collapseProgress;
 
@@ -65,20 +67,23 @@ class ArtistHeaderSimple extends StatelessWidget {
                 titlePadding: EdgeInsets.only(
                   left: 48.0,
                   right: 48.0,
-                  top: MediaQuery.of(context).padding.top,
+                  top: topPadding,
+                  bottom: 48.0 * (1.0 - collapseProgress),
                 ),
-                title: Container(
-                  alignment: Alignment.center,
-                  height: height * 0.66,
-                  child: Text(
-                    artist.name,
-                    style: TextStyle.lerp(
-                      Theme.of(context).textTheme.displaySmall,
-                      Theme.of(context).textTheme.titleLarge,
-                      collapseProgress,
+                title: SizedBox.expand(
+                  child: Align(
+                    alignment: Alignment(0.0, 1.0 - collapseProgress),
+                    child: Text(
+                      artist.name,
+                      style: TextStyle.lerp(
+                        Theme.of(context).textTheme.displaySmall,
+                        Theme.of(context).textTheme.titleLarge,
+                        collapseProgress,
+                      ),
+                      textAlign: TextAlign.center,
+                      maxLines: compact ? 1 : 3,
+                      overflow: compact ? TextOverflow.ellipsis : null,
                     ),
-                    textAlign: TextAlign.center,
-                    maxLines: 3,
                   ),
                 ),
                 background: Container(
