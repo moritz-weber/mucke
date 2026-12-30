@@ -101,6 +101,13 @@ class L10nUk extends L10n {
       'Список дозволених розширень файлів через кому. Малі чи великі літери не мають значення. Якщо ви не впевнені в цьому, просто використовуйте значення за замовчуванням.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+
+  @override
   String get manageBlockedFiles => 'Керування заблокованими файлами';
 
   @override

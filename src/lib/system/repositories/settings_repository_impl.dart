@@ -8,6 +8,9 @@ class SettingsRepositoryImpl implements SettingsRepository {
   SettingsRepositoryImpl(this._settingsDataSource) {
     Permission.manageExternalStorage.isGranted.then(_manageExternalStorageGrantedSubject.add);
     _settingsDataSource.fileExtensionsStream.listen(_fileExtensionsSubject.add);
+    _settingsDataSource.artistCoverFileStemsStream.listen(
+      _artistCoverFileStemsSubject.add,
+    );
     _settingsDataSource.playAlbumsInOrderStream.listen(_playAlbumsInOrderSubject.add);
     _settingsDataSource.listenedPercentageStream.listen(
       (value) => _listenedPercentageSubject.add(value),
@@ -18,6 +21,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
 
   final BehaviorSubject<bool> _manageExternalStorageGrantedSubject = BehaviorSubject();
   final BehaviorSubject<String> _fileExtensionsSubject = BehaviorSubject();
+  final BehaviorSubject<String> _artistCoverFileStemsSubject = BehaviorSubject();
   final BehaviorSubject<bool> _playAlbumsInOrderSubject = BehaviorSubject();
   final BehaviorSubject<int> _listenedPercentageSubject = BehaviorSubject();
 
@@ -60,6 +64,15 @@ class SettingsRepositoryImpl implements SettingsRepository {
   @override
   Future<void> setFileExtension(String extensions) async {
     await _settingsDataSource.setFileExtension(extensions);
+  }
+
+  @override
+  ValueStream<String> get artistCoverFileStemsStream =>
+      _artistCoverFileStemsSubject.stream;
+
+  @override
+  Future<void> setArtistCoverFileStems(String fileStems) async {
+    await _settingsDataSource.setArtistCoverFileStems(fileStems);
   }
 
   @override

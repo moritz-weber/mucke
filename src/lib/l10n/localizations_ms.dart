@@ -100,6 +100,13 @@ class L10nMs extends L10n {
       'Senarai dipisahkan koma. Huruf kecil atau huruf besar tidak penting.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+
+  @override
   String get manageBlockedFiles => 'Urus fail yang disekat';
 
   @override

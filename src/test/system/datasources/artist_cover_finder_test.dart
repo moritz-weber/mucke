@@ -49,6 +49,49 @@ void main() {
     );
   });
 
+  test('finds any configured file stem with the fixed extensions', () {
+    cover(library.path, 'cover.webp');
+    cover(library.path, 'artist.png');
+    final songPath = song('Album/Song.mp3');
+
+    expect(
+      findArtistCoverImage(
+        [songPath],
+        [library.path],
+        ' artist, cover ',
+      ),
+      p.join(library.path, 'artist.png'),
+    );
+
+    cover(library.path, 'cover.jpg');
+    expect(
+      ArtistCoverFinder(fileStems: 'cover').find([songPath], [library.path]),
+      p.join(library.path, 'cover.jpg'),
+    );
+  });
+
+  test('ignores extensions and unconfigured file stems', () {
+    cover(library.path, 'cover.gif');
+    cover(library.path, 'cover');
+    cover(library.path, 'other.png');
+    final songPath = song('Album/Song.mp3');
+
+    expect(
+      ArtistCoverFinder(fileStems: 'cover').find([songPath], [library.path]),
+      isNull,
+    );
+  });
+
+  test('uses the default stem when the setting is empty', () {
+    cover(library.path, 'artist.jpeg');
+    final songPath = song('Album/Song.mp3');
+
+    expect(
+      ArtistCoverFinder(fileStems: ' , ').find([songPath], [library.path]),
+      p.join(library.path, 'artist.jpeg'),
+    );
+  });
+
   test('chooses the cover with the most songs and breaks ties by path', () {
     final first = Directory(p.join(library.path, 'A'))..createSync();
     final second = Directory(p.join(library.path, 'B'))..createSync();

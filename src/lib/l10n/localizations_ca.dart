@@ -100,6 +100,13 @@ class L10nCa extends L10n {
       'Llista separada per comes. Sense importar si és majúscula o minúscula.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+
+  @override
   String get manageBlockedFiles => 'Gestiona els fitxers bloquejats';
 
   @override

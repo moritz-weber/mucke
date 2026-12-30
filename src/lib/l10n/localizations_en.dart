@@ -100,6 +100,13 @@ class L10nEn extends L10n {
       'A comma-separated list of allowed file extensions. Lower- or uppercase does not matter. If you are unsure about this, just use the default.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+
+  @override
   String get manageBlockedFiles => 'Manage blocked files';
 
   @override

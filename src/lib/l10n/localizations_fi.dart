@@ -100,6 +100,13 @@ class L10nFi extends L10n {
       'Pilkuin eroteltu lista sallituista tiedostopäätteistä. Pienillä ja isoilla kirjaimilla ei ole merkitystä. Jos olet epävarma tästä asetuksesta, käytä oletusta.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+
+  @override
   String get manageBlockedFiles => 'Hallitse estettyjä tiedostoja';
 
   @override

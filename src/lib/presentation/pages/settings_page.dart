@@ -33,6 +33,8 @@ class SettingsPage extends StatelessWidget {
     final NavigationStore navStore = GetIt.I<NavigationStore>();
 
     final TextEditingController _textController = TextEditingController();
+    final TextEditingController _artistCoverFileStemsController =
+        TextEditingController();
 
     return Scaffold(
       appBar: AppBar(
@@ -139,6 +141,69 @@ class SettingsPage extends StatelessWidget {
                       onPressed: () {
                         _textController.text = ALLOWED_FILE_EXTENSIONS;
                         settingsStore.setFileExtensions(ALLOWED_FILE_EXTENSIONS);
+                      },
+                      tooltip: L10n.of(context)!.reset,
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          const Divider(),
+          ListTile(
+            title: Text(L10n.of(context)!.artistCoverFileStems),
+            subtitle: Text(
+              L10n.of(context)!.artistCoverFileStemsDescription,
+              style: TEXT_SMALL_SUBTITLE,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(
+              left: HORIZONTAL_PADDING,
+              right: HORIZONTAL_PADDING,
+              bottom: 16.0,
+            ),
+            child: Observer(
+              builder: (context) {
+                final text = settingsStore.artistCoverFileStemsStream.value;
+                if (text == null) return Container();
+                if (_artistCoverFileStemsController.text == '') {
+                  _artistCoverFileStemsController.text = text;
+                }
+
+                return Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _artistCoverFileStemsController,
+                        onChanged: settingsStore.setArtistCoverFileStems,
+                        textAlign: TextAlign.start,
+                        decoration: const InputDecoration(
+                          filled: true,
+                          fillColor: DARK35,
+                          border: OutlineInputBorder(
+                            borderSide: BorderSide.none,
+                            borderRadius: BorderRadius.all(Radius.circular(4.0)),
+                          ),
+                          errorStyle: TextStyle(height: 0, fontSize: 0),
+                          contentPadding: EdgeInsets.only(
+                            top: 0.0,
+                            bottom: 0.0,
+                            left: 6.0,
+                            right: 6.0,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8.0),
+                    IconButton(
+                      icon: const Icon(Icons.settings_backup_restore_rounded),
+                      onPressed: () {
+                        _artistCoverFileStemsController.text =
+                            ARTIST_COVER_FILE_STEMS;
+                        settingsStore.setArtistCoverFileStems(
+                          ARTIST_COVER_FILE_STEMS,
+                        );
                       },
                       tooltip: L10n.of(context)!.reset,
                     ),

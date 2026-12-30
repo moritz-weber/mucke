@@ -100,6 +100,13 @@ class L10nTr extends L10n {
       'Virgülle ayrılmış geçerli dosya uzantıları listesi. Büyük-küçük karakter fark etmez. Ne olduğundan emin değilseniz varsayılanı kullanın.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+
+  @override
   String get manageBlockedFiles => 'Engellenmiş dosyaları yönet';
 
   @override

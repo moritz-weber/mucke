@@ -100,6 +100,13 @@ class L10nNb extends L10n {
       'En kommadelt liste over tillatte filtyper. Det har ingen betydning om du bruker små eller store bokstaver. Hvis du er usikker, bør du beholde standardinnstillingen.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+
+  @override
   String get manageBlockedFiles => 'Håndter blokkerte filer';
 
   @override

@@ -2,18 +2,37 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-const artistCoverFilenames = ['artist.jpg', 'artist.jpeg', 'artist.png', 'artist.webp'];
+import '../../defaults.dart';
+
+const artistCoverExtensions = ['jpg', 'jpeg', 'png', 'webp'];
 
 String? findArtistCoverImage(
   List<String> songPaths,
-  List<String> libraryFolders,
-) =>
-    ArtistCoverFinder().find(songPaths, libraryFolders);
+  List<String> libraryFolders, [
+  String fileStems = ARTIST_COVER_FILE_STEMS,
+]) =>
+    ArtistCoverFinder(fileStems: fileStems).find(songPaths, libraryFolders);
+
+List<String> parseArtistCoverFileStems(String? fileStems) {
+  final stems = fileStems
+      ?.split(',')
+      .map((stem) => stem.trim())
+      .where((stem) => stem.isNotEmpty)
+      .toSet()
+      .toList();
+  return stems == null || stems.isEmpty ? [ARTIST_COVER_FILE_STEMS] : stems;
+}
 
 /// The idea behind the artist cover finder: For each song, we search its parent paths
-/// for a file that matches one of the specified artist cover filenames.
+/// for a file that matches one of the specified artist cover file stems and extensions.
 /// This is done for all songs that belong to the same artist to determine the appropriate image.
 class ArtistCoverFinder {
+  ArtistCoverFinder({String fileStems = ARTIST_COVER_FILE_STEMS})
+      : _fileStems = parseArtistCoverFileStems(fileStems)
+            .map((stem) => stem.toLowerCase())
+            .toSet();
+
+  final Set<String> _fileStems;
   final _directoryCache = <(String, String), String?>{};
 
   /// For a given list of [songPaths] (that should belong to the same artist),
@@ -26,8 +45,12 @@ class ArtistCoverFinder {
       if (libraryFolder == null) continue;
 
       final directory = p.dirname(p.normalize(p.absolute(songPath)));
-      final coverPath =
-          _findCoverInParents(directory, libraryFolder, _directoryCache);
+      final coverPath = _findCoverInParents(
+        directory,
+        libraryFolder,
+        _fileStems,
+        _directoryCache,
+      );
       if (coverPath != null) {
         matches[coverPath] = (matches[coverPath] ?? 0) + 1;
       }
@@ -62,6 +85,7 @@ String? _containingLibraryFolder(String songPath, List<String> libraryFolders) {
 String? _findCoverInParents(
   String directory,
   String libraryFolder,
+  Set<String> fileStems,
   Map<(String, String), String?> cache,
 ) {
   final cacheKey = (directory, libraryFolder);
@@ -77,9 +101,13 @@ String? _findCoverInParents(
   final candidates = Directory(directory)
       .listSync(recursive: false, followLinks: false)
       .whereType<File>()
-      .where((file) =>
-          artistCoverFilenames.contains(p.basename(file.path).toLowerCase()))
-      .toList()
+      .where((file) {
+    final basename = p.basename(file.path).toLowerCase();
+    final extension = p.extension(basename);
+    return extension.isNotEmpty &&
+        artistCoverExtensions.contains(extension.substring(1)) &&
+        fileStems.contains(p.basenameWithoutExtension(basename));
+  }).toList()
     ..sort((a, b) => a.path.compareTo(b.path));
   final result = candidates.isEmpty ? null : candidates.first.path;
 
@@ -92,7 +120,8 @@ String? _findCoverInParents(
   final parent = p.dirname(directory);
   if (parent == directory) return null;
 
-  final parentResult = _findCoverInParents(parent, libraryFolder, cache);
+  final parentResult =
+      _findCoverInParents(parent, libraryFolder, fileStems, cache);
   cache[cacheKey] = parentResult;
   return parentResult;
 }

@@ -113,6 +113,26 @@ void main() {
     );
   });
 
+  test('uses configured artist picture file stems', () async {
+    final artistDir = Directory(p.join(library.path, 'Artist'))..createSync();
+    writeCover(artistDir.path, 'cover.png');
+    final songs = [song(songFile(p.join('Artist', 'Song.mp3')))];
+
+    final result = await fetcher.updateArtistCovers(
+      [const ArtistModel(id: 7, name: 'Album Artist')],
+      [album()],
+      songs,
+      [],
+      [library.path],
+      artistCoverFileStems: 'cover',
+    );
+
+    expect(
+      File(result.single.coverPath!).readAsBytesSync(),
+      File(p.join(artistDir.path, 'cover.png')).readAsBytesSync(),
+    );
+  });
+
   test('combines song votes across albums by album artist', () async {
     final firstDir = Directory(p.join(library.path, 'First'))..createSync();
     final secondDir = Directory(p.join(library.path, 'Second'))..createSync();

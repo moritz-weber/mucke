@@ -100,6 +100,13 @@ class L10nDe extends L10n {
       'Eine kommasepartierte Liste erlaubter Dateiendungen. Groß- und Kleinschreibung wird ignoriert. Falls du dir nicht sicher bist, verwende einfach die Standardeinstellung.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+
+  @override
   String get manageBlockedFiles => 'Geblockte Dateien verwalten';
 
   @override

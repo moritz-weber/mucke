@@ -59,6 +59,29 @@ mixin _$SettingsStore on _SettingsStore, Store {
     });
   }
 
+  late final _$artistCoverFileStemsStreamAtom =
+      Atom(name: '_SettingsStore.artistCoverFileStemsStream', context: context);
+
+  @override
+  ObservableStream<String> get artistCoverFileStemsStream {
+    _$artistCoverFileStemsStreamAtom.reportRead();
+    return super.artistCoverFileStemsStream;
+  }
+
+  bool _artistCoverFileStemsStreamIsInitialized = false;
+
+  @override
+  set artistCoverFileStemsStream(ObservableStream<String> value) {
+    _$artistCoverFileStemsStreamAtom.reportWrite(
+        value,
+        _artistCoverFileStemsStreamIsInitialized
+            ? super.artistCoverFileStemsStream
+            : null, () {
+      super.artistCoverFileStemsStream = value;
+      _artistCoverFileStemsStreamIsInitialized = true;
+    });
+  }
+
   late final _$blockedFilesStreamAtom =
       Atom(name: '_SettingsStore.blockedFilesStream', context: context);
 
@@ -153,6 +176,7 @@ mixin _$SettingsStore on _SettingsStore, Store {
     return '''
 libraryFoldersStream: ${libraryFoldersStream},
 fileExtensionsStream: ${fileExtensionsStream},
+artistCoverFileStemsStream: ${artistCoverFileStemsStream},
 blockedFilesStream: ${blockedFilesStream},
 listenedPercentageStream: ${listenedPercentageStream},
 playAlbumsInOrderStream: ${playAlbumsInOrderStream},

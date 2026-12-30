@@ -100,6 +100,13 @@ class L10nFr extends L10n {
       'Liste d\'extensions de fichier autorisées, séparées par des virgules. La casse (majuscules/minuscules) n\'a pas d\'importance. Si vous n\'êtes pas sûr, utilisez la valeur par défaut.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+
+  @override
   String get manageBlockedFiles => 'Gérer les fichiers bloqués';
 
   @override

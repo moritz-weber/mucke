@@ -100,6 +100,13 @@ class L10nEo extends L10n {
       'Komoapartig liston de ebligita ke dosiero etendaĵoj. Pli malalta - aŭ majuskla ne gravas. Se vi estas necerta pri ĉi tiu, juste uzi la nerepagon.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+
+  @override
   String get manageBlockedFiles => 'Administri blokitajn dosierojn';
 
   @override

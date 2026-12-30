@@ -100,6 +100,13 @@ class L10nCs extends L10n {
       'Čárkami rozdělený seznam povolených koncovek souborů. Kapitalizovaná či nekapitalizovaná písmena nezáleží. Pokud si nejste jisti, použijte výchozí.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+
+  @override
   String get manageBlockedFiles => 'Spravovat blokované soubory';
 
   @override

@@ -15,6 +15,7 @@ import 'package:path/path.dart' as p;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../../defaults.dart';
 import '../../domain/entities/scan_failure.dart';
 import '../models/album_model.dart';
 import '../models/artist_model.dart';
@@ -51,7 +52,6 @@ class LocalMusicFetcherImpl implements LocalMusicFetcher {
 
   @override
   Future<LibraryScanResult> getLocalMusic({bool force = false}) async {
-    // FIXME: it seems that songs currently loaded in queue are not updated
     _fileNumSubject.add(null);
     _progressSubject.add(null);
     int scanCount = 0;
@@ -61,6 +61,8 @@ class LocalMusicFetcherImpl implements LocalMusicFetcher {
 
     final extString = await _settingsDataSource.fileExtensionsStream.first;
     final allowedExtensions = getExtensionSet(extString);
+    final artistCoverFileStems =
+        await _settingsDataSource.artistCoverFileStemsStream.first;
     final blockedPaths = await _musicDataSource.blockedFilesStream.first;
 
     final scanPermission = (await DeviceInfoPlugin().androidInfo).version.sdkInt < 33
@@ -300,6 +302,7 @@ class LocalMusicFetcherImpl implements LocalMusicFetcher {
       songs,
       artistsInDb,
       musicDirectories.toList(),
+      artistCoverFileStems: artistCoverFileStems,
     );
 
     return LibraryScanResult(
@@ -395,8 +398,9 @@ class LocalMusicFetcherImpl implements LocalMusicFetcher {
     List<AlbumModel> albums,
     List<SongModel> songs,
     List<ArtistModel> artistsInDb,
-    List<String> libraryFolders,
-  ) async {
+    List<String> libraryFolders, {
+    String? artistCoverFileStems,
+  }) async {
     final albumArtistById = {for (final album in albums) album.id: album.artist};
     final songPathsByArtist = <String, List<String>>{};
     for (final song in songs) {
@@ -406,7 +410,9 @@ class LocalMusicFetcherImpl implements LocalMusicFetcher {
     }
 
     final artistsByName = {for (final artist in artistsInDb) artist.name: artist};
-    final coverFinder = ArtistCoverFinder();
+    final coverFinder = ArtistCoverFinder(
+      fileStems: artistCoverFileStems ?? ARTIST_COVER_FILE_STEMS,
+    );
     final updatedArtists = <ArtistModel>[];
     for (final artist in artists) {
       final existingArtist = artistsByName[artist.name];

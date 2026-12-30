@@ -99,6 +99,13 @@ class L10nZh extends L10n {
       '需要扫描的媒体文件扩展名列表，多个以英文逗号分隔，不区分大小写。如果您不清楚做什么，保持默认值即可。';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+
+  @override
   String get manageBlockedFiles => '管理音乐黑名单';
 
   @override

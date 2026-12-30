@@ -100,6 +100,13 @@ class L10nTa extends L10n {
       'அனுமதிக்கப்பட்ட கோப்பு நீட்டிப்புகளின் கமாவால் பிரிக்கப்பட்ட பட்டியல். கீழ்- அல்லது பெரிய எழுத்துக்கள் ஒரு பொருட்டல்ல. இதைப் பற்றி உங்களுக்குத் தெரியாவிட்டால், இயல்புநிலையைப் பயன்படுத்தவும்.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+
+  @override
   String get manageBlockedFiles => 'தடுக்கப்பட்ட கோப்புகளை நிர்வகிக்கவும்';
 
   @override

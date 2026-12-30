@@ -100,6 +100,13 @@ class L10nNl extends L10n {
       'Een kommagescheiden lijst van toegestane bestandsextensies. Hoofd- en kleine letters maken niet uit. Als je niet zeker ervan bent, gebruik gewoon de standaard instelling.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+
+  @override
   String get manageBlockedFiles => 'Geblokkeerde bestanden beheren';
 
   @override

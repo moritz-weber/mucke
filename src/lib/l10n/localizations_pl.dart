@@ -100,6 +100,13 @@ class L10nPl extends L10n {
       'Lista dozwolonych formatów plików rozdzielona przecinkami. Małe i wielkie litery nie mają znaczenia. Jeśli nie jesteś pewien, jak to zmienić, pozostaw domyślną listę.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+
+  @override
   String get manageBlockedFiles => 'Zarządzaj zablokowanymi plikami';
 
   @override

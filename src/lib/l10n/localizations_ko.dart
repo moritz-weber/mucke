@@ -100,6 +100,13 @@ class L10nKo extends L10n {
       '허용 된 확장의 일부 컴파일 목록은 하부에 논픽되지 않습니다. 아무런 결과가 있으면이 기본값은 기본값을 불필요하게합니다.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+
+  @override
   String get manageBlockedFiles => 'Manage blocked files';
 
   @override

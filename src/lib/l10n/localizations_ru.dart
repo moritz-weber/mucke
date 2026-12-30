@@ -100,6 +100,13 @@ class L10nRu extends L10n {
       'Список, разрешенных расширений файлов, разделенный запятыми. Строчные или прописные буквы не имеют значения. Если вы не уверены в этом, просто используйте по умолчанию.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names without extensions used to find artist pictures. The default is artist. Supported extensions are jpg, jpeg, png, and webp.';
+
+  @override
   String get manageBlockedFiles => 'Управление заблокированными файлами';
 
   @override

@@ -104,13 +104,35 @@ void main() {
     expect(updatedArtist.customCover, isFalse);
   });
 
-  test('migration from schema 22 preserves artists and adds cover columns',
+  test('artist cover file stem setting has a default and round-trips',
       () async {
+    expect(
+      await db.settingsDao.artistCoverFileStemsStream.first,
+      'artist',
+    );
+
+    await db.settingsDao.setArtistCoverFileStems('artist,cover');
+
+    expect(
+      await db.settingsDao.artistCoverFileStemsStream.first,
+      'artist,cover',
+    );
+    expect(
+      (await db.settingsDao
+          .getKeyValueSettings())['SETTING_ARTIST_COVER_FILE_STEMS'],
+      'artist,cover',
+    );
+  });
+
+  test('migration preserves artists and adds cover columns', () async {
     await db.close();
     final databaseFile = File('${tempDir.path}/db.sqlite');
     final legacyDb = sqlite3.sqlite3.open(databaseFile.path);
     legacyDb.execute(
       'CREATE TABLE artists (name TEXT NOT NULL, id INTEGER NOT NULL PRIMARY KEY)',
+    );
+    legacyDb.execute(
+      'CREATE TABLE key_value_entries (key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (key))',
     );
     legacyDb.execute("INSERT INTO artists (name, id) VALUES ('Artist', 1)");
     legacyDb.execute('PRAGMA user_version = 22');
@@ -119,11 +141,15 @@ void main() {
 
     final storedArtist = (await db.musicDataDao.getArtists()).single;
 
-    expect(db.schemaVersion, 23);
+    expect(db.schemaVersion, 24);
     expect(storedArtist.id, 1);
     expect(storedArtist.name, 'Artist');
     expect(storedArtist.coverPath, isNull);
     expect(storedArtist.color, isNull);
     expect(storedArtist.customCover, isFalse);
+    expect(
+      await db.settingsDao.artistCoverFileStemsStream.first,
+      'artist',
+    );
   });
 }

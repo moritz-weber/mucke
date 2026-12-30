@@ -9,6 +9,7 @@ part 'settings_dao.g.dart';
 const SETTINGS_KEYS = [
   LISTENED_PERCENTAGE,
   SETTING_ALLOWED_EXTENSIONS,
+  SETTING_ARTIST_COVER_FILE_STEMS,
   SETTING_PLAY_ALBUMS_IN_ORDER,
 ];
 
@@ -43,6 +44,20 @@ class SettingsDao extends DatabaseAccessor<MainDatabase>
     print(extensions);
     await (update(keyValueEntries)..where((tbl) => tbl.key.equals(SETTING_ALLOWED_EXTENSIONS)))
         .write(KeyValueEntriesCompanion(value: Value(extensions)));
+  }
+
+  @override
+  Stream<String> get artistCoverFileStemsStream =>
+      (select(keyValueEntries)
+            ..where((tbl) => tbl.key.equals(SETTING_ARTIST_COVER_FILE_STEMS)))
+          .watchSingle()
+          .map((event) => event.value);
+
+  @override
+  Future<void> setArtistCoverFileStems(String fileStems) async {
+    await (update(keyValueEntries)
+          ..where((tbl) => tbl.key.equals(SETTING_ARTIST_COVER_FILE_STEMS)))
+        .write(KeyValueEntriesCompanion(value: Value(fileStems)));
   }
 
   @override

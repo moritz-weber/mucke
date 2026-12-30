@@ -227,7 +227,7 @@ class MainDatabase extends _$MainDatabase {
   MainDatabase.withQueryExecutor(QueryExecutor e) : super(e);
 
   @override
-  int get schemaVersion => 23;
+  int get schemaVersion => 24;
 
   /// Adds [column] to [table] unless it already exists.
   ///
@@ -265,6 +265,12 @@ class MainDatabase extends _$MainDatabase {
               const KeyValueEntriesCompanion(
                 key: Value(SETTING_ALLOWED_EXTENSIONS),
                 value: Value(ALLOWED_FILE_EXTENSIONS),
+              ),
+            );
+            await into(keyValueEntries).insert(
+              const KeyValueEntriesCompanion(
+                key: Value(SETTING_ARTIST_COVER_FILE_STEMS),
+                value: Value(ARTIST_COVER_FILE_STEMS),
               ),
             );
             await into(keyValueEntries).insert(
@@ -449,6 +455,14 @@ class MainDatabase extends _$MainDatabase {
             await _addColumnIfMissing(m, artists, artists.coverPath);
             await _addColumnIfMissing(m, artists, artists.color);
             await _addColumnIfMissing(m, artists, artists.customCover);
+          }
+          if (from < 24) {
+            await into(keyValueEntries).insert(
+              const KeyValueEntriesCompanion(
+                key: Value(SETTING_ARTIST_COVER_FILE_STEMS),
+                value: Value(ARTIST_COVER_FILE_STEMS),
+              ),
+            );
           }
         },
       );
