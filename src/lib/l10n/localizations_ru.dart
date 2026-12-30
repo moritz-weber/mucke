@@ -285,7 +285,13 @@ class L10nRu extends L10n {
   String get cropSquare => 'Square';
 
   @override
+  String get cropLandscape => 'Landscape';
+
+  @override
   String get cropFree => 'Free';
+
+  @override
+  String get cropNone => 'No crop';
 
   @override
   String get cropOriginal => 'Original';

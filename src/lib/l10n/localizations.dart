@@ -632,11 +632,23 @@ abstract class L10n {
   /// **'Square'**
   String get cropSquare;
 
+  /// No description provided for @cropLandscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape'**
+  String get cropLandscape;
+
   /// No description provided for @cropFree.
   ///
   /// In en, this message translates to:
   /// **'Free'**
   String get cropFree;
+
+  /// No description provided for @cropNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No crop'**
+  String get cropNone;
 
   /// No description provided for @cropOriginal.
   ///

@@ -21,8 +21,8 @@ import '../widgets/artist_albums.dart';
 import '../widgets/artist_header.dart';
 import '../widgets/artist_header_simple.dart';
 import '../widgets/artist_highlighted_songs.dart';
-import 'album_cover_crop_page.dart';
 import 'album_details_page.dart';
+import 'artist_cover_crop_page.dart';
 import 'cover_page.dart';
 
 class ArtistDetailsPage extends StatefulWidget {
@@ -178,46 +178,13 @@ class _ArtistDetailsPageState extends State<ArtistDetailsPage> {
       final imageBytes = await picked.readAsBytes();
       if (!context.mounted) return;
 
-      final crop = await navStore.push<CoverCrop>(
+      final setArtistCover = GetIt.I<SetArtistCover>();
+      await navStore.push<CoverCrop>(
         context,
         MaterialPageRoute<CoverCrop>(
-          builder: (context) => AlbumCoverCropPage(imageBytes: imageBytes),
-        ),
-      );
-      if (crop == null || !context.mounted) return;
-
-      final setArtistCover = GetIt.I<SetArtistCover>();
-      await navStore.push<Widget>(
-        context,
-        MaterialPageRoute<Widget>(
-          builder: (context) => CoverPage(
-            title: artist.name,
-            image: MemoryImage(imageBytes),
-            customCover: true,
-            onEditCover: () => _pickCoverImage(context, artist),
-            onResetCover: () => _resetCover(context, artist),
-            editKey: const ValueKey('ARTIST_COVER_EDIT'),
-            resetKey: const ValueKey('ARTIST_COVER_RESET'),
-            onLoad: () async {
-              try {
-                await setArtistCover(artist, imageBytes, crop: crop);
-              } catch (e) {
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Row(
-                      children: [
-                        const Icon(Icons.error_rounded, color: RED),
-                        const SizedBox(width: 16.0),
-                        Expanded(child: Text(L10n.of(context)!.errorSetCover)),
-                      ],
-                    ),
-                    duration: const Duration(seconds: 5),
-                    showCloseIcon: true,
-                  ),
-                );
-              }
-            },
+          builder: (context) => ArtistCoverCropPage(
+            imageBytes: imageBytes,
+            onApply: (crop) => setArtistCover(artist, imageBytes, crop: crop),
           ),
         ),
       );
@@ -250,15 +217,15 @@ class _ArtistDetailsPageState extends State<ArtistDetailsPage> {
       final imageBytes = await picked.readAsBytes();
       if (!context.mounted) return;
 
-      final crop = await navStore.push<CoverCrop>(
+      await navStore.push<CoverCrop>(
         context,
         MaterialPageRoute<CoverCrop>(
-          builder: (context) => AlbumCoverCropPage(imageBytes: imageBytes),
+          builder: (context) => ArtistCoverCropPage(
+            imageBytes: imageBytes,
+            onApply: (crop) => setArtistCover(artist, imageBytes, crop: crop),
+          ),
         ),
       );
-      if (crop == null || !context.mounted) return;
-
-      await setArtistCover(artist, imageBytes, crop: crop);
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

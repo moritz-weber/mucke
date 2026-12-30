@@ -269,15 +269,15 @@ class _AlbumDetailsPageState extends State<AlbumDetailsPage> {
       final imageBytes = await picked.readAsBytes();
       if (!context.mounted) return;
 
-      final crop = await navStore.push<CoverCrop>(
+      await navStore.push<CoverCrop>(
         context,
         MaterialPageRoute<CoverCrop>(
-          builder: (context) => AlbumCoverCropPage(imageBytes: imageBytes),
+          builder: (context) => AlbumCoverCropPage(
+            imageBytes: imageBytes,
+            onApply: (crop) => setAlbumCover(album, imageBytes, crop: crop),
+          ),
         ),
       );
-      if (crop == null || !context.mounted) return;
-
-      await setAlbumCover(album, imageBytes, crop: crop);
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

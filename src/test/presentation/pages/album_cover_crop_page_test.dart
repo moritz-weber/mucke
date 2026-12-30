@@ -69,7 +69,8 @@ void main() {
     expect(controller.aspectRatio, 1.0);
   });
 
-  testWidgets('Original returns the full image crop', (tester) async {
+  testWidgets('No crop hides the crop editor and returns the full image',
+      (tester) async {
     final image = img.Image(width: 400, height: 200);
     img.fill(image, color: img.ColorRgb8(200, 40, 40));
     await tester.pumpWidget(
@@ -85,8 +86,15 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.text('Original'));
+    await tester.tap(find.text('No crop'));
     await tester.pump();
+
+    expect(find.byType(CropImage), findsNothing);
+    expect(
+      tester.widget<Image>(find.byType(Image)).fit,
+      BoxFit.contain,
+    );
+
     await tester.tap(find.byKey(const ValueKey('ALBUM_COVER_CROP_APPLY')));
     await tester.pump();
 

@@ -195,11 +195,14 @@ void main() {
       (tester) async {
     GetIt.instance.registerSingleton<NavigationStore>(NavigationStore());
     var played = false;
+    final scrollController = ScrollController();
+    addTearDown(scrollController.dispose);
 
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: CustomScrollView(
+            controller: scrollController,
             slivers: [
               ArtistHeaderSimple(
                 artist: const Artist(
@@ -220,9 +223,22 @@ void main() {
       176,
     );
     expect(find.text('Info'), findsOneWidget);
+    final titleRect =
+        tester.getRect(find.text('Nahko & Medicine for the People'));
+    final infoRect = tester.getRect(find.text('Info'));
+    expect(titleRect.bottom, lessThanOrEqualTo(infoRect.top));
 
     await tester.tap(find.byType(PlayShuffleButton));
     expect(played, isTrue);
+
+    scrollController.jumpTo(500);
+    await tester.pump();
+    expect(find.text('Nahko & Medicine for the People'), findsOneWidget);
+    expect(
+        tester
+            .widget<Text>(find.text('Nahko & Medicine for the People'))
+            .maxLines,
+        1);
   });
 
   testWidgets('ArtistsPage uses ArtistCover for artist list tiles',
