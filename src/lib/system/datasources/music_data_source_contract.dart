@@ -29,7 +29,6 @@ abstract class MusicDataSource {
   Future<void> insertAlbums(List<AlbumModel> albumModels);
   Future<void> deleteAllAlbums();
 
-  /// Updates the cover of a single album and of all songs belonging to it.
   Future<void> updateAlbumCover(
     AlbumModel album, {
     required String? albumArtPath,

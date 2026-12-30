@@ -4,7 +4,7 @@ import '../entities/album.dart';
 import '../entities/cover_crop.dart';
 import '../repositories/music_data_repository.dart';
 
-/// Sets a user-provided cover image for an album.
+/// Set a user-provided cover image for an album.
 class SetAlbumCover {
   SetAlbumCover(this._musicDataRepository);
 

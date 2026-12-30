@@ -33,12 +33,6 @@ import '../models/smart_list_model.dart';
 import '../models/song_model.dart';
 import '../utils.dart';
 
-ProcessedCover _processCoverImage((Uint8List, List<double>?) input) =>
-    processCoverImage(
-      input.$1,
-      crop: input.$2 == null ? null : CoverCrop.fromList(input.$2!),
-    );
-
 class MusicDataRepositoryImpl implements MusicDataRepository {
   MusicDataRepositoryImpl(
     this._localMusicFetcher,
@@ -188,12 +182,10 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
     Uint8List imageBytes, {
     CoverCrop? crop,
   }) async {
-    final (imagePath, color) = await _storeCustomCover(album.id, imageBytes, crop: crop);
+    final (imagePath, color) =
+        await _storeCustomCover('custom_album_${album.id}', imageBytes, crop: crop);
     await _applyAlbumCover(album, albumArtPath: imagePath, color: color, customCover: true);
-    // The previous cover file must outlive the database update: the album
-    // stream delivers the new path asynchronously, so deleting the old file
-    // right away would briefly show the placeholder image until the update
-    // arrives. Housekeeping reclaims it later.
+    // to prevent UI glitches, we delete the old cover later
     _scheduleCustomCoverCleanup();
   }
 
@@ -217,6 +209,7 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
       color: color == null ? detectedColor : Color(color),
       customCover: true,
     );
+    // to prevent UI glitches, we delete the old cover later
     _scheduleCustomCoverCleanup();
   }
 
@@ -230,6 +223,7 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
       color: color,
       customCover: false,
     );
+    // to prevent UI glitches, we delete the old cover later
     _scheduleCustomCoverCleanup();
   }
 
@@ -239,8 +233,8 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
     Uint8List imageBytes, {
     CoverCrop? crop,
   }) async {
-    final (imagePath, color) = await _storeCustomArtistCover(
-      artist.id,
+    final (imagePath, color) = await _storeCustomCover(
+      'custom_artist_${artist.id}',
       imageBytes,
       crop: crop,
     );
@@ -250,6 +244,7 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
       color: color,
       customCover: true,
     );
+    // to prevent UI glitches, we delete the old cover later
     _scheduleCustomCoverCleanup();
   }
 
@@ -273,41 +268,38 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
       color: color == null ? detectedColor : Color(color),
       customCover: true,
     );
+    // to prevent UI glitches, we delete the old cover later
     _scheduleCustomCoverCleanup();
   }
 
   @override
   Future<void> resetArtistCover(Artist artist) async {
     final defaultCoverPath = await _defaultArtistCoverPath(artist.id);
-    final color = defaultCoverPath == null
-        ? null
-        : await _accentColorFor(defaultCoverPath);
+    final color = defaultCoverPath == null ? null : await _accentColorFor(defaultCoverPath);
     await _applyArtistCover(
       artist,
       coverPath: defaultCoverPath,
       color: color,
       customCover: false,
     );
+    // to prevent UI glitches, we delete the old cover later
     _scheduleCustomCoverCleanup();
   }
 
   @override
   Future<void> cleanupCustomCovers() => _deleteUnreferencedCustomCovers();
 
-  /// Crops [imageBytes] to [crop], or a centered square when it is omitted,
-  /// downscales it and stores it as the custom cover of [albumId]. Returns the
-  /// path of the stored image and its accent color.
+  /// Decode, crop, downscale and store the cover image.
   ///
-  /// The file name contains a timestamp so that replacing a cover produces a
-  /// new path. Flutter caches decoded images by path, so reusing the same path
-  /// would keep showing the old cover.
+  /// If no [crop] is provided, a centered square crop is applied.
+  ///
+  /// Returns the path of the stored image and its accent color.
   Future<(String, Color)> _storeCustomCover(
-    int albumId,
+    String fileStem,
     Uint8List imageBytes, {
     CoverCrop? crop,
   }) async {
-    // Decoding and resizing a full-size photo takes long enough to drop frames,
-    // so it happens on a background isolate.
+    // compute heavy -> offload to background isolate
     final processed = await compute(
       _processCoverImage,
       (imageBytes, crop?.toList()),
@@ -316,45 +308,17 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
     final dir = Directory('${(await getApplicationSupportDirectory()).path}/covers');
     if (!dir.existsSync()) dir.createSync(recursive: true);
 
-    final file = File('${dir.path}/custom_${albumId}_${DateTime.now().millisecondsSinceEpoch}.jpg');
+    // timestamp is necessary for flutter to identify the change
+    final file = File('${dir.path}/${fileStem}_${DateTime.now().millisecondsSinceEpoch}.jpg');
     await file.writeAsBytes(processed.jpegBytes);
     return (file.path, Color(processed.accentColor));
   }
 
-  Future<(String, Color)> _storeCustomArtistCover(
-    int artistId,
-    Uint8List imageBytes, {
-    CoverCrop? crop,
-  }) async {
-    final processed = await compute(
-      _processCoverImage,
-      (imageBytes, crop?.toList()),
-    );
-
-    final dir = Directory(
-      '${(await getApplicationSupportDirectory()).path}/covers',
-    );
-    if (!dir.existsSync()) dir.createSync(recursive: true);
-
-    final file = File(
-      '${dir.path}/custom_artist_${artistId}_${DateTime.now().millisecondsSinceEpoch}.jpg',
-    );
-    await file.writeAsBytes(processed.jpegBytes);
-    return (file.path, Color(processed.accentColor));
-  }
-
-  /// Deletes custom cover files that are not referenced by the database and
-  /// were not written while the referenced paths were collected.
-  ///
-  /// Formerly this ran directly after each cover change, but the album stream
-  /// delivers the new path asynchronously: deleting the old file before the
-  /// UI sees the new path made the placeholder image flash for a moment.
+  /// Delete custom cover files that are not referenced by the database.
   Future<void> _deleteUnreferencedCustomCovers() async {
     final dir = Directory('${(await getApplicationSupportDirectory()).path}/covers');
     if (!dir.existsSync()) return;
 
-    // Songs also carry the cover path of their album, so scanning both tables
-    // covers albums whose song rows could go stale in between.
     final referenced = {
       for (final album in await _musicDataSource.getAlbums())
         if (album.albumArtPath != null) album.albumArtPath!,
@@ -380,9 +344,7 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
     }
   }
 
-  /// Runs the custom cover cleanup once shortly after the current work, so a
-  /// deleted cover file outlives the database update but is still reclaimed
-  /// within the same app session. Called fire-and-forget.
+  /// Run the custom cover cleanup once shortly after the current work.
   void _scheduleCustomCoverCleanup() {
     Future.delayed(_customCoverCleanupDelay, () async {
       try {
@@ -413,9 +375,7 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
       customCover: customCover,
     );
 
-    // The album of the day subject holds an album snapshot, so it has to be
-    // refreshed explicitly; otherwise the home widget keeps showing the old
-    // cover until the next minute tick.
+    // refresh home widgets to update any widgets potentially showing an old cover
     _updateHighlightStreams();
   }
 
@@ -431,6 +391,8 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
       color: color,
       customCover: customCover,
     );
+
+    // refresh home widgets to update any widgets potentially showing an old cover
     _updateHighlightStreams();
   }
 
@@ -879,10 +841,15 @@ class MusicDataRepositoryImpl implements MusicDataRepository {
   DateTime _day(DateTime dateTime) {
     return DateTime(dateTime.year, dateTime.month, dateTime.day);
   }
-  
+
   @override
   ValueStream<int?> get numFileStream => _localMusicFetcher.fileNumStream;
-  
+
   @override
   ValueStream<int?> get progressStream => _localMusicFetcher.progressStream;
 }
+
+ProcessedCover _processCoverImage((Uint8List, List<double>?) input) => processCoverImage(
+      input.$1,
+      crop: input.$2 == null ? null : CoverCrop.fromList(input.$2!),
+    );

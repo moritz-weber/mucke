@@ -4,6 +4,7 @@ import '../entities/artist.dart';
 import '../entities/cover_crop.dart';
 import '../repositories/music_data_repository.dart';
 
+/// Set a user-provided cover image for an artist.
 class SetArtistCover {
   SetArtistCover(this._musicDataRepository);
 

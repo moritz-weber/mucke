@@ -153,8 +153,7 @@ class LocalMusicFetcherImpl implements LocalMusicFetcher {
       albumIdMap[albumString] = albumId;
       newAlbumId = max(newAlbumId, albumId + 1);
 
-      // A user-provided cover must survive rescans: keep the existing cover and
-      // accent color instead of extracting art from the files again.
+      // preserve custom covers if they exist for this album
       final customCoverAlbum =
           albumsInDb.firstWhereOrNull((a) => a.id == albumId && a.customCover);
       if (customCoverAlbum != null && customCoverAlbum.albumArtPath != null) {

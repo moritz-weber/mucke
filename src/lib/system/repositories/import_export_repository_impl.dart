@@ -63,15 +63,6 @@ class ImportExportRepositoryImpl implements ImportExportRepository {
     return data;
   }
 
-  // @override
-  // Future<bool> importData(AppData data, DataSelection selection) async {
-  //   if (selection.generalSettings && data.generalSettings != null) {
-  //     final settings = data.generalSettings!;
-  //     await _loadSettings(settings.map((key, value) => MapEntry(key, value as String)));
-  //   }
-  //   return true;
-  // }
-
   @override
   Future<String?> exportData(String outputPath, DataSelection selection) async {
     final packageInfo = await PackageInfo.fromPlatform();

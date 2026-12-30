@@ -61,7 +61,6 @@ class _AlbumDetailsPageState extends State<AlbumDetailsPage> {
     final NavigationStore navStore = GetIt.I<NavigationStore>();
     final MusicDataStore musicDataStore = GetIt.I<MusicDataStore>();
 
-
     return Scaffold(
       body: Material(
         child: Observer(
@@ -147,8 +146,7 @@ class _AlbumDetailsPageState extends State<AlbumDetailsPage> {
                       if (albumArtist != null)
                         navStore.pushOnLibrary(
                           MaterialPageRoute<Widget>(
-                            builder: (BuildContext context) =>
-                                ArtistDetailsPage(
+                            builder: (BuildContext context) => ArtistDetailsPage(
                               artist: albumArtist!,
                             ),
                           ),
@@ -194,7 +192,8 @@ class _AlbumDetailsPageState extends State<AlbumDetailsPage> {
                                   contentPadding: const EdgeInsets.only(left: HORIZONTAL_PADDING),
                                 ),
                               if (songsByDisc.length > 1)
-                                const Divider(indent: HORIZONTAL_PADDING, endIndent: HORIZONTAL_PADDING),
+                                const Divider(
+                                    indent: HORIZONTAL_PADDING, endIndent: HORIZONTAL_PADDING),
                               for (int s = 0; s < songsByDisc[d].length; s++)
                                 SongListTileNumbered(
                                   song: songsByDisc[d][s],

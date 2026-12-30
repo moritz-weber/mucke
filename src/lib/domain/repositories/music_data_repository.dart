@@ -75,12 +75,11 @@ abstract class MusicDataInfoRepository {
 abstract class MusicDataRepository extends MusicDataInfoRepository {
   Future<ScanResult> updateDatabase({bool force = false});
 
-  /// Sets a user-provided cover image for [album].
+  /// Set a user-provided cover image for [album].
   ///
-  /// [imageBytes] are the raw bytes of the image the user picked and [crop]
-  /// is the selected area. The image is cropped, downscaled and stored. The
-  /// album and all of its songs are updated to use the new cover, and the
-  /// accent color is regenerated. Without [crop], a centered square is used.
+  /// The image is cropped and downscaled. The album and all of its songs are
+  /// updated to use the new cover, and the accent color is regenerated.
+  /// Without [crop], a centered square is used.
   Future<void> setAlbumCover(
     Album album,
     Uint8List imageBytes, {
@@ -94,10 +93,15 @@ abstract class MusicDataRepository extends MusicDataInfoRepository {
     required int? color,
   });
 
-  /// Restores the cover that the library scan found for [album], or removes the
+  /// Restore the cover that the library scan found for [album], or remove the
   /// cover if the scan did not find one.
   Future<void> resetAlbumCover(Album album);
 
+  /// Set a user-provided cover image for [album].
+  ///
+  /// The image is cropped and downscaled. The album and all of its songs are
+  /// updated to use the new cover, and the accent color is regenerated.
+  /// Without [crop], a centered square is used.
   Future<void> setArtistCover(
     Artist artist,
     Uint8List imageBytes, {
@@ -110,14 +114,11 @@ abstract class MusicDataRepository extends MusicDataInfoRepository {
     required int? color,
   });
 
+  /// Restore the cover that the library scan found for [artist], or remove the
+  /// cover if the scan did not find one.
   Future<void> resetArtistCover(Artist artist);
 
-  /// Deletes custom cover files that are no longer referenced by the database.
-  ///
-  /// Custom covers are not deleted when they are replaced, so that the UI keeps
-  /// showing them until the cover update reaches the album stream. This
-  /// housekeeping removes them afterwards; call it once on startup and
-  /// fire-and-forget after each cover change.
+  /// Delete custom cover files that are no longer referenced by the database.
   Future<void> cleanupCustomCovers();
 
   Future<void> setSongsBlockLevel(List<Song> songs, int blockLevel);
