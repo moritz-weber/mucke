@@ -237,7 +237,10 @@ class MockMusicDataRepository extends _i1.Mock
             album,
             imageBytes,
           ],
-          {#crop: crop, #color: color},
+          {
+            #crop: crop,
+            #color: color,
+          },
         ),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
@@ -267,7 +270,10 @@ class MockMusicDataRepository extends _i1.Mock
             artist,
             imageBytes,
           ],
-          {#crop: crop, #color: color},
+          {
+            #crop: crop,
+            #color: color,
+          },
         ),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
@@ -411,8 +417,9 @@ class MockMusicDataRepository extends _i1.Mock
     String? name,
     String? iconString,
     String? gradientString,
-    _i13.ShuffleMode? shuffleMode,
-  ) =>
+    _i13.ShuffleMode? shuffleMode, {
+    List<_i4.Song>? songs = const [],
+  }) =>
       (super.noSuchMethod(
         Invocation.method(
           #insertPlaylist,
@@ -422,6 +429,7 @@ class MockMusicDataRepository extends _i1.Mock
             gradientString,
             shuffleMode,
           ],
+          {#songs: songs},
         ),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),

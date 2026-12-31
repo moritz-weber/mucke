@@ -914,6 +914,18 @@ abstract class L10n {
   /// **'Add to playlist'**
   String get addToPlaylist;
 
+  /// No description provided for @createPlaylistFromSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'Create playlist from songs'**
+  String get createPlaylistFromSongs;
+
+  /// No description provided for @nSongsFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No songs} =1{One song} other{{count} songs}} from {name}'**
+  String nSongsFrom(String name, num count);
+
   /// No description provided for @removeFromPlaylist.
   ///
   /// In en, this message translates to:

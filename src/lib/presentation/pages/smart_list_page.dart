@@ -18,6 +18,7 @@ import '../widgets/play_shuffle_button.dart';
 import '../widgets/playlist_cover.dart';
 import '../widgets/song_bottom_sheet.dart';
 import '../widgets/song_list_tile.dart';
+import 'playlist_form_page.dart';
 import 'smart_list_form_page.dart';
 
 class SmartListPage extends StatefulWidget {
@@ -65,6 +66,7 @@ class _SmartListPageState extends State<SmartListPage> {
             child: CustomScrollView(
               slivers: [
                 CoverSliverAppBar(
+                  titleAlignment: Alignment.centerLeft,
                   actions: [
                     Observer(
                       builder: (context) {
@@ -91,11 +93,26 @@ class _SmartListPageState extends State<SmartListPage> {
                       builder: (context) {
                         final isMultiSelectEnabled = store.selection.isMultiSelectEnabled;
 
+                        if (!isMultiSelectEnabled)
+                          return IconButton(
+                            key: GlobalKey(),
+                            icon: const Icon(Icons.playlist_add_circle_rounded),
+                            tooltip: L10n.of(context)!.createPlaylistFromSongs,
+                            onPressed: () => _createPlaylistFromSongs(smartList, songs),
+                          );
+
+                        return Container();
+                      },
+                    ),
+                    Observer(
+                      builder: (context) {
+                        final isMultiSelectEnabled = store.selection.isMultiSelectEnabled;
+
                         if (isMultiSelectEnabled)
                           return IconButton(
                             key: GlobalKey(),
                             icon: const Icon(Icons.more_vert_rounded),
-                            onPressed: () => _openMultiselectMenu(context),
+                            onPressed: () => _openMultiselectMenu(context, smartList),
                           );
 
                         return Container();
@@ -191,7 +208,7 @@ class _SmartListPageState extends State<SmartListPage> {
     );
   }
 
-  Future<void> _openMultiselectMenu(BuildContext context) async {
+  Future<void> _openMultiselectMenu(BuildContext context, SmartList smartList) async {
     final audioStore = GetIt.I<AudioStore>();
     final musicDataStore = GetIt.I<MusicDataStore>();
 
@@ -238,9 +255,29 @@ class _SmartListPageState extends State<SmartListPage> {
               },
             ),
             AddToPlaylistTile(songs: songs, musicDataStore: musicDataStore),
+            ListTile(
+              title: Text(L10n.of(context)!.createPlaylistFromSongs),
+              leading: const Icon(Icons.playlist_add_circle_rounded),
+              onTap: () {
+                Navigator.of(context, rootNavigator: true).pop();
+                _createPlaylistFromSongs(smartList, songs);
+              },
+            ),
           ],
         );
       }),
+    );
+  }
+
+  void _createPlaylistFromSongs(SmartList smartList, List<Song> songs) {
+    GetIt.I<NavigationStore>().push(
+      context,
+      MaterialPageRoute(
+        builder: (BuildContext context) => PlaylistFormPage.fromSongs(
+          source: smartList,
+          songs: songs,
+        ),
+      ),
     );
   }
 }

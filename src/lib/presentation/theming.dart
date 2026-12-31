@@ -105,6 +105,7 @@ ThemeData theme() => ThemeData(
       ),
       textSelectionTheme: const TextSelectionThemeData(
         cursorColor: LIGHT2,
+        selectionHandleColor: LIGHT1,
       ),
       tabBarTheme: const TabBarThemeData(
         labelColor: Colors.white,
@@ -215,7 +216,7 @@ const TextStyle TEXT_BIG = TextStyle(
 
 const TextStyle TEXT_SUBTITLE = TextStyle(
   fontSize: 18.0,
-  fontWeight: FontWeight.w200,
+  fontWeight: FontWeight.w300,
 );
 
 const TextStyle TEXT_SMALL_HEADLINE = TextStyle(

@@ -459,6 +459,21 @@ class L10nFr extends L10n {
   String get addToPlaylist => 'Ajouter à la liste de lecture';
 
   @override
+  String get createPlaylistFromSongs => 'Create playlist from songs';
+
+  @override
+  String nSongsFrom(String name, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: 'One song',
+      zero: 'No songs',
+    );
+    return '$_temp0 from $name';
+  }
+
+  @override
   String get removeFromPlaylist => 'Retirer de la liste de lecture';
 
   @override
