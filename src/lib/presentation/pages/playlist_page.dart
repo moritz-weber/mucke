@@ -11,7 +11,6 @@ import '../state/audio_store.dart';
 import '../state/music_data_store.dart';
 import '../state/navigation_store.dart';
 import '../state/play_list_page_store.dart';
-import '../state/playlist_form_store.dart';
 import '../theming.dart';
 import '../utils.dart' as utils;
 import '../widgets/bottom_sheet/add_to_playlist.dart';
@@ -319,11 +318,9 @@ class _PlaylistPageState extends State<PlaylistPage> {
     GetIt.I<NavigationStore>().push(
       context,
       MaterialPageRoute(
-        builder: (BuildContext context) => PlaylistFormPage(
-          copy: PlaylistCopy(
-            original: playlist,
-            songs: songs,
-          ),
+        builder: (BuildContext context) => PlaylistFormPage.fromSongs(
+          source: playlist,
+          songs: songs,
         ),
       ),
     );

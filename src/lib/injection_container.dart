@@ -10,6 +10,7 @@ import 'domain/actors/persistence_actor.dart';
 import 'domain/actors/platform_integration_actor.dart';
 import 'domain/entities/album.dart';
 import 'domain/entities/artist.dart';
+import 'domain/entities/custom_list.dart';
 import 'domain/entities/home_widgets/artist_of_day.dart';
 import 'domain/entities/home_widgets/history.dart';
 import 'domain/entities/home_widgets/playlists.dart';
@@ -166,9 +167,13 @@ Future<void> setupGetIt() async {
     (Album album, _) =>
         AlbumPageStore(album: album, musicDataInfoRepository: getIt()),
   );
-  getIt.registerFactoryParam<PlaylistFormStore, Playlist?, PlaylistCopy?>(
-    (Playlist? playlist, PlaylistCopy? copy) =>
-        PlaylistFormStore(musicDataRepository: getIt(), playlist: playlist, copy: copy),
+  getIt.registerFactoryParam<PlaylistFormStore, Playlist?, (CustomList, List<Song>)?>(
+    (Playlist? playlist, (CustomList, List<Song>)? source) => PlaylistFormStore(
+      musicDataRepository: getIt(),
+      playlist: playlist,
+      source: source?.$1,
+      songs: source?.$2 ?? const [],
+    ),
   );
   getIt.registerFactoryParam<PlaylistPageStore, Playlist, void>(
     (Playlist? playlist, _) => PlaylistPageStore(

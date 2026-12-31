@@ -11,33 +11,30 @@ import 'cover_customization_store.dart';
 
 part 'playlist_form_store.g.dart';
 
-class PlaylistCopy {
-  const PlaylistCopy({required this.original, required this.songs});
-
-  final CustomList original;
-  final List<Song> songs;
-}
-
 class PlaylistFormStore extends _PlaylistStore with _$PlaylistFormStore {
   PlaylistFormStore({
     required MusicDataRepository musicDataRepository,
     Playlist? playlist,
-    PlaylistCopy? copy,
-  }) : super(musicDataRepository, playlist, copy);
+    CustomList? source,
+    List<Song> songs = const [],
+  })  : assert(playlist == null || source == null),
+        super(musicDataRepository, playlist, source, songs);
 }
 
 abstract class _PlaylistStore with Store {
   _PlaylistStore(
     this._musicDataRepository,
     this._playlist,
-    this._copy,
-  );
+    this._source,
+    List<Song> songs,
+  ) : _songs = List.unmodifiable(songs);
 
   final MusicDataRepository _musicDataRepository;
   final Playlist? _playlist;
-  final PlaylistCopy? _copy;
+  final CustomList? _source;
+  final List<Song> _songs;
 
-  late final CustomList? _initialValues = _playlist ?? _copy?.original;
+  late final CustomList? _initialValues = _playlist ?? _source;
 
   final FormErrorState error = FormErrorState();
 
@@ -94,7 +91,7 @@ abstract class _PlaylistStore with Store {
       cover.iconString,
       cover.gradientString,
       shuffleMode,
-      songs: _copy?.songs ?? [],
+      songs: _songs,
     );
   }
 

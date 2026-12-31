@@ -9,7 +9,6 @@ import '../l10n_utils.dart';
 import '../state/audio_store.dart';
 import '../state/music_data_store.dart';
 import '../state/navigation_store.dart';
-import '../state/playlist_form_store.dart';
 import '../state/smart_list_page_store.dart';
 import '../utils.dart' as utils;
 import '../widgets/bottom_sheet/add_to_playlist.dart';
@@ -274,11 +273,9 @@ class _SmartListPageState extends State<SmartListPage> {
     GetIt.I<NavigationStore>().push(
       context,
       MaterialPageRoute(
-        builder: (BuildContext context) => PlaylistFormPage(
-          copy: PlaylistCopy(
-            original: smartList,
-            songs: songs,
-          ),
+        builder: (BuildContext context) => PlaylistFormPage.fromSongs(
+          source: smartList,
+          songs: songs,
         ),
       ),
     );
