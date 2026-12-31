@@ -4,6 +4,7 @@
 
 - Allow setting album covers manually (#170).
 - Add artwork for artists (#145).
+- Add feature to create playlist from songs of existing playlist or smart list.
 
 ## 1.7.2
 
