@@ -33,9 +33,8 @@ class ArtistHeader extends StatelessWidget {
 
     final imageHeight = MediaQuery.sizeOf(context).width / 2;
     final headerHeight = imageHeight + 48.0;
-    final appBarColor = artist.color == null
-        ? Theme.of(context).primaryColor
-        : utils.bgColor(artist.color);
+    final appBarColor =
+        artist.color == null ? Theme.of(context).primaryColor : utils.bgColor(artist.color);
     final topPadding = MediaQuery.of(context).padding.top;
     return SliverAppBar(
       pinned: true,
@@ -57,14 +56,12 @@ class ArtistHeader extends StatelessWidget {
       ],
       flexibleSpace: Builder(
         builder: (context) {
-          final settings = context
-              .dependOnInheritedWidgetOfExactType<FlexibleSpaceBarSettings>();
-          final collapseProgress =
-              settings == null || settings.maxExtent == settings.minExtent
-                  ? 0.0
-                  : ((settings.maxExtent - settings.currentExtent) /
-                          (settings.maxExtent - settings.minExtent))
-                      .clamp(0.0, 1.0);
+          final settings = context.dependOnInheritedWidgetOfExactType<FlexibleSpaceBarSettings>();
+          final collapseProgress = settings == null || settings.maxExtent == settings.minExtent
+              ? 0.0
+              : ((settings.maxExtent - settings.currentExtent) /
+                      (settings.maxExtent - settings.minExtent))
+                  .clamp(0.0, 1.0);
           final compact = collapseProgress >= 1.0;
           final infoFade = ((collapseProgress - 0.2) / 0.3).clamp(0.0, 1.0);
           final buttonOffset = 64.0 * collapseProgress;
@@ -128,9 +125,7 @@ class ArtistHeader extends StatelessWidget {
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
                                   colors: [
-                                    Theme.of(context)
-                                        .scaffoldBackgroundColor
-                                        .withAlpha(200),
+                                    Theme.of(context).scaffoldBackgroundColor.withAlpha(200),
                                     Colors.transparent,
                                   ],
                                 ),
@@ -172,6 +167,9 @@ class ArtistHeader extends StatelessWidget {
                   opacity: 1.0 - infoFade,
                   child: Text(
                     info,
+                    style: TextStyle(
+                      fontSize: 16 * (1.0 - collapseProgress),
+                    ),
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -307,12 +305,8 @@ class _ArtistCoverPainter extends CustomPainter {
     final halfWidthDelta = (visibleRect.width - destinationSize.width) / 2.0;
     final halfHeightDelta = (visibleRect.height - destinationSize.height) / 2.0;
     final destination = Rect.fromLTWH(
-      visibleRect.left +
-          halfWidthDelta +
-          _artistCoverAlignment.x * halfWidthDelta,
-      visibleRect.top +
-          halfHeightDelta +
-          _artistCoverAlignment.y * halfHeightDelta,
+      visibleRect.left + halfWidthDelta + _artistCoverAlignment.x * halfWidthDelta,
+      visibleRect.top + halfHeightDelta + _artistCoverAlignment.y * halfHeightDelta,
       destinationSize.width,
       destinationSize.height,
     );
@@ -331,8 +325,7 @@ class _ArtistCoverPainter extends CustomPainter {
     canvas.clipRect(Offset.zero & size);
 
     if (drawnHiddenHeight > 0.0) {
-      final sourceStart =
-          sourceRect.top - drawnHiddenHeight / logicalPixelsPerImagePixel;
+      final sourceStart = sourceRect.top - drawnHiddenHeight / logicalPixelsPerImagePixel;
       canvas.drawImageRect(
         image,
         Rect.fromLTRB(
@@ -379,7 +372,6 @@ class _ArtistCoverPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ArtistCoverPainter oldDelegate) {
-    return oldDelegate.imageInfo != imageInfo ||
-        oldDelegate.topPadding != topPadding;
+    return oldDelegate.imageInfo != imageInfo || oldDelegate.topPadding != topPadding;
   }
 }

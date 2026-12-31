@@ -47,43 +47,62 @@ class ArtistHeaderSimple extends StatelessWidget {
       ],
       flexibleSpace: Builder(
         builder: (context) {
-          final settings = context
-              .dependOnInheritedWidgetOfExactType<FlexibleSpaceBarSettings>();
-          final collapseProgress =
-              settings == null || settings.maxExtent == settings.minExtent
-                  ? 0.0
-                  : ((settings.maxExtent - settings.currentExtent) /
-                          (settings.maxExtent - settings.minExtent))
-                      .clamp(0.0, 1.0);
+          final settings = context.dependOnInheritedWidgetOfExactType<FlexibleSpaceBarSettings>();
+          final collapseProgress = settings == null || settings.maxExtent == settings.minExtent
+              ? 0.0
+              : ((settings.maxExtent - settings.currentExtent) /
+                      (settings.maxExtent - settings.minExtent))
+                  .clamp(0.0, 1.0);
           final compact = collapseProgress >= 1.0;
           final infoFade = ((collapseProgress - 0.2) / 0.3).clamp(0.0, 1.0);
           final buttonOffset = 64.0 * collapseProgress;
+
+          final titleLarge = Theme.of(context).textTheme.titleLarge!;
+          final titleLargeSize = titleLarge.fontSize ?? 36.0;
+          final displaySmall = Theme.of(context).textTheme.displaySmall!;
+          final displaySmallSize = displaySmall.fontSize ?? 8.0;
 
           return Stack(
             fit: StackFit.expand,
             children: [
               FlexibleSpaceBar(
                 centerTitle: true,
+                expandedTitleScale: 1.0,
                 titlePadding: EdgeInsets.only(
                   left: 48.0,
                   right: 48.0,
                   top: topPadding,
-                  bottom: 48.0 * (1.0 - collapseProgress),
+                  // bottom: 48.0 * (1.0 - collapseProgress),
                 ),
-                title: SizedBox.expand(
-                  child: Align(
-                    alignment: Alignment(0.0, 1.0 - collapseProgress),
-                    child: Text(
-                      artist.name,
-                      style: TextStyle.lerp(
-                        Theme.of(context).textTheme.displaySmall,
-                        Theme.of(context).textTheme.titleLarge,
-                        collapseProgress,
+                title: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        artist.name,
+                        style: TextStyle.lerp(
+                          displaySmall.copyWith(fontSize: displaySmallSize * 1.5),
+                          titleLarge.copyWith(fontSize: titleLargeSize * 1.0),
+                          collapseProgress,
+                        ),
+                        textAlign: TextAlign.center,
+                        maxLines: compact ? 1 : 3,
+                        overflow: compact ? TextOverflow.ellipsis : null,
                       ),
-                      textAlign: TextAlign.center,
-                      maxLines: compact ? 1 : 3,
-                      overflow: compact ? TextOverflow.ellipsis : null,
-                    ),
+                      Opacity(
+                        opacity: 1.0 - infoFade,
+                        child: Text(
+                          info,
+                          style: TextStyle(
+                            fontSize: 16 * (1.0 - collapseProgress),
+                          ),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 background: Container(
@@ -108,20 +127,20 @@ class ArtistHeaderSimple extends StatelessWidget {
                   onPressed: onPlay,
                 ),
               ),
-              Positioned(
-                left: 80.0,
-                right: 80.0,
-                bottom: 24.0,
-                child: Opacity(
-                  opacity: 1.0 - infoFade,
-                  child: Text(
-                    info,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
+              // Positioned(
+              //   left: 80.0,
+              //   right: 80.0,
+              //   bottom: 24.0,
+              //   child: Opacity(
+              //     opacity: 1.0 - infoFade,
+              //     child: Text(
+              //       info,
+              //       textAlign: TextAlign.center,
+              //       maxLines: 1,
+              //       overflow: TextOverflow.ellipsis,
+              //     ),
+              //   ),
+              // ),
             ],
           );
         },
