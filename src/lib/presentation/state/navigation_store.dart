@@ -50,7 +50,7 @@ abstract class _NavigationStore with Store {
     return Navigator.of(context).push(route);
   }
 
-  void pop<T extends Object?>(BuildContext context) {
+  void pop<T extends Object?>(BuildContext context, [T? result]) {
     _log.fine('pop');
     _log.fine(
       'history: ${_navTypeHistory.length} (${_navTypeHistory.isEmpty ? "-" : _navTypeHistory.last})',
@@ -90,7 +90,7 @@ abstract class _NavigationStore with Store {
         break;
     }
 
-    return Navigator.of(context).pop();
+    Navigator.of(context).pop(result);
   }
 
   void pushOnLibrary(Route route) {

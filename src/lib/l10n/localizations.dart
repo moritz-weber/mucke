@@ -296,6 +296,18 @@ abstract class L10n {
   /// **'A comma-separated list of allowed file extensions. Lower- or uppercase does not matter. If you are unsure about this, just use the default.'**
   String get allowedFileExtensionsDescription;
 
+  /// No description provided for @artistCoverFileStems.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist picture file names'**
+  String get artistCoverFileStems;
+
+  /// No description provided for @artistCoverFileStemsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A comma-separated list of file names used to find artist pictures. The default is \'artist\'. Supported extensions are jpg, jpeg, png, and webp. Lower- or uppercase doesn\'t matter.'**
+  String get artistCoverFileStemsDescription;
+
   /// No description provided for @manageBlockedFiles.
   ///
   /// In en, this message translates to:
@@ -613,6 +625,42 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Customize Cover'**
   String get customizeCover;
+
+  /// No description provided for @cropSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get cropSquare;
+
+  /// No description provided for @cropLandscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape'**
+  String get cropLandscape;
+
+  /// No description provided for @cropFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get cropFree;
+
+  /// No description provided for @cropNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No crop'**
+  String get cropNone;
+
+  /// No description provided for @cropOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get cropOriginal;
+
+  /// No description provided for @resetCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Cover'**
+  String get resetCover;
 
   /// No description provided for @playbackMode.
   ///
@@ -1106,6 +1154,24 @@ abstract class L10n {
   /// **'Songs, Albums, and Artists'**
   String get songsAlbumsArtists;
 
+  /// Include user-provided album and artist cover files in the export.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom cover images'**
+  String get customCovers;
+
+  /// No description provided for @customCoversAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{num} custom covers available'**
+  String customCoversAvailable(int num);
+
+  /// No description provided for @customCoversDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore custom cover images.'**
+  String get customCoversDescription;
+
   /// No description provided for @librarySettings.
   ///
   /// In en, this message translates to:
@@ -1123,6 +1189,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Data export failed!'**
   String get dataExportFailed;
+
+  /// No description provided for @dataImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Data import failed!'**
+  String get dataImportFailed;
 
   /// No description provided for @yourPlaylists.
   ///
@@ -1231,6 +1303,12 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Error reading data file.'**
   String get errorReadData;
+
+  /// No description provided for @errorSetCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not set the cover image.'**
+  String get errorSetCover;
 
   /// No description provided for @createSmartlists.
   ///

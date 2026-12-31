@@ -101,6 +101,13 @@ class L10nUk extends L10n {
       'Список дозволених розширень файлів через кому. Малі чи великі літери не мають значення. Якщо ви не впевнені в цьому, просто використовуйте значення за замовчуванням.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names used to find artist pictures. The default is \'artist\'. Supported extensions are jpg, jpeg, png, and webp. Lower- or uppercase doesn\'t matter.';
+
+  @override
   String get manageBlockedFiles => 'Керування заблокованими файлами';
 
   @override
@@ -274,6 +281,24 @@ class L10nUk extends L10n {
 
   @override
   String get customizeCover => 'Налаштувати обкладинку';
+
+  @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropLandscape => 'Landscape';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get cropNone => 'No crop';
+
+  @override
+  String get cropOriginal => 'Original';
+
+  @override
+  String get resetCover => 'Reset Cover';
 
   @override
   String get playbackMode => 'Режим відтворення';
@@ -574,6 +599,17 @@ class L10nUk extends L10n {
   String get songsAlbumsArtists => 'Пісні, альбоми та виконавці';
 
   @override
+  String get customCovers => 'Custom cover images';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'Налаштування бібліотеки';
 
   @override
@@ -583,6 +619,9 @@ class L10nUk extends L10n {
 
   @override
   String get dataExportFailed => 'Не вдалося експортувати дані!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'Ваші списки відтворення';
@@ -642,6 +681,9 @@ class L10nUk extends L10n {
 
   @override
   String get errorReadData => 'Помилка читання файлу даних.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Створити розумні списки';

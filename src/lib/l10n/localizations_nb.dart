@@ -100,6 +100,13 @@ class L10nNb extends L10n {
       'En kommadelt liste over tillatte filtyper. Det har ingen betydning om du bruker små eller store bokstaver. Hvis du er usikker, bør du beholde standardinnstillingen.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names used to find artist pictures. The default is \'artist\'. Supported extensions are jpg, jpeg, png, and webp. Lower- or uppercase doesn\'t matter.';
+
+  @override
   String get manageBlockedFiles => 'Håndter blokkerte filer';
 
   @override
@@ -272,6 +279,24 @@ class L10nNb extends L10n {
 
   @override
   String get customizeCover => 'Tilpass omslag';
+
+  @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropLandscape => 'Landscape';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get cropNone => 'No crop';
+
+  @override
+  String get cropOriginal => 'Original';
+
+  @override
+  String get resetCover => 'Reset Cover';
 
   @override
   String get playbackMode => 'Avspillingsmodus';
@@ -568,6 +593,17 @@ class L10nNb extends L10n {
   String get songsAlbumsArtists => 'Spor, album, og artister';
 
   @override
+  String get customCovers => 'Custom cover images';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'Biblioteksinnstillinger';
 
   @override
@@ -577,6 +613,9 @@ class L10nNb extends L10n {
 
   @override
   String get dataExportFailed => 'Eksportering av data mislyktes!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'Dine spillelister';
@@ -637,6 +676,9 @@ class L10nNb extends L10n {
 
   @override
   String get errorReadData => 'Kunne ikke lese datafil.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Opprett smartlister';

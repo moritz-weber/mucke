@@ -100,6 +100,13 @@ class L10nMs extends L10n {
       'Senarai dipisahkan koma. Huruf kecil atau huruf besar tidak penting.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names used to find artist pictures. The default is \'artist\'. Supported extensions are jpg, jpeg, png, and webp. Lower- or uppercase doesn\'t matter.';
+
+  @override
   String get manageBlockedFiles => 'Urus fail yang disekat';
 
   @override
@@ -272,6 +279,24 @@ class L10nMs extends L10n {
 
   @override
   String get customizeCover => 'Customize Cover';
+
+  @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropLandscape => 'Landscape';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get cropNone => 'No crop';
+
+  @override
+  String get cropOriginal => 'Original';
+
+  @override
+  String get resetCover => 'Reset Cover';
 
   @override
   String get playbackMode => 'Playback Mode';
@@ -568,6 +593,17 @@ class L10nMs extends L10n {
   String get songsAlbumsArtists => 'Songs, Albums, and Artists';
 
   @override
+  String get customCovers => 'Custom cover images';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'Library Settings';
 
   @override
@@ -577,6 +613,9 @@ class L10nMs extends L10n {
 
   @override
   String get dataExportFailed => 'Data export failed!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'Your Playlists';
@@ -635,6 +674,9 @@ class L10nMs extends L10n {
 
   @override
   String get errorReadData => 'Error reading data file.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Create Smartlists';

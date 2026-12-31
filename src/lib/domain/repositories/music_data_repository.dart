@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:rxdart/rxdart.dart';
 
 import '../entities/album.dart';
 import '../entities/artist.dart';
+import '../entities/cover_crop.dart';
 import '../entities/custom_list.dart';
 import '../entities/enums.dart';
 import '../entities/home_widgets/playlists.dart';
@@ -71,6 +74,42 @@ abstract class MusicDataInfoRepository {
 
 abstract class MusicDataRepository extends MusicDataInfoRepository {
   Future<ScanResult> updateDatabase({bool force = false});
+
+  /// Set a user-provided cover image for [album].
+  ///
+  /// The image is cropped and downscaled. The album and all of its songs are
+  /// updated to use the new cover. Without [crop], the full image is resized
+  /// without changing its aspect ratio. [color] can preserve an imported accent
+  /// color; otherwise it is derived from the image.
+  Future<void> setAlbumCover(
+    Album album,
+    Uint8List imageBytes, {
+    CoverCrop? crop,
+    int? color,
+  });
+
+  /// Restore the cover that the library scan found for [album], or remove the
+  /// cover if the scan did not find one.
+  Future<void> resetAlbumCover(Album album);
+
+  /// Set a user-provided cover image for [artist].
+  ///
+  /// The image is cropped and downscaled. Without [crop], the full image is
+  /// resized without changing its aspect ratio. [color] can preserve an imported
+  /// accent color; otherwise it is derived from the image.
+  Future<void> setArtistCover(
+    Artist artist,
+    Uint8List imageBytes, {
+    CoverCrop? crop,
+    int? color,
+  });
+
+  /// Restore the cover that the library scan found for [artist], or remove the
+  /// cover if the scan did not find one.
+  Future<void> resetArtistCover(Artist artist);
+
+  /// Delete custom cover files that are no longer referenced by the database.
+  Future<void> cleanupCustomCovers();
 
   Future<void> setSongsBlockLevel(List<Song> songs, int blockLevel);
 

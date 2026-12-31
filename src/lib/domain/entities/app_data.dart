@@ -32,6 +32,7 @@ class AppData {
 class DataSelection {
   DataSelection({
     required bool songsAlbumsArtists,
+    required this.customCovers,
     required bool smartlists,
     required bool playlists,
     required bool libraryFolders,
@@ -55,10 +56,12 @@ class DataSelection {
         playlists: true,
         smartlists: true,
         songsAlbumsArtists: true,
+        customCovers: true,
       );
 
   DataSelection copy() => DataSelection(
         songsAlbumsArtists: songsAlbumsArtists,
+        customCovers: customCovers && songsAlbumsArtists,
         smartlists: smartlists,
         playlists: playlists,
         libraryFolders: libraryFolders,
@@ -85,6 +88,7 @@ class DataSelection {
   set songsAlbumsArtists(bool value) {
     if (value != _songsAlbumsArtists) {
       _songsAlbumsArtists = value;
+      if (!value) customCovers = false;
       // requires
       libraryFolders = libraryFolders || value;
       // required by
@@ -113,6 +117,7 @@ class DataSelection {
     }
   }
 
+  bool customCovers;
   final bool allowedExtensions;
   final bool blockedFiles;
 

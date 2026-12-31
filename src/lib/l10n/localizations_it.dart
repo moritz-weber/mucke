@@ -100,6 +100,13 @@ class L10nIt extends L10n {
       'Una lista separata da virgola di estensioni file permesse. Maiuscolo o minuscolo non importa. Se non sei certo di quello che stai facendo, limitati a usare quelle predefinite.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names used to find artist pictures. The default is \'artist\'. Supported extensions are jpg, jpeg, png, and webp. Lower- or uppercase doesn\'t matter.';
+
+  @override
   String get manageBlockedFiles => 'Gestisci file bloccati';
 
   @override
@@ -272,6 +279,24 @@ class L10nIt extends L10n {
 
   @override
   String get customizeCover => 'Personalizza la copertina';
+
+  @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropLandscape => 'Landscape';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get cropNone => 'No crop';
+
+  @override
+  String get cropOriginal => 'Original';
+
+  @override
+  String get resetCover => 'Reset Cover';
 
   @override
   String get playbackMode => 'Modalità riproduzione';
@@ -574,6 +599,17 @@ class L10nIt extends L10n {
   String get songsAlbumsArtists => 'Canzoni, Album, e Artisti';
 
   @override
+  String get customCovers => 'Custom cover images';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'Impostazioni Libreria';
 
   @override
@@ -583,6 +619,9 @@ class L10nIt extends L10n {
 
   @override
   String get dataExportFailed => 'Esportazione dati fallita!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'Le Tue Playlist';
@@ -643,6 +682,9 @@ class L10nIt extends L10n {
 
   @override
   String get errorReadData => 'Errore nella lettura del file di dati.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Crea liste intelligenti';

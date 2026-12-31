@@ -100,6 +100,13 @@ class L10nTr extends L10n {
       'Virgülle ayrılmış geçerli dosya uzantıları listesi. Büyük-küçük karakter fark etmez. Ne olduğundan emin değilseniz varsayılanı kullanın.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names used to find artist pictures. The default is \'artist\'. Supported extensions are jpg, jpeg, png, and webp. Lower- or uppercase doesn\'t matter.';
+
+  @override
   String get manageBlockedFiles => 'Engellenmiş dosyaları yönet';
 
   @override
@@ -273,6 +280,24 @@ class L10nTr extends L10n {
 
   @override
   String get customizeCover => 'Kapağı Özelleştir';
+
+  @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropLandscape => 'Landscape';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get cropNone => 'No crop';
+
+  @override
+  String get cropOriginal => 'Original';
+
+  @override
+  String get resetCover => 'Reset Cover';
 
   @override
   String get playbackMode => 'Oynatma Modu';
@@ -573,6 +598,17 @@ class L10nTr extends L10n {
   String get songsAlbumsArtists => 'Şarkılar, Albümler ve Sanatçılar';
 
   @override
+  String get customCovers => 'Custom cover images';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'Kütüphane Ayarları';
 
   @override
@@ -582,6 +618,9 @@ class L10nTr extends L10n {
 
   @override
   String get dataExportFailed => 'Veri aktarımı başarısız oldu!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'Oynatma listeleriniz';
@@ -641,6 +680,9 @@ class L10nTr extends L10n {
 
   @override
   String get errorReadData => 'Veri dosyası okunurken hata oluştu.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Akıllı Listeler Oluşturun';

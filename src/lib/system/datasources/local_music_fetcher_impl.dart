@@ -6,15 +6,16 @@ import 'dart:typed_data';
 import 'package:async_task/async_task.dart';
 import 'package:collection/collection.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/foundation.dart' show compute, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:haudiotagger/haudiotagger.dart';
 import 'package:image/image.dart' as img;
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../../defaults.dart';
 import '../../domain/entities/scan_failure.dart';
 import '../models/album_model.dart';
 import '../models/artist_model.dart';
@@ -22,6 +23,7 @@ import '../models/default_values.dart';
 import '../models/song_model.dart';
 import '../models/synced_lyrics_model.dart';
 import '../utils.dart';
+import 'artist_cover_finder.dart';
 import 'library_scan_result.dart';
 import 'local_music_fetcher.dart';
 import 'music_data_source_contract.dart';
@@ -59,6 +61,8 @@ class LocalMusicFetcherImpl implements LocalMusicFetcher {
 
     final extString = await _settingsDataSource.fileExtensionsStream.first;
     final allowedExtensions = getExtensionSet(extString);
+    final artistCoverFileStems =
+        await _settingsDataSource.artistCoverFileStemsStream.first;
     final blockedPaths = await _musicDataSource.blockedFilesStream.first;
 
     final scanPermission = (await DeviceInfoPlugin().androidInfo).version.sdkInt < 33
@@ -149,6 +153,35 @@ class LocalMusicFetcherImpl implements LocalMusicFetcher {
       );
       albumIdMap[albumString] = albumId;
       newAlbumId = max(newAlbumId, albumId + 1);
+
+      // preserve custom covers if they exist for this album
+      final customCoverAlbum =
+          albumsInDb.firstWhereOrNull((a) => a.id == albumId && a.customCover);
+      if (customCoverAlbum != null && customCoverAlbum.albumArtPath != null) {
+        albumArtMap[albumId] = customCoverAlbum.albumArtPath!;
+
+        final String? songArtist = songData.trackArtist;
+        final artistName = albumArtist ?? (songArtist ?? DEF_ARTIST);
+        final artist = artistsInDb.firstWhereOrNull((a) => a.name == artistName);
+        if (artist != null) artists.add(artist);
+        if (artists.none((a) => a.name == artistName)) {
+          artists.add(ArtistModel(name: artistName, id: newArtistId++));
+        }
+
+        albums.add(customCoverAlbum);
+        songs.add(
+          SongModel.fromMetadata(
+            path: songFile.path,
+            songData: songData,
+            albumId: albumId,
+            lastModified: lastModified,
+            albumArtPath: customCoverAlbum.albumArtPath,
+            color: customCoverAlbum.color,
+            syncedLyrics: syncedLyrics,
+          ),
+        );
+        continue;
+      }
 
       Uint8List? albumArt = songData.pictures.firstOrNull?.bytes;
 
@@ -263,10 +296,19 @@ class LocalMusicFetcherImpl implements LocalMusicFetcher {
       if (color != null) songs[i] = songs[i].copyWith(color: color);
     }
 
+    final updatedArtists = await updateArtistCovers(
+      artists.toList(),
+      albums,
+      songs,
+      artistsInDb,
+      musicDirectories.toList(),
+      artistCoverFileStems: artistCoverFileStems,
+    );
+
     return LibraryScanResult(
       songs: songs,
       albums: albums,
-      artists: artists.toList(),
+      artists: updatedArtists,
       failures: failures,
     );
   }
@@ -323,12 +365,98 @@ class LocalMusicFetcherImpl implements LocalMusicFetcher {
   }
 
   Future<String> cacheAlbumArt(Uint8List albumArt, int albumId) async {
-    final Directory dir = await getApplicationSupportDirectory();
-    final albumArtPath = '${dir.path}/$albumId';
+    final albumArtPath = await automaticAlbumCoverPath(albumId);
     final file = File(albumArtPath);
-    file.writeAsBytesSync(albumArt);
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(albumArt);
 
     return albumArtPath;
+  }
+
+  Future<String> cacheArtistArt(Uint8List artistArt, int artistId) async {
+    final artistArtPath = await automaticArtistCoverPath(artistId);
+    final file = File(artistArtPath);
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(artistArt);
+
+    return artistArtPath;
+  }
+
+  Future<void> _clearCachedArtistCover(int artistId) async {
+    for (final path in [
+      await automaticArtistCoverPath(artistId),
+      await legacyArtistCoverPath(artistId),
+    ]) {
+      final cachedCover = File(path);
+      if (cachedCover.existsSync()) await cachedCover.delete();
+    }
+  }
+
+  @visibleForTesting
+  Future<List<ArtistModel>> updateArtistCovers(
+    List<ArtistModel> artists,
+    List<AlbumModel> albums,
+    List<SongModel> songs,
+    List<ArtistModel> artistsInDb,
+    List<String> libraryFolders, {
+    String? artistCoverFileStems,
+  }) async {
+    final albumArtistById = {for (final album in albums) album.id: album.artist};
+    final songPathsByArtist = <String, List<String>>{};
+    for (final song in songs) {
+      final albumArtist = albumArtistById[song.albumId];
+      if (albumArtist == null) continue;
+      songPathsByArtist.putIfAbsent(albumArtist, () => []).add(song.path);
+    }
+
+    final artistsByName = {for (final artist in artistsInDb) artist.name: artist};
+    final coverFinder = ArtistCoverFinder(
+      fileStems: artistCoverFileStems ?? ARTIST_COVER_FILE_STEMS,
+    );
+    final updatedArtists = <ArtistModel>[];
+    for (final artist in artists) {
+      final existingArtist = artistsByName[artist.name];
+      if (existingArtist != null && existingArtist.customCover) {
+        updatedArtists.add(existingArtist);
+        continue;
+      }
+
+      if (existingArtist != null &&
+          !existingArtist.customCover &&
+          existingArtist.coverPath != null) {
+        await _clearCachedArtistCover(existingArtist.id);
+      }
+
+      final sourceCoverPath = coverFinder.find(
+        songPathsByArtist[artist.name] ?? const [],
+        libraryFolders,
+      );
+      if (sourceCoverPath == null) {
+        updatedArtists.add(artist.withCover());
+        continue;
+      }
+
+      try {
+        final imageBytes = await File(sourceCoverPath).readAsBytes();
+        final color = await compute(accentColorOfImage, imageBytes);
+        if (color == null) {
+          throw const FormatException('Could not decode artist cover image');
+        }
+        final cachedCoverPath = await cacheArtistArt(imageBytes, artist.id);
+        updatedArtists.add(
+          artist.withCover(
+            coverPath: cachedCoverPath,
+            color: Color(color),
+          ),
+        );
+      } catch (e) {
+        _log.warning('Could not use artist cover for ${artist.name}: $e');
+        await _clearCachedArtistCover(artist.id);
+        updatedArtists.add(artist.withCover());
+      }
+    }
+
+    return updatedArtists;
   }
 
   /// Maps all the songs that where scanned previously, and their Albums and Artists to the new data structures

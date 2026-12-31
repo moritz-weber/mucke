@@ -34,8 +34,10 @@ class _InitWorkflowState extends State<InitWorkflow> {
 
   @override
   void initState() {
-    if (widget.importStore.songs?.isNotEmpty ?? false)
+    if ((widget.importStore.songs?.isNotEmpty ?? false) ||
+        widget.importStore.customCoverCount > 0) {
       setState(() => pages.add(InitMetaPage(importStore: widget.importStore)));
+    }
     setState(() => pages.add(InitSmartlistsPage(importStore: widget.importStore)));
     DeviceInfoPlugin().androidInfo.then((info) {
       if (info.version.sdkInt > 30)
