@@ -57,6 +57,18 @@ ThemeData theme() => ThemeData(
         color: LIGHT2,
         linearTrackColor: DARK4,
       ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith<Color>((states) {
+            return states.contains(WidgetState.selected) ? LIGHT1 : DARK3;
+          }),
+          foregroundColor: const WidgetStatePropertyAll<Color>(Colors.white),
+          iconColor: const WidgetStatePropertyAll<Color>(Colors.white),
+          side: const WidgetStatePropertyAll<BorderSide>(
+            BorderSide(color: Colors.transparent),
+          ),
+        ),
+      ),
       sliderTheme: const SliderThemeData(
         activeTrackColor: LIGHT1,
         thumbColor: DARK35,
@@ -179,10 +191,8 @@ ThemeData theme() => ThemeData(
           (Set<WidgetState> states) {
             if (states.contains(WidgetState.disabled)) {
               return Colors.white30;
-            } else if (states.contains(WidgetState.selected)) {
-              return Colors.white10;
-            }
-            return Colors.white;
+            } 
+            return Colors.white10;
           },
         ),
       ),

@@ -76,6 +76,15 @@ class _ExportPageState extends State<ExportPage> {
           const Divider(),
           Observer(builder: (context) {
             return CheckboxListTile(
+              title: Text(L10n.of(context)!.customCovers),
+              value: _exportStore.selection.customCovers,
+              enabled: _exportStore.selection.songsAlbumsArtists,
+              onChanged: (value) => _exportStore.setCustomCovers(value ?? false),
+            );
+          }),
+          const Divider(),
+          Observer(builder: (context) {
+            return CheckboxListTile(
               title: Text(L10n.of(context)!.smartlists),
               value: _exportStore.selection.smartlists,
               onChanged: (value) => _exportStore.setSmartlists(value ?? false),
@@ -118,27 +127,32 @@ class _ExportPageState extends State<ExportPage> {
   }
 
   Future<void> _exportData(BuildContext context) async {
+    String? path;
     try {
       final dir = await FilePicker.getDirectoryPath();
-      _exportStore.exportData(dir).then((path) => ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Row(
-                children: [
-                  if (path != null) const Icon(Icons.check_circle_rounded, color: GREEN),
-                  if (path == null) const Icon(Icons.warning_rounded, color: RED),
-                  const SizedBox(width: 16.0),
-                  if (path != null) Expanded(child: Text(L10n.of(context)!.dataExportedTo(path))),
-                  if (path == null) Expanded(child: Text(L10n.of(context)!.dataExportFailed)),
-                ],
-              ),
-              duration: const Duration(seconds: 10),
-              showCloseIcon: true,
-            ),
-          ));
+      if (dir == null) return;
+      path = await _exportStore.exportData(dir);
     } on PlatformException catch (e) {
-      print('Unsupported operation' + e.toString());
+      print('Unsupported operation: $e');
     } catch (ex) {
       print(ex);
     }
+
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            if (path != null) const Icon(Icons.check_circle_rounded, color: GREEN),
+            if (path == null) const Icon(Icons.warning_rounded, color: RED),
+            const SizedBox(width: 16.0),
+            if (path != null) Expanded(child: Text(L10n.of(context)!.dataExportedTo(path))),
+            if (path == null) Expanded(child: Text(L10n.of(context)!.dataExportFailed)),
+          ],
+        ),
+        duration: const Duration(seconds: 10),
+        showCloseIcon: true,
+      ),
+    );
   }
 }

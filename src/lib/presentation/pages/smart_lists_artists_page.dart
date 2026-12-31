@@ -8,6 +8,7 @@ import '../state/music_data_store.dart';
 import '../state/navigation_store.dart';
 import '../state/smart_list_form_store.dart';
 import '../theming.dart';
+import '../widgets/artist_cover.dart';
 
 class SmartListArtistsPage extends StatelessWidget {
   const SmartListArtistsPage({Key? key, required this.formStore}) : super(key: key);
@@ -55,6 +56,7 @@ class SmartListArtistsPage extends StatelessWidget {
             itemBuilder: (_, int index) {
               final Artist artist = artists[index];
               return CheckboxListTile(
+                secondary: ArtistCover(size: 40, coverPath: artist.coverPath),
                 title: Text(artist.name),
                 value: selectedArtists.contains(artist),
                 onChanged: (bool? value) {

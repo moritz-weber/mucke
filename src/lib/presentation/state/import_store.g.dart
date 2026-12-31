@@ -104,6 +104,38 @@ mixin _$ImportStore on _ImportStore, Store {
     });
   }
 
+  late final _$importedCoversAtom =
+      Atom(name: '_ImportStore.importedCovers', context: context);
+
+  @override
+  bool get importedCovers {
+    _$importedCoversAtom.reportRead();
+    return super.importedCovers;
+  }
+
+  @override
+  set importedCovers(bool value) {
+    _$importedCoversAtom.reportWrite(value, super.importedCovers, () {
+      super.importedCovers = value;
+    });
+  }
+
+  late final _$importErrorAtom =
+      Atom(name: '_ImportStore.importError', context: context);
+
+  @override
+  bool get importError {
+    _$importErrorAtom.reportRead();
+    return super.importError;
+  }
+
+  @override
+  set importError(bool value) {
+    _$importErrorAtom.reportWrite(value, super.importError, () {
+      super.importError = value;
+    });
+  }
+
   late final _$importedPlaylistsAtom =
       Atom(name: '_ImportStore.importedPlaylists', context: context);
 
@@ -185,6 +217,15 @@ mixin _$ImportStore on _ImportStore, Store {
         .run(() => super.importSongMetadata());
   }
 
+  late final _$importCustomCoversAsyncAction =
+      AsyncAction('_ImportStore.importCustomCovers', context: context);
+
+  @override
+  Future<void> importCustomCovers() {
+    return _$importCustomCoversAsyncAction
+        .run(() => super.importCustomCovers());
+  }
+
   late final _$importPlaylistAsyncAction =
       AsyncAction('_ImportStore.importPlaylist', context: context);
 
@@ -228,6 +269,8 @@ scanned: ${scanned},
 addedLibraryFolders: ${addedLibraryFolders},
 importing: ${importing},
 importedMetadata: ${importedMetadata},
+importedCovers: ${importedCovers},
+importError: ${importError},
 importedPlaylists: ${importedPlaylists},
 importedSmartlists: ${importedSmartlists},
 createdFavorites: ${createdFavorites},

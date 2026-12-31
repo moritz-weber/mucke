@@ -58,6 +58,17 @@ mixin _$ExportStore on _ExportStore, Store {
   }
 
   @override
+  void setCustomCovers(bool selected) {
+    final _$actionInfo = _$_ExportStoreActionController.startAction(
+        name: '_ExportStore.setCustomCovers');
+    try {
+      return super.setCustomCovers(selected);
+    } finally {
+      _$_ExportStoreActionController.endAction(_$actionInfo);
+    }
+  }
+
+  @override
   void setSmartlists(bool selected) {
     final _$actionInfo = _$_ExportStoreActionController.startAction(
         name: '_ExportStore.setSmartlists');

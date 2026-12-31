@@ -12,6 +12,7 @@ class Album extends Equatable implements Playable{
     this.albumArtPath,
     this.color,
     this.pubYear,
+    this.customCover = false,
   });
 
   final int id;
@@ -22,8 +23,12 @@ class Album extends Equatable implements Playable{
   final String? albumArtPath;
   final Color? color;
 
+  /// Whether [albumArtPath] points to a user-provided cover image instead of
+  /// the one found by the library scan.
+  final bool customCover;
+
   @override
-  List<Object?> get props => [id, title, artist, albumArtPath, pubYear];
+  List<Object?> get props => [id, title, artist, albumArtPath, pubYear, customCover];
 
   @override
   PlayableType get type => PlayableType.album;

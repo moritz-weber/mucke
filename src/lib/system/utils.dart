@@ -1,8 +1,12 @@
 import 'dart:collection';
+import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 int? parseYear(String? yearString) {
   if (yearString == null || yearString == '') {
@@ -18,8 +22,9 @@ int? parseYear(String? yearString) {
 
 /// Try to find an appropriate background color for the image
 Color getBackgroundColor(img.Image image) {
+  final thumbnailWidth = min(64, image.width);
   image = img.quantize(
-    img.copyResize(image, width: 64),
+    img.copyResize(image, width: thumbnailWidth),
     numberOfColors: 16,
     method: img.QuantizeMethod.octree,
   );
@@ -52,4 +57,78 @@ Color getBackgroundColor(img.Image image) {
 num colorWeight(Color color, int count) {
   final hslColor = HSLColor.fromColor(color);
   return count * pow(hslColor.saturation, 2) * (0.55 - (hslColor.lightness - 0.55).abs());
+}
+
+Future<Directory> coversDirectory() async {
+  final supportDir = await getApplicationSupportDirectory();
+  return Directory(p.join(supportDir.path, 'covers'));
+}
+
+Future<String> automaticAlbumCoverPath(int albumId) async {
+  final coversDir = await coversDirectory();
+  return p.join(coversDir.path, 'album_$albumId');
+}
+
+Future<String> automaticArtistCoverPath(int artistId) async {
+  final coversDir = await coversDirectory();
+  return p.join(coversDir.path, 'artist_$artistId');
+}
+
+Future<String> legacyAlbumCoverPath(int albumId) async {
+  final supportDir = await getApplicationSupportDirectory();
+  return p.join(supportDir.path, '$albumId');
+}
+
+Future<String> legacyArtistCoverPath(int artistId) async {
+  final supportDir = await getApplicationSupportDirectory();
+  return p.join(supportDir.path, 'artist_covers', '$artistId');
+}
+
+Future<String> customAlbumCoverPath(int albumId, DateTime timestamp) =>
+    _customCoverPath('custom_$albumId', timestamp);
+
+Future<String> customArtistCoverPath(int artistId, DateTime timestamp) =>
+    _customCoverPath('custom_artist_$artistId', timestamp);
+
+Future<String> _customCoverPath(String fileStem, DateTime timestamp) async {
+  final coversDir = await coversDirectory();
+  return p.join(
+    coversDir.path,
+    '${fileStem}_${timestamp.millisecondsSinceEpoch}.jpg',
+  );
+}
+
+Future<String?> defaultAlbumCoverPath(int albumId) async {
+  return _firstExistingFile([
+    await automaticAlbumCoverPath(albumId),
+    await legacyAlbumCoverPath(albumId),
+  ]);
+}
+
+Future<String?> defaultArtistCoverPath(int artistId) async {
+  return _firstExistingFile([
+    await automaticArtistCoverPath(artistId),
+    await legacyArtistCoverPath(artistId),
+  ]);
+}
+
+String? _firstExistingFile(List<String> paths) {
+  for (final path in paths) {
+    if (File(path).existsSync()) return path;
+  }
+  return null;
+}
+
+/// Derives the accent color of the image encoded in [imageBytes].
+///
+/// Meant to be run via `compute`, since decoding the image is expensive.
+int? accentColorOfImage(Uint8List imageBytes) {
+  img.Image? decoded;
+  try {
+    decoded = img.decodeImage(imageBytes);
+  } catch (_) {
+    return null;
+  }
+  if (decoded == null) return null;
+  return getBackgroundColor(decoded).toARGB32();
 }

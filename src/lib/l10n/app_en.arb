@@ -73,6 +73,10 @@
   "@allowedFileExtensions": {},
   "allowedFileExtensionsDescription": "A comma-separated list of allowed file extensions. Lower- or uppercase does not matter. If you are unsure about this, just use the default.",
   "@allowedFileExtensionsDescription": {},
+  "artistCoverFileStems": "Artist picture file names",
+  "@artistCoverFileStems": {},
+  "artistCoverFileStemsDescription": "A comma-separated list of file names used to find artist pictures. The default is 'artist'. Supported extensions are jpg, jpeg, png, and webp. Lower- or uppercase doesn't matter.",
+  "@artistCoverFileStemsDescription": {},
   "manageBlockedFiles": "Manage blocked files",
   "@manageBlockedFiles": {},
   "numberOfBlockedFiles": "Number of currently blocked files: {blockedFiles}",
@@ -198,6 +202,18 @@
   "@editPlaylist": {},
   "customizeCover": "Customize Cover",
   "@customizeCover": {},
+  "cropSquare": "Square",
+  "@cropSquare": {},
+  "cropLandscape": "Landscape",
+  "@cropLandscape": {},
+  "cropFree": "Free",
+  "@cropFree": {},
+  "cropNone": "No crop",
+  "@cropNone": {},
+  "cropOriginal": "Original",
+  "@cropOriginal": {},
+  "resetCover": "Reset Cover",
+  "@resetCover": {},
   "playbackMode": "Playback Mode",
   "@playbackMode": {},
   "excludeAllSongs": "Exclude all songs marked for exclusion.",
@@ -417,6 +433,19 @@
   "@exportDescription": {},
   "songsAlbumsArtists": "Songs, Albums, and Artists",
   "@songsAlbumsArtists": {},
+  "customCovers": "Custom cover images",
+  "@customCovers": {
+    "description": "Include user-provided album and artist cover files in the export."
+  },
+  "customCoversAvailable": "{num} custom covers available",
+  "@customCoversAvailable": {
+    "placeholders": {
+      "num": {
+        "type": "int"
+      }
+    }
+  },
+  "customCoversDescription": "Restore custom cover images.",
   "librarySettings": "Library Settings",
   "@librarySettings": {},
   "dataExportedTo": "Data exported to:\n{path}",
@@ -429,6 +458,8 @@
   },
   "dataExportFailed": "Data export failed!",
   "@dataExportFailed": {},
+  "dataImportFailed": "Data import failed!",
+  "@dataImportFailed": {},
   "yourPlaylists": "Your Playlists",
   "@yourPlaylists": {},
   "systemSettings": "System Settings",
@@ -465,6 +496,8 @@
   "@finish": {},
   "errorReadData": "Error reading data file.",
   "@errorReadData": {},
+  "errorSetCover": "Could not set the cover image.",
+  "@errorSetCover": {},
   "createSmartlists": "Create Smartlists",
   "@createSmartlists": {},
   "createSmartlistsDesc": "Create suggested smartlists to enhance your listening experience. You can customize these lists later.",

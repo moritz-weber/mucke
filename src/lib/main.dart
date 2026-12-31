@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +12,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'domain/actors/persistence_actor.dart';
 import 'domain/repositories/init_repository.dart';
 import 'domain/repositories/localization_repository.dart';
+import 'domain/repositories/music_data_repository.dart';
 import 'injection_container.dart';
 import 'l10n/localizations.dart';
 import 'presentation/pages/home_page.dart';
@@ -43,6 +46,10 @@ Future<void> main() async {
 
   await GetIt.I<PersistenceActor>().init();
   _logger.fine('main: persistence actor initialized');
+
+  // Housekeeping deleting stale custom covers.
+  unawaited(GetIt.I<MusicDataRepository>().cleanupCustomCovers());
+  _logger.fine('main: custom cover cleanup scheduled');
 
   _logger.info('main: initialized');
   runApp(MyApp());
