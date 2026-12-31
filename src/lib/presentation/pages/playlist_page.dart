@@ -99,9 +99,9 @@ class _PlaylistPageState extends State<PlaylistPage> {
                         if (!isMultiSelectEnabled)
                           return IconButton(
                             key: GlobalKey(),
-                            icon: const Icon(Icons.copy_rounded),
-                            tooltip: L10n.of(context)!.copyAsPlaylist,
-                            onPressed: () => _copyAsPlaylist(playlist, songs),
+                            icon: const Icon(Icons.playlist_add_circle_rounded),
+                            tooltip: L10n.of(context)!.createPlaylistFromSongs,
+                            onPressed: () => _createPlaylistFromSongs(playlist, songs),
                           );
 
                         return Container();
@@ -302,11 +302,11 @@ class _PlaylistPageState extends State<PlaylistPage> {
             ),
             AddToPlaylistTile(songs: songs, musicDataStore: musicDataStore),
             ListTile(
-              title: Text(L10n.of(context)!.copyAsPlaylist),
-              leading: const Icon(Icons.copy_rounded),
+              title: Text(L10n.of(context)!.createPlaylistFromSongs),
+              leading: const Icon(Icons.playlist_add_circle_rounded),
               onTap: () {
                 Navigator.of(context, rootNavigator: true).pop();
-                _copyAsPlaylist(playlist, songs);
+                _createPlaylistFromSongs(playlist, songs);
               },
             ),
           ],
@@ -315,13 +315,12 @@ class _PlaylistPageState extends State<PlaylistPage> {
     );
   }
 
-  void _copyAsPlaylist(Playlist playlist, List<Song> songs) {
+  void _createPlaylistFromSongs(Playlist playlist, List<Song> songs) {
     GetIt.I<NavigationStore>().push(
       context,
       MaterialPageRoute(
         builder: (BuildContext context) => PlaylistFormPage(
           copy: PlaylistCopy(
-            name: L10n.of(context)!.copyName(playlist.name),
             original: playlist,
             songs: songs,
           ),

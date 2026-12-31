@@ -448,11 +448,18 @@ class L10nZh extends L10n {
   String get addToPlaylist => '加入歌单';
 
   @override
-  String get copyAsPlaylist => 'Copy as playlist';
+  String get createPlaylistFromSongs => 'Create playlist from songs';
 
   @override
-  String copyName(String name) {
-    return '$name (copy)';
+  String nSongsFrom(String name, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: 'One song',
+      zero: 'No songs',
+    );
+    return '$_temp0 from $name';
   }
 
   @override

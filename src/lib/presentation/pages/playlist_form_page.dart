@@ -94,7 +94,24 @@ class _PlaylistFormPageState extends State<PlaylistFormPage> {
               SliverList(
                 delegate: SliverChildListDelegate(
                   [
-                    const SizedBox(height: 16.0),
+                    const SizedBox(height: 8.0),
+                    if (widget.copy != null)
+                      Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: HORIZONTAL_PADDING),
+                          child: Text(
+                            L10n.of(context)!.nSongsFrom(
+                              widget.copy!.original.name,
+                              widget.copy!.songs.length,
+                            ),
+                            style: const TextStyle(
+                              fontSize: 14.0,
+                              fontWeight: FontWeight.normal,
+                            ),
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 8.0),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                       child: Observer(

@@ -67,6 +67,7 @@ class _SmartListPageState extends State<SmartListPage> {
             child: CustomScrollView(
               slivers: [
                 CoverSliverAppBar(
+                  titleAlignment: Alignment.centerLeft,
                   actions: [
                     Observer(
                       builder: (context) {
@@ -96,9 +97,9 @@ class _SmartListPageState extends State<SmartListPage> {
                         if (!isMultiSelectEnabled)
                           return IconButton(
                             key: GlobalKey(),
-                            icon: const Icon(Icons.copy_rounded),
-                            tooltip: L10n.of(context)!.copyAsPlaylist,
-                            onPressed: () => _copyAsPlaylist(smartList, songs),
+                            icon: const Icon(Icons.playlist_add_circle_rounded),
+                            tooltip: L10n.of(context)!.createPlaylistFromSongs,
+                            onPressed: () => _createPlaylistFromSongs(smartList, songs),
                           );
 
                         return Container();
@@ -256,11 +257,11 @@ class _SmartListPageState extends State<SmartListPage> {
             ),
             AddToPlaylistTile(songs: songs, musicDataStore: musicDataStore),
             ListTile(
-              title: Text(L10n.of(context)!.copyAsPlaylist),
-              leading: const Icon(Icons.copy_rounded),
+              title: Text(L10n.of(context)!.createPlaylistFromSongs),
+              leading: const Icon(Icons.playlist_add_circle_rounded),
               onTap: () {
                 Navigator.of(context, rootNavigator: true).pop();
-                _copyAsPlaylist(smartList, songs);
+                _createPlaylistFromSongs(smartList, songs);
               },
             ),
           ],
@@ -269,13 +270,12 @@ class _SmartListPageState extends State<SmartListPage> {
     );
   }
 
-  void _copyAsPlaylist(SmartList smartList, List<Song> songs) {
+  void _createPlaylistFromSongs(SmartList smartList, List<Song> songs) {
     GetIt.I<NavigationStore>().push(
       context,
       MaterialPageRoute(
         builder: (BuildContext context) => PlaylistFormPage(
           copy: PlaylistCopy(
-            name: L10n.of(context)!.copyName(smartList.name),
             original: smartList,
             songs: songs,
           ),

@@ -337,13 +337,16 @@
   "@timeAdded": {},
   "addToPlaylist": "Add to playlist",
   "@addToPlaylist": {},
-  "copyAsPlaylist": "Copy as playlist",
-  "@copyAsPlaylist": {},
-  "copyName": "{name} (copy)",
-  "@copyName": {
+  "createPlaylistFromSongs": "Create playlist from songs",
+  "@createPlaylistFromSongs": {},
+  "nSongsFrom": "{count, plural, =0{No songs} =1{One song} other{{count} songs}} from {name}",
+  "@nSongsFrom": {
     "placeholders": {
       "name": {
         "type": "String"
+      },
+      "count": {
+        "type": "num"
       }
     }
   },

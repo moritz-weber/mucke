@@ -12,9 +12,8 @@ import 'cover_customization_store.dart';
 part 'playlist_form_store.g.dart';
 
 class PlaylistCopy {
-  const PlaylistCopy({required this.name, required this.original, required this.songs});
+  const PlaylistCopy({required this.original, required this.songs});
 
-  final String name;
   final CustomList original;
   final List<Song> songs;
 }
@@ -48,7 +47,7 @@ abstract class _PlaylistStore with Store {
   );
 
   @observable
-  late String? name = _playlist?.name ?? _copy?.name;
+  late String? name = _playlist?.name;
 
   @observable
   late ShuffleMode? shuffleMode = _initialValues?.shuffleMode;

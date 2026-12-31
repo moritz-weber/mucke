@@ -457,11 +457,18 @@ class L10nDe extends L10n {
   String get addToPlaylist => 'Zu Playlist hinzufügen';
 
   @override
-  String get copyAsPlaylist => 'Als Playlist kopieren';
+  String get createPlaylistFromSongs => 'Playlist aus Liedern erstellen';
 
   @override
-  String copyName(String name) {
-    return '$name (Kopie)';
+  String nSongsFrom(String name, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Lieder',
+      one: 'Ein Lied',
+      zero: 'Keine Lieder',
+    );
+    return '$_temp0 aus $name';
   }
 
   @override
