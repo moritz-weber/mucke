@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mucke/defaults.dart';
 import 'package:mucke/system/datasources/drift_database.dart';
 import 'package:mucke/system/models/artist_model.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite3;
@@ -141,7 +142,7 @@ void main() {
 
     final storedArtist = (await db.musicDataDao.getArtists()).single;
 
-    expect(db.schemaVersion, 24);
+    expect(db.schemaVersion, 25);
     expect(storedArtist.id, 1);
     expect(storedArtist.name, 'Artist');
     expect(storedArtist.coverPath, isNull);

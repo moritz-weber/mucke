@@ -37,26 +37,28 @@ void showRemovalSnackBar(
           ),
           const SizedBox(width: 12.0),
           // easier to notice than a SnackBarAction
-          ElevatedButton.icon(
-            icon: const Icon(Icons.undo_rounded),
-            label: Text(l10n.undo),
-            onPressed: () async {
-              messenger.hideCurrentSnackBar();
-              final success = await onUndo();
-              if (!success && messenger.mounted)
-                messenger.showSnackBar(
-                  SnackBar(
-                    content: Row(
-                      children: [
-                        const Icon(Icons.error_rounded, color: RED),
-                        const SizedBox(width: 16.0),
-                        Expanded(child: Text(l10n.undoNotPossible)),
-                      ],
+          Tooltip(
+            message: l10n.undo,
+            child: ElevatedButton(
+              onPressed: () async {
+                messenger.hideCurrentSnackBar();
+                final success = await onUndo();
+                if (!success && messenger.mounted)
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Row(
+                        children: [
+                          const Icon(Icons.error_rounded, color: RED),
+                          const SizedBox(width: 16.0),
+                          Expanded(child: Text(l10n.undoNotPossible)),
+                        ],
+                      ),
+                      showCloseIcon: true,
                     ),
-                    showCloseIcon: true,
-                  ),
-                );
-            },
+                  );
+              },
+              child: const Icon(Icons.undo_rounded),
+            ),
           ),
         ],
       ),

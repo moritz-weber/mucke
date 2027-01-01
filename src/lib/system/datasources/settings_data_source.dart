@@ -15,6 +15,9 @@ abstract class SettingsDataSource {
   Stream<int> get listenedPercentageStream;
   Future<void> setListenedPercentage(int percentage);
 
+  Stream<int> get swipeThresholdStream;
+  Future<void> setSwipeThreshold(int percentage);
+
   Future<Map<String, String>> getKeyValueSettings();
   Future<void> loadKeyValueSettings(Map<String, String> settings);
   Future<List<String>> getLibraryFolders();

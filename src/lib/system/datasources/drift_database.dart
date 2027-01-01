@@ -227,7 +227,7 @@ class MainDatabase extends _$MainDatabase {
   MainDatabase.withQueryExecutor(QueryExecutor e) : super(e);
 
   @override
-  int get schemaVersion => 24;
+  int get schemaVersion => 25;
 
   /// Adds [column] to [table] unless it already exists.
   ///
@@ -291,6 +291,12 @@ class MainDatabase extends _$MainDatabase {
               const KeyValueEntriesCompanion(
                 key: Value(LISTENED_PERCENTAGE),
                 value: Value('95'),
+              ),
+            );
+            await into(keyValueEntries).insert(
+              KeyValueEntriesCompanion(
+                key: const Value(SETTING_SWIPE_THRESHOLD),
+                value: Value(DEFAULT_SWIPE_THRESHOLD_PERCENTAGE.toString()),
               ),
             );
             await into(keyValueEntries).insert(
@@ -461,6 +467,14 @@ class MainDatabase extends _$MainDatabase {
               const KeyValueEntriesCompanion(
                 key: Value(SETTING_ARTIST_COVER_FILE_STEMS),
                 value: Value(ARTIST_COVER_FILE_STEMS),
+              ),
+            );
+          }
+          if (from < 25) {
+            await into(keyValueEntries).insert(
+              KeyValueEntriesCompanion(
+                key: const Value(SETTING_SWIPE_THRESHOLD),
+                value: Value(DEFAULT_SWIPE_THRESHOLD_PERCENTAGE.toString()),
               ),
             );
           }

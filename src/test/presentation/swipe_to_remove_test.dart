@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mucke/defaults.dart';
 import 'package:mucke/l10n/localizations.dart';
 import 'package:mucke/presentation/theming.dart';
 import 'package:mucke/presentation/widgets/swipe_to_remove.dart';
@@ -19,6 +20,7 @@ void main() {
   Future<void> pumpList(
     WidgetTester tester, {
     bool enabled = true,
+    double threshold = DEFAULT_SWIPE_THRESHOLD_PERCENTAGE / 100,
     EdgeInsets systemGestureInsets = EdgeInsets.zero,
   }) async {
     tester.view.physicalSize = screenSize;
@@ -40,6 +42,7 @@ void main() {
             itemBuilder: (context, index) => SwipeToRemove(
               key: ValueKey(index),
               enabled: enabled,
+              threshold: threshold,
               onRemove: () => removed.add(index),
               child: SizedBox(
                 height: itemHeight,
@@ -86,11 +89,19 @@ void main() {
     expect(removed, [2]);
   });
 
-  testWidgets('should require 50 percent of the width', (tester) async {
+  testWidgets('should require 40 percent of the width', (tester) async {
     await pumpList(tester);
-    await swipe(tester, start, const Offset(192, 0));
+    await swipe(tester, start, const Offset(152, 0));
     expect(removed, isEmpty);
-    await swipe(tester, start, const Offset(208, 0));
+    await swipe(tester, start, const Offset(168, 0));
+    expect(removed, [2]);
+  });
+
+  testWidgets('should use the configured threshold', (tester) async {
+    await pumpList(tester, threshold: 0.8);
+    await swipe(tester, start, const Offset(300, 0));
+    expect(removed, isEmpty);
+    await swipe(tester, start, const Offset(340, 0));
     expect(removed, [2]);
   });
 
@@ -106,16 +117,16 @@ void main() {
     await pumpList(tester);
     final x = itemX(tester, 2);
     // 3200 pixels per second
-    await swipe(tester, start, const Offset(160, 0), duration: const Duration(milliseconds: 50));
+    await swipe(tester, start, const Offset(140, 0), duration: const Duration(milliseconds: 50));
     expect(removed, isEmpty);
     expect(itemX(tester, 2), x);
   });
 
   testWidgets('should remove the item after a long swipe to the left', (tester) async {
     await pumpList(tester);
-    await swipe(tester, startRight, const Offset(-192, 0));
+    await swipe(tester, startRight, const Offset(-152, 0));
     expect(removed, isEmpty);
-    await swipe(tester, startRight, const Offset(-208, 0));
+    await swipe(tester, startRight, const Offset(-168, 0));
     expect(removed, [2]);
   });
 
@@ -149,7 +160,7 @@ void main() {
     for (int i = 0; i < 5; i++) await gesture.moveBy(const Offset(10, 0));
     await tester.pump();
     expect(background()!.r, inInclusiveRange(DARK_RED.r, 0.4));
-    for (int i = 0; i < 14; i++) await gesture.moveBy(const Offset(10, 0));
+    for (int i = 0; i < 10; i++) await gesture.moveBy(const Offset(10, 0));
     await tester.pump();
     expect(background()!.r, inInclusiveRange(0.5, 0.7));
     for (int i = 0; i < 2; i++) await gesture.moveBy(const Offset(10, 0));
@@ -232,13 +243,17 @@ void main() {
 
   testWidgets('should not remove the item when moving the finger back', (tester) async {
     await pumpList(tester);
+    double progress() => tester
+        .widget<CircularProgressIndicator>(find.byType(CircularProgressIndicator))
+        .value!;
+
     final gesture = await tester.startGesture(start);
     for (int i = 0; i < 34; i++) await gesture.moveBy(const Offset(10, 0));
     await tester.pump();
-    expect(find.text('Release to remove'), findsOneWidget);
+    expect(progress(), 1.0);
     for (int i = 0; i < 20; i++) await gesture.moveBy(const Offset(-10, 0));
     await tester.pump();
-    expect(find.text('Keep swiping to remove'), findsOneWidget);
+    expect(progress(), lessThan(1.0));
     await gesture.up();
     await tester.pumpAndSettle();
     expect(removed, isEmpty);

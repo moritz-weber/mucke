@@ -13,6 +13,7 @@ import '../l10n_utils.dart';
 import '../state/audio_store.dart';
 import '../state/music_data_store.dart';
 import '../state/queue_page_store.dart';
+import '../state/settings_store.dart';
 import '../theming.dart';
 import '../widgets/bottom_sheet/add_to_playlist.dart';
 import '../widgets/custom_modal_bottom_sheet.dart';
@@ -32,6 +33,7 @@ class QueuePage extends StatelessWidget {
     print('QueuePage.build');
     final AudioStore audioStore = GetIt.I<AudioStore>();
     final QueuePageStore queuePageStore = GetIt.I<QueuePageStore>();
+    final SettingsStore settingsStore = GetIt.I<SettingsStore>();
     queuePageStore.reset();
 
     final int? queueIndex = audioStore.currentIndex;
@@ -156,6 +158,7 @@ class QueuePage extends StatelessWidget {
                       return SwipeToRemove(
                         key: ValueKey<QueueItem>(queueItem),
                         enabled: !isMultiSelectEnabled,
+                        threshold: settingsStore.swipeThreshold,
                         // this works because index and path have to match; other songs with the same path won't match this
                         isRestored: restoredSongs[index] == queueItem.song.path,
                         onRemove: () => unawaited(_removeSongs(context, [queueItem.song], [index])),

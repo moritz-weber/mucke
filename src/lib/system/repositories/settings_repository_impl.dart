@@ -15,6 +15,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
     _settingsDataSource.listenedPercentageStream.listen(
       (value) => _listenedPercentageSubject.add(value),
     );
+    _settingsDataSource.swipeThresholdStream.listen(_swipeThresholdSubject.add);
   }
 
   final SettingsDataSource _settingsDataSource;
@@ -24,6 +25,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
   final BehaviorSubject<String> _artistCoverFileStemsSubject = BehaviorSubject();
   final BehaviorSubject<bool> _playAlbumsInOrderSubject = BehaviorSubject();
   final BehaviorSubject<int> _listenedPercentageSubject = BehaviorSubject();
+  final BehaviorSubject<int> _swipeThresholdSubject = BehaviorSubject();
 
   @override
   Stream<List<String>> get libraryFoldersStream => _settingsDataSource.libraryFoldersStream;
@@ -89,5 +91,13 @@ class SettingsRepositoryImpl implements SettingsRepository {
   @override
   Future<void> setListenedPercentage(int percentage) async {
     await _settingsDataSource.setListenedPercentage(percentage);
+  }
+
+  @override
+  ValueStream<int> get swipeThresholdStream => _swipeThresholdSubject.stream;
+
+  @override
+  Future<void> setSwipeThreshold(int percentage) async {
+    await _settingsDataSource.setSwipeThreshold(percentage);
   }
 }

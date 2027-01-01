@@ -352,6 +352,16 @@
   },
   "removeFromPlaylist": "Remove from playlist",
   "@removeFromPlaylist": {},
+  "handling": "Handling",
+  "@handling": {},
+  "swipeThreshold": "Threshold for swipe gestures: {percentage}%",
+  "@swipeThreshold": {
+    "placeholders": {
+      "percentage": {
+        "type": "int"
+      }
+    }
+  },
   "swipeFurtherToRemove": "Keep swiping to remove",
   "@swipeFurtherToRemove": {},
   "releaseToRemove": "Release to remove",

@@ -477,6 +477,14 @@ class L10nFr extends L10n {
   String get removeFromPlaylist => 'Retirer de la liste de lecture';
 
   @override
+  String get handling => 'Handling';
+
+  @override
+  String swipeThreshold(int percentage) {
+    return 'Threshold for swipe gestures: $percentage%';
+  }
+
+  @override
   String get swipeFurtherToRemove => 'Keep swiping to remove';
 
   @override

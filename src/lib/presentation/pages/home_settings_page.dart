@@ -16,6 +16,7 @@ import '../home_widgets/shuffle_all_repr.dart';
 import '../home_widgets/whats_new_repr.dart';
 import '../state/home_page_store.dart';
 import '../state/navigation_store.dart';
+import '../state/settings_store.dart';
 import '../theming.dart';
 import '../widgets/custom_modal_bottom_sheet.dart';
 import '../widgets/removal_snackbar.dart';
@@ -28,6 +29,7 @@ class HomeSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final homeStore = GetIt.I<HomePageStore>();
     final navStore = GetIt.I<NavigationStore>();
+    final settingsStore = GetIt.I<SettingsStore>();
 
     return Scaffold(
       appBar: AppBar(
@@ -63,6 +65,7 @@ class HomeSettingsPage extends StatelessWidget {
                         key: ValueKey('${widgetRepr.homeWidgetEntity.type}-$index'),
                         isRestored:
                             restoredWidgets[index] == widgetRepr.homeWidgetEntity.type.toString(),
+                        threshold: settingsStore.swipeThreshold,
                         child: ListTile(
                           title: Text(
                             widgetRepr.title(context),

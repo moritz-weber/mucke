@@ -475,6 +475,14 @@ class L10nDe extends L10n {
   String get removeFromPlaylist => 'Von Playlist entfernen';
 
   @override
+  String get handling => 'Bedienung';
+
+  @override
+  String swipeThreshold(int percentage) {
+    return 'Schwelle für Wischgesten: $percentage%';
+  }
+
+  @override
   String get swipeFurtherToRemove => 'Zum Löschen weiterwischen';
 
   @override

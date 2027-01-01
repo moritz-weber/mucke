@@ -111,6 +111,8 @@
     "nSongsFrom": "{count, plural, =0{Keine Lieder} =1{Ein Lied} other{{count} Lieder}} aus {name}",
     "@nSongsFrom": {},
     "removeFromPlaylist": "Von Playlist entfernen",
+    "handling": "Bedienung",
+    "swipeThreshold": "Schwelle für Wischgesten: {percentage}%",
     "swipeFurtherToRemove": "Zum Löschen weiterwischen",
     "releaseToRemove": "Zum Löschen loslassen",
     "songRemoved": "„{title}“ entfernt",

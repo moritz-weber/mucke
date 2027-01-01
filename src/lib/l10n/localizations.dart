@@ -932,6 +932,18 @@ abstract class L10n {
   /// **'Remove from playlist'**
   String get removeFromPlaylist;
 
+  /// No description provided for @handling.
+  ///
+  /// In en, this message translates to:
+  /// **'Handling'**
+  String get handling;
+
+  /// No description provided for @swipeThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Threshold for swipe gestures: {percentage}%'**
+  String swipeThreshold(int percentage);
+
   /// No description provided for @swipeFurtherToRemove.
   ///
   /// In en, this message translates to:

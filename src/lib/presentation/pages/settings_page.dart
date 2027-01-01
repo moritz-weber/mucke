@@ -245,6 +245,8 @@ class SettingsPage extends StatelessWidget {
           ),
           const Divider(),
           PercentageSlider(settingsStore),
+          SettingsSection(text: L10n.of(context)!.handling),
+          SwipeThresholdSlider(settingsStore),
           SettingsSection(text: L10n.of(context)!.miscellaneous),
           ListTile(
             title: Text(L10n.of(context)!.exportData),
@@ -438,6 +440,84 @@ class _PercentageSliderState extends State<PercentageSlider> {
                 ),
               ),
               const Text('99%'),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class SwipeThresholdSlider extends StatefulWidget {
+  const SwipeThresholdSlider(this.settingsStore, {super.key});
+
+  final SettingsStore settingsStore;
+
+  @override
+  State<SwipeThresholdSlider> createState() => _SwipeThresholdSliderState();
+}
+
+class _SwipeThresholdSliderState extends State<SwipeThresholdSlider> {
+  late double _value;
+  late StreamSubscription<int> _streamSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _value = (widget.settingsStore.swipeThresholdStream.value ??
+            DEFAULT_SWIPE_THRESHOLD_PERCENTAGE)
+        .toDouble();
+    _streamSubscription = widget.settingsStore.swipeThresholdStream.listen((value) {
+      if (mounted) setState(() => _value = value.toDouble());
+    });
+  }
+
+  @override
+  void dispose() {
+    _streamSubscription.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(
+            left: HORIZONTAL_PADDING,
+            right: HORIZONTAL_PADDING,
+            top: 16.0,
+          ),
+          child: Text(
+            L10n.of(context)!.swipeThreshold(_value.round()),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: 4.0,
+            horizontal: HORIZONTAL_PADDING,
+          ),
+          child: Row(
+            children: [
+              const Text('$MIN_SWIPE_THRESHOLD_PERCENTAGE%'),
+              Expanded(
+                child: Slider(
+                  value: _value,
+                  onChanged: (value) => setState(() => _value = value),
+                  onChangeEnd: (value) {
+                    widget.settingsStore.setSwipeThreshold(value.round());
+                  },
+                  min: MIN_SWIPE_THRESHOLD_PERCENTAGE.toDouble(),
+                  max: MAX_SWIPE_THRESHOLD_PERCENTAGE.toDouble(),
+                  divisions:
+                      (MAX_SWIPE_THRESHOLD_PERCENTAGE - MIN_SWIPE_THRESHOLD_PERCENTAGE) ~/
+                      SWIPE_THRESHOLD_PERCENTAGE_STEP,
+                ),
+              ),
+              const Text('$MAX_SWIPE_THRESHOLD_PERCENTAGE%'),
             ],
           ),
         ),

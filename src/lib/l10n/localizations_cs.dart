@@ -471,6 +471,14 @@ class L10nCs extends L10n {
   String get removeFromPlaylist => 'Remove from playlist';
 
   @override
+  String get handling => 'Handling';
+
+  @override
+  String swipeThreshold(int percentage) {
+    return 'Threshold for swipe gestures: $percentage%';
+  }
+
+  @override
   String get swipeFurtherToRemove => 'Keep swiping to remove';
 
   @override

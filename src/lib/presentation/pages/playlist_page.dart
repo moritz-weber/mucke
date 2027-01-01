@@ -13,6 +13,7 @@ import '../state/audio_store.dart';
 import '../state/music_data_store.dart';
 import '../state/navigation_store.dart';
 import '../state/play_list_page_store.dart';
+import '../state/settings_store.dart';
 import '../utils.dart' as utils;
 import '../widgets/bottom_sheet/add_to_playlist.dart';
 import '../widgets/bottom_sheet/remove_from_playlist.dart';
@@ -56,6 +57,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
     final AudioStore audioStore = GetIt.I<AudioStore>();
     final MusicDataStore musicDataStore = GetIt.I<MusicDataStore>();
     final NavigationStore navStore = GetIt.I<NavigationStore>();
+    final SettingsStore settingsStore = GetIt.I<SettingsStore>();
 
     return Scaffold(
       body: Observer(
@@ -187,6 +189,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
                           return SwipeToRemove(
                             key: ValueKey('${song.path}-$index'),
                             enabled: !isMultiSelectEnabled,
+                            threshold: settingsStore.swipeThreshold,
                             isRestored: restoredSongs[index] == song.path,
                             onRemove: () => _removeSongs([song], [index]),
                             child: SongListTile(

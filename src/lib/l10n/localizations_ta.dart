@@ -479,6 +479,14 @@ class L10nTa extends L10n {
   String get removeFromPlaylist => 'பிளேலிச்ட்டிலிருந்து அகற்று';
 
   @override
+  String get handling => 'Handling';
+
+  @override
+  String swipeThreshold(int percentage) {
+    return 'Threshold for swipe gestures: $percentage%';
+  }
+
+  @override
   String get swipeFurtherToRemove => 'Keep swiping to remove';
 
   @override

@@ -1,8 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:mucke/l10n/localizations.dart';
 
+import '../../defaults.dart';
 import '../theming.dart';
 
 /// Lets the user remove a list item by deliberately swiping it to the side.
@@ -20,16 +20,17 @@ class SwipeToRemove extends StatefulWidget {
     required this.onRemove,
     this.icon = Icons.playlist_remove_rounded,
     this.enabled = true,
+    this.threshold = DEFAULT_SWIPE_THRESHOLD_PERCENTAGE / 100,
     this.isRestored = false,
   }) : super(key: key);
-
-  /// The fraction of the item's width the finger has to travel.
-  static const double threshold = 0.5;
 
   final Widget child;
   final VoidCallback onRemove;
   final IconData icon;
   final bool enabled;
+
+  /// The fraction of the item's width the finger has to travel.
+  final double threshold;
 
   /// Whether the item was just put back into the list. It appears like a removal in reverse and is
   /// highlighted until this is false again.
@@ -118,7 +119,7 @@ class _SwipeToRemoveState extends State<SwipeToRemove> with TickerProviderStateM
     // without the slop, so that the item does not jump when the swipe is recognized
     _offset.value = (_travel - _slop) / _width;
 
-    final isArmed = _travel >= SwipeToRemove.threshold * _width;
+    final isArmed = _travel >= widget.threshold * _width;
     if (isArmed != _isArmed) {
       if (isArmed) HapticFeedback.mediumImpact();
       setState(() => _isArmed = isArmed);
@@ -190,7 +191,7 @@ class _SwipeToRemoveState extends State<SwipeToRemove> with TickerProviderStateM
                   clipper: _RevealClipper(_offset.value * _direction),
                   child: _Background(
                     icon: widget.icon,
-                    progress: _travel / (SwipeToRemove.threshold * _width),
+                    progress: _travel / (widget.threshold * _width),
                     isArmed: _isArmed,
                     isOnLeft: _direction > 0.0,
                   ),
@@ -220,21 +221,17 @@ class _Background extends StatelessWidget {
   /// Limits the red color as long as the threshold is not reached.
   static const double maxTint = 0.5;
 
-  /// Breaks the text into two lines, so that it is readable early during the swipe.
-  static const double maxTextWidth = 124.0;
-
   final IconData icon;
 
   /// How much of the necessary distance is done, from 0 to 1.
   final double progress;
   final bool isArmed;
 
-  /// Whether the icon and the text are on the left or on the right side of the item.
+  /// Whether the icon is on the left or on the right side of the item.
   final bool isOnLeft;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = L10n.of(context)!;
     // stays dark at first and gets brighter towards the threshold
     final tint = maxTint * Curves.easeInQuad.transform(progress.clamp(0.0, 1.0));
 
@@ -248,17 +245,21 @@ class _Background extends StatelessWidget {
           AnimatedScale(
             scale: isArmed ? 1.25 : 1.0,
             duration: const Duration(milliseconds: 100),
-            child: Icon(icon, color: Colors.white),
-          ),
-          const SizedBox(width: 12.0),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: maxTextWidth),
-            child: Text(
-              isArmed ? l10n.releaseToRemove : l10n.swipeFurtherToRemove,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: isOnLeft ? TextAlign.left : TextAlign.right,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+            child: SizedBox(
+              width: 40.0,
+              height: 40.0,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  CircularProgressIndicator(
+                    value: progress.clamp(0.0, 1.0),
+                    strokeWidth: 2.0,
+                    color: Colors.white,
+                    backgroundColor: Colors.white.withValues(alpha: 0.3),
+                  ),
+                  Icon(icon, color: Colors.white),
+                ],
+              ),
             ),
           ),
         ],
