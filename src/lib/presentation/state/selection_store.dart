@@ -13,7 +13,10 @@ abstract class _SelectionStore with Store {
   int itemCount = 0;
   @action
   void setItemCount(int value) {
+    if (value == itemCount) return;
     itemCount = value;
+    // the selection is based on positions, which might refer to other items now
+    if (isMultiSelectEnabled) deselectAll();
   }
 
   @observable

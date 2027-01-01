@@ -1,6 +1,8 @@
 import 'package:mobx/mobx.dart';
 
+import '../../domain/entities/removed_entries.dart';
 import 'audio_store.dart';
+import 'removal_undo_controller.dart';
 
 part 'queue_page_store.g.dart';
 
@@ -11,13 +13,29 @@ class QueuePageStore extends _QueuePageStore with _$QueuePageStore {
 }
 
 abstract class _QueuePageStore with Store {
-  _QueuePageStore(
-    this._audioStore,
-  ) {
+  _QueuePageStore(AudioStore audioStore) : _audioStore = audioStore {
+    _undoController = RemovalUndoController<RemovedQueueItems>(
+      restore: audioStore.restoreQueueItems,
+      getHighlightKeys: (removed) => {
+        for (final item in removed.items) item.queueIndex: item.queueItem.song.path
+      },
+      onHighlight: (songs) => runInAction(() {
+        restoredSongs = songs;
+      }),
+      onClearHighlight: () => runInAction(() {
+        restoredSongs = {};
+      }),
+    );
     reset();
   }
 
   final AudioStore _audioStore;
+  late final RemovalUndoController<RemovedQueueItems> _undoController;
+
+  /// The songs that were just put back into the list by their position. They are highlighted for a
+  /// short time.
+  @observable
+  Map<int, String> restoredSongs = {};
 
   @observable
   bool isMultiSelectEnabled = false;
@@ -57,5 +75,11 @@ abstract class _QueuePageStore with Store {
     isSelected = List.generate(_audioStore.queueLength, (index) => false).asObservable();
   }
 
-  void dispose() {}
+  Future<void> removeSongs(List<int> indices) =>
+      _undoController.trackRemoval(_audioStore.removeQueueIndices(indices));
+
+  /// Returns false, if there is nothing to undo (anymore).
+  Future<bool> undoRemoval() => _undoController.undo(onUndone: deselectAll);
+
+  void dispose() => _undoController.dispose();
 }

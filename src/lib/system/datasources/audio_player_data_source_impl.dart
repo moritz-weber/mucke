@@ -19,7 +19,8 @@ class AudioPlayerDataSourceImpl implements AudioPlayerDataSource {
       _log.fine('currentIndexStream.listen: $index');
       if (!_lockUpdate) {
         if (!await _updateLoadedQueue(index)) {
-          _updateCurrentIndex(index);
+          // [index] might be outdated by now
+          _updateCurrentIndex(_audioPlayer.currentIndex);
         }
       }
     });
@@ -252,40 +253,36 @@ class AudioPlayerDataSourceImpl implements AudioPlayerDataSource {
     final sortedIndeces = Set<int>.from(indices).toList();
     sortedIndeces.sort((a, b) => -a.compareTo(b));
 
-    bool isSomeIndexLoaded = false;
-    bool needToLoadMore = false;
+    // the audio player reports outdated indices while audio sources are being removed
+    _lockUpdate = true;
+    try {
+      for (final index in sortedIndeces) {
+        _queue.removeAt(index);
+        final sourceIndex = _calcSourceIndex(index);
+        final isIndexLoaded = _isQueueIndexInLoadInterval(index);
 
-    final currentSourceIndex = _audioPlayer.currentIndex ?? 0;
-    for (final index in sortedIndeces) {
-      _queue.removeAt(index);
-      final sourceIndex = _calcSourceIndex(index);
-      final isIndexLoaded = _isQueueIndexInLoadInterval(index);
+        if (index < _loadStartIndex) {
+          _log.fine('$index < $_loadStartIndex --> DECREMENT LOAD START INDEX');
+          _loadStartIndex--;
+        }
+        if (index < _loadEndIndex) {
+          _log.fine('$index < $_loadEndIndex --> DECREMENT LOAD END INDEX');
+          _loadEndIndex--;
+        }
 
-      if (index < _loadStartIndex) {
-        _log.fine('$index < $_loadStartIndex --> DECREMENT LOAD START INDEX');
-        _loadStartIndex--;
-      }
-      if (index < _loadEndIndex) {
-        _log.fine('$index < $_loadEndIndex --> DECREMENT LOAD END INDEX');
-        _loadEndIndex--;
-      }
-
-      if (isIndexLoaded) {
-        _log.fine('index is loaded');
-        isSomeIndexLoaded = true;
-        await _audioPlayer.removeAudioSourceAt(sourceIndex);
-        if (sourceIndex >= currentSourceIndex) {
-          needToLoadMore = true;
+        if (isIndexLoaded) {
+          _log.fine('index is loaded');
+          await _audioPlayer.removeAudioSourceAt(sourceIndex);
         }
       }
+    } finally {
+      _lockUpdate = false;
     }
 
-    if (isSomeIndexLoaded) {
-      if (needToLoadMore) {
-        _updateLoadedQueue(currentSourceIndex);
-      }
+    // load more songs, if necessary, and report the new index
+    if (!await _updateLoadedQueue(_audioPlayer.currentIndex)) {
+      _updateCurrentIndex(_audioPlayer.currentIndex);
     }
-    _updateCurrentIndex(_audioPlayer.currentIndex);
   }
 
   @override
@@ -308,12 +305,15 @@ class AudioPlayerDataSourceImpl implements AudioPlayerDataSource {
     );
 
     _lockUpdate = true;
-    await _audioPlayer.removeAudioSourceRange(0, oldSourceIndex);
-    await _audioPlayer.removeAudioSourceRange(1, _audioPlayer.audioSources.length);
+    try {
+      await _audioPlayer.removeAudioSourceRange(0, oldSourceIndex);
+      await _audioPlayer.removeAudioSourceRange(1, _audioPlayer.audioSources.length);
 
-    await _audioPlayer.insertAudioSources(0, _before);
-    await _audioPlayer.addAudioSources(_after);
-    _lockUpdate = false;
+      await _audioPlayer.insertAudioSources(0, _before);
+      await _audioPlayer.addAudioSources(_after);
+    } finally {
+      _lockUpdate = false;
+    }
     _updateCurrentIndex(newSourceIndex);
   }
 

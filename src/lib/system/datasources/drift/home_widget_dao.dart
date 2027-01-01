@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 
 import '../../../domain/entities/home_widgets/home_widget.dart';
@@ -55,16 +57,40 @@ class HomeWidgetDao extends DatabaseAccessor<MainDatabase>
   }
 
   @override
-  Future<void> removeHomeWidget(HomeWidgetModel homeWidget) async {
-    final entries = await select(homeWidgets).get();
-    final count = entries.length;
+  Future<HomeWidgetModel> removeHomeWidget(HomeWidgetModel homeWidget) {
+    return transaction(() async {
+      final entries = await select(homeWidgets).get();
+      final driftEntry = entries
+          .where((entry) => entry.position == homeWidget.position)
+          .single;
+      final removed = _getHomeWidget(driftEntry);
+      final count = entries.length;
 
-    await transaction(() async {
-      await (delete(homeWidgets)..where((tbl) => tbl.position.equals(homeWidget.position))).go();
-      for (int i = homeWidget.position + 1; i < count; i++) {
+      await (delete(homeWidgets)
+            ..where((tbl) => tbl.position.equals(driftEntry.position)))
+          .go();
+      for (int i = driftEntry.position + 1; i < count; i++) {
         await (update(homeWidgets)..where((tbl) => tbl.position.equals(i)))
             .write(HomeWidgetsCompanion(position: Value(i - 1)));
       }
+      return removed;
+    });
+  }
+
+  @override
+  Future<void> restoreHomeWidget(HomeWidgetModel homeWidget) {
+    return transaction(() async {
+      final count = (await select(homeWidgets).get()).length;
+      final position = max(0, min(homeWidget.position, count));
+
+      // Shift downwards so that the primary key never collides.
+      for (int i = count - 1; i >= position; i--) {
+        await (update(homeWidgets)..where((tbl) => tbl.position.equals(i)))
+            .write(HomeWidgetsCompanion(position: Value(i + 1)));
+      }
+      await into(homeWidgets).insert(
+        homeWidget.toDrift().copyWith(position: Value(position)),
+      );
     });
   }
 

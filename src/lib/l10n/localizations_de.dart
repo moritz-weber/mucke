@@ -475,6 +475,47 @@ class L10nDe extends L10n {
   String get removeFromPlaylist => 'Von Playlist entfernen';
 
   @override
+  String get handling => 'Bedienung';
+
+  @override
+  String swipeThreshold(int percentage) {
+    return 'Schwelle für Wischgesten: $percentage%';
+  }
+
+  @override
+  String get swipeFurtherToRemove => 'Zum Löschen weiterwischen';
+
+  @override
+  String get releaseToRemove => 'Zum Löschen loslassen';
+
+  @override
+  String songRemoved(String title) {
+    return '„$title“ entfernt';
+  }
+
+  @override
+  String homeWidgetRemoved(String title) {
+    return '„$title“ entfernt';
+  }
+
+  @override
+  String nSongsRemoved(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Lieder',
+      one: 'Ein Lied',
+    );
+    return '$_temp0 entfernt';
+  }
+
+  @override
+  String get undo => 'Rückgängig';
+
+  @override
+  String get undoNotPossible => 'Das lässt sich nicht mehr rückgängig machen.';
+
+  @override
   String get cancel => 'Abbrechen';
 
   @override

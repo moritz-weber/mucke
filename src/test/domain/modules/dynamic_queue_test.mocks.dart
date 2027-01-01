@@ -7,15 +7,16 @@ import 'dart:async' as _i6;
 import 'dart:typed_data' as _i11;
 
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i18;
+import 'package:mockito/src/dummies.dart' as _i19;
 import 'package:mucke/domain/entities/album.dart' as _i9;
 import 'package:mucke/domain/entities/artist.dart' as _i10;
 import 'package:mucke/domain/entities/cover_crop.dart' as _i12;
-import 'package:mucke/domain/entities/custom_list.dart' as _i14;
-import 'package:mucke/domain/entities/enums.dart' as _i16;
-import 'package:mucke/domain/entities/home_widgets/playlists.dart' as _i15;
-import 'package:mucke/domain/entities/playable.dart' as _i17;
+import 'package:mucke/domain/entities/custom_list.dart' as _i15;
+import 'package:mucke/domain/entities/enums.dart' as _i17;
+import 'package:mucke/domain/entities/home_widgets/playlists.dart' as _i16;
+import 'package:mucke/domain/entities/playable.dart' as _i18;
 import 'package:mucke/domain/entities/playlist.dart' as _i7;
+import 'package:mucke/domain/entities/removed_entries.dart' as _i14;
 import 'package:mucke/domain/entities/scan_result.dart' as _i3;
 import 'package:mucke/domain/entities/shuffle_mode.dart' as _i13;
 import 'package:mucke/domain/entities/smart_list.dart' as _i8;
@@ -475,21 +476,41 @@ class MockMusicDataRepository extends _i1.Mock
       ) as _i6.Future<void>);
 
   @override
-  _i6.Future<void> removePlaylistEntry(
+  _i6.Future<List<_i14.RemovedPlaylistEntry>> removePlaylistEntries(
     int? playlistId,
-    int? index,
+    List<int>? indices,
   ) =>
       (super.noSuchMethod(
         Invocation.method(
-          #removePlaylistEntry,
+          #removePlaylistEntries,
           [
             playlistId,
-            index,
+            indices,
           ],
         ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+        returnValue: _i6.Future<List<_i14.RemovedPlaylistEntry>>.value(
+            <_i14.RemovedPlaylistEntry>[]),
+        returnValueForMissingStub:
+            _i6.Future<List<_i14.RemovedPlaylistEntry>>.value(
+                <_i14.RemovedPlaylistEntry>[]),
+      ) as _i6.Future<List<_i14.RemovedPlaylistEntry>>);
+
+  @override
+  _i6.Future<bool> restorePlaylistEntries(
+    int? playlistId,
+    List<_i14.RemovedPlaylistEntry>? entries,
+  ) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #restorePlaylistEntries,
+          [
+            playlistId,
+            entries,
+          ],
+        ),
+        returnValue: _i6.Future<bool>.value(false),
+        returnValueForMissingStub: _i6.Future<bool>.value(false),
+      ) as _i6.Future<bool>);
 
   @override
   _i6.Future<void> movePlaylistEntry(
@@ -731,10 +752,10 @@ class MockMusicDataRepository extends _i1.Mock
       ) as _i6.Stream<_i8.SmartList>);
 
   @override
-  _i6.Stream<List<_i14.CustomList>> getCustomListsStream({
-    _i15.HomePlaylistsOrder? orderCriterion = _i15.HomePlaylistsOrder.name,
-    _i16.OrderDirection? orderDirection = _i16.OrderDirection.ascending,
-    _i15.HomePlaylistsFilter? filter = _i15.HomePlaylistsFilter.both,
+  _i6.Stream<List<_i15.CustomList>> getCustomListsStream({
+    _i16.HomePlaylistsOrder? orderCriterion = _i16.HomePlaylistsOrder.name,
+    _i17.OrderDirection? orderDirection = _i17.OrderDirection.ascending,
+    _i16.HomePlaylistsFilter? filter = _i16.HomePlaylistsFilter.both,
     int? limit,
   }) =>
       (super.noSuchMethod(
@@ -748,9 +769,9 @@ class MockMusicDataRepository extends _i1.Mock
             #limit: limit,
           },
         ),
-        returnValue: _i6.Stream<List<_i14.CustomList>>.empty(),
-        returnValueForMissingStub: _i6.Stream<List<_i14.CustomList>>.empty(),
-      ) as _i6.Stream<List<_i14.CustomList>>);
+        returnValue: _i6.Stream<List<_i15.CustomList>>.empty(),
+        returnValueForMissingStub: _i6.Stream<List<_i15.CustomList>>.empty(),
+      ) as _i6.Stream<List<_i15.CustomList>>);
 
   @override
   _i6.Stream<List<_i9.Album>> getArtistAlbumStream(_i10.Artist? artist) =>
@@ -866,35 +887,35 @@ class MockMusicDataRepository extends _i1.Mock
 /// A class which mocks [Playable].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPlayable extends _i1.Mock implements _i17.Playable {
+class MockPlayable extends _i1.Mock implements _i18.Playable {
   @override
   String get identifier => (super.noSuchMethod(
         Invocation.getter(#identifier),
-        returnValue: _i18.dummyValue<String>(
+        returnValue: _i19.dummyValue<String>(
           this,
           Invocation.getter(#identifier),
         ),
-        returnValueForMissingStub: _i18.dummyValue<String>(
+        returnValueForMissingStub: _i19.dummyValue<String>(
           this,
           Invocation.getter(#identifier),
         ),
       ) as String);
 
   @override
-  _i17.PlayableType get type => (super.noSuchMethod(
+  _i18.PlayableType get type => (super.noSuchMethod(
         Invocation.getter(#type),
-        returnValue: _i17.PlayableType.all,
-        returnValueForMissingStub: _i17.PlayableType.all,
-      ) as _i17.PlayableType);
+        returnValue: _i18.PlayableType.all,
+        returnValueForMissingStub: _i18.PlayableType.all,
+      ) as _i18.PlayableType);
 
   @override
   String get title => (super.noSuchMethod(
         Invocation.getter(#title),
-        returnValue: _i18.dummyValue<String>(
+        returnValue: _i19.dummyValue<String>(
           this,
           Invocation.getter(#title),
         ),
-        returnValueForMissingStub: _i18.dummyValue<String>(
+        returnValueForMissingStub: _i19.dummyValue<String>(
           this,
           Invocation.getter(#title),
         ),

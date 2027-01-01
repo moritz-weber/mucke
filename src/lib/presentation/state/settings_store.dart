@@ -44,6 +44,16 @@ abstract class _SettingsStore with Store {
   late ObservableStream<int> listenedPercentageStream =
       _settingsRepository.listenedPercentageStream.asObservable();
 
+  @observable
+  late ObservableStream<int> swipeThresholdStream =
+      _settingsRepository.swipeThresholdStream.asObservable(
+    initialValue: DEFAULT_SWIPE_THRESHOLD_PERCENTAGE,
+  );
+
+  @computed
+  double get swipeThreshold =>
+      (swipeThresholdStream.value ?? DEFAULT_SWIPE_THRESHOLD_PERCENTAGE) / 100;
+
   @computed
   int get numBlockedFiles => blockedFilesStream.value!.length;
 
@@ -91,6 +101,10 @@ abstract class _SettingsStore with Store {
 
   Future<void> setListenedPercentage(int percentage) async {
     await _settingsRepository.setListenedPercentage(percentage);
+  }
+
+  Future<void> setSwipeThreshold(int percentage) async {
+    await _settingsRepository.setSwipeThreshold(percentage);
   }
 
   Future<void> setManageExternalStorageGranted(bool granted) async {

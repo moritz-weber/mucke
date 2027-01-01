@@ -932,6 +932,60 @@ abstract class L10n {
   /// **'Remove from playlist'**
   String get removeFromPlaylist;
 
+  /// No description provided for @handling.
+  ///
+  /// In en, this message translates to:
+  /// **'Handling'**
+  String get handling;
+
+  /// No description provided for @swipeThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Threshold for swipe gestures: {percentage}%'**
+  String swipeThreshold(int percentage);
+
+  /// No description provided for @swipeFurtherToRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep swiping to remove'**
+  String get swipeFurtherToRemove;
+
+  /// No description provided for @releaseToRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Release to remove'**
+  String get releaseToRemove;
+
+  /// No description provided for @songRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” removed'**
+  String songRemoved(String title);
+
+  /// No description provided for @homeWidgetRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” removed'**
+  String homeWidgetRemoved(String title);
+
+  /// No description provided for @nSongsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One song} other{{count} songs}} removed'**
+  String nSongsRemoved(num count);
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @undoNotPossible.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be undone anymore.'**
+  String get undoNotPossible;
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:

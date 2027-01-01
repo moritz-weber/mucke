@@ -9,6 +9,13 @@ part of 'settings_store.dart';
 // ignore_for_file: non_constant_identifier_names, unnecessary_brace_in_string_interps, unnecessary_lambdas, prefer_expression_function_bodies, lines_longer_than_80_chars, avoid_as, avoid_annotating_with_dynamic, no_leading_underscores_for_local_identifiers
 
 mixin _$SettingsStore on _SettingsStore, Store {
+  Computed<double>? _$swipeThresholdComputed;
+
+  @override
+  double get swipeThreshold =>
+      (_$swipeThresholdComputed ??= Computed<double>(() => super.swipeThreshold,
+              name: '_SettingsStore.swipeThreshold'))
+          .value;
   Computed<int>? _$numBlockedFilesComputed;
 
   @override
@@ -125,6 +132,27 @@ mixin _$SettingsStore on _SettingsStore, Store {
     });
   }
 
+  late final _$swipeThresholdStreamAtom =
+      Atom(name: '_SettingsStore.swipeThresholdStream', context: context);
+
+  @override
+  ObservableStream<int> get swipeThresholdStream {
+    _$swipeThresholdStreamAtom.reportRead();
+    return super.swipeThresholdStream;
+  }
+
+  bool _swipeThresholdStreamIsInitialized = false;
+
+  @override
+  set swipeThresholdStream(ObservableStream<int> value) {
+    _$swipeThresholdStreamAtom.reportWrite(value,
+        _swipeThresholdStreamIsInitialized ? super.swipeThresholdStream : null,
+        () {
+      super.swipeThresholdStream = value;
+      _swipeThresholdStreamIsInitialized = true;
+    });
+  }
+
   late final _$playAlbumsInOrderStreamAtom =
       Atom(name: '_SettingsStore.playAlbumsInOrderStream', context: context);
 
@@ -179,8 +207,10 @@ fileExtensionsStream: ${fileExtensionsStream},
 artistCoverFileStemsStream: ${artistCoverFileStemsStream},
 blockedFilesStream: ${blockedFilesStream},
 listenedPercentageStream: ${listenedPercentageStream},
+swipeThresholdStream: ${swipeThresholdStream},
 playAlbumsInOrderStream: ${playAlbumsInOrderStream},
 manageExternalStorageGranted: ${manageExternalStorageGranted},
+swipeThreshold: ${swipeThreshold},
 numBlockedFiles: ${numBlockedFiles}
     ''';
   }

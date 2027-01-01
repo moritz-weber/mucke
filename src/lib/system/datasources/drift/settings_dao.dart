@@ -11,6 +11,7 @@ const SETTINGS_KEYS = [
   SETTING_ALLOWED_EXTENSIONS,
   SETTING_ARTIST_COVER_FILE_STEMS,
   SETTING_PLAY_ALBUMS_IN_ORDER,
+  SETTING_SWIPE_THRESHOLD,
 ];
 
 @DriftAccessor(tables: [LibraryFolders, KeyValueEntries, BlockedFiles])
@@ -81,6 +82,18 @@ class SettingsDao extends DatabaseAccessor<MainDatabase>
   @override
   Future<void> setListenedPercentage(int percentage) async {
     await (update(keyValueEntries)..where((tbl) => tbl.key.equals(LISTENED_PERCENTAGE)))
+        .write(KeyValueEntriesCompanion(value: Value(percentage.toString())));
+  }
+
+  @override
+  Stream<int> get swipeThresholdStream =>
+      (select(keyValueEntries)..where((tbl) => tbl.key.equals(SETTING_SWIPE_THRESHOLD)))
+          .watchSingle()
+          .map((event) => int.parse(event.value));
+
+  @override
+  Future<void> setSwipeThreshold(int percentage) async {
+    await (update(keyValueEntries)..where((tbl) => tbl.key.equals(SETTING_SWIPE_THRESHOLD)))
         .write(KeyValueEntriesCompanion(value: Value(percentage.toString())));
   }
 

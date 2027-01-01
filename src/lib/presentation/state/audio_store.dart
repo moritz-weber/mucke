@@ -7,6 +7,7 @@ import '../../domain/entities/loop_mode.dart';
 import '../../domain/entities/playable.dart';
 import '../../domain/entities/playlist.dart';
 import '../../domain/entities/queue_item.dart';
+import '../../domain/entities/removed_entries.dart';
 import '../../domain/entities/shuffle_mode.dart';
 import '../../domain/entities/smart_list.dart';
 import '../../domain/entities/song.dart';
@@ -196,8 +197,11 @@ abstract class _AudioStore with Store {
   Future<void> moveQueueItem(int oldIndex, int newIndex) async =>
       _audioPlayerRepository.moveQueueItem(oldIndex, newIndex);
 
-  Future<void> removeQueueIndices(List<int> indices) async =>
+  Future<RemovedQueueItems> removeQueueIndices(List<int> indices) async =>
       _audioPlayerRepository.removeQueueIndices(indices);
+
+  Future<bool> restoreQueueItems(RemovedQueueItems removed) async =>
+      _audioPlayerRepository.restoreQueueItems(removed);
 
   Future<void> playAlbum(Album album) async => _playAlbum(album);
 

@@ -352,6 +352,48 @@
   },
   "removeFromPlaylist": "Remove from playlist",
   "@removeFromPlaylist": {},
+  "handling": "Handling",
+  "@handling": {},
+  "swipeThreshold": "Threshold for swipe gestures: {percentage}%",
+  "@swipeThreshold": {
+    "placeholders": {
+      "percentage": {
+        "type": "int"
+      }
+    }
+  },
+  "swipeFurtherToRemove": "Keep swiping to remove",
+  "@swipeFurtherToRemove": {},
+  "releaseToRemove": "Release to remove",
+  "@releaseToRemove": {},
+  "songRemoved": "“{title}” removed",
+  "@songRemoved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWidgetRemoved": "“{title}” removed",
+  "@homeWidgetRemoved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "nSongsRemoved": "{count, plural, =1{One song} other{{count} songs}} removed",
+  "@nSongsRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "undo": "Undo",
+  "@undo": {},
+  "undoNotPossible": "This can't be undone anymore.",
+  "@undoNotPossible": {},
   "cancel": "Cancel",
   "@cancel": {},
   "nextUp": "Next up",
