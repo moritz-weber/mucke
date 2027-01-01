@@ -5,6 +5,8 @@
 - Allow setting album covers manually (#170).
 - Add artwork for artists (#145).
 - Add feature to create playlist from songs of existing playlist or smart list.
+- Add undo functionality for destructive actions, such as removing songs from the queue (#192).
+- Make gestures less vulnerable for accidental triggers with configurable threshold (#210).
 
 ## 1.7.2
 

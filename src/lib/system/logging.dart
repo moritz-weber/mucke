@@ -25,6 +25,8 @@ logging.Level loggingLevelForPackage(String packageName) {
   switch (packageName) {
     case 'rocks.mucke.dev':
       return logging.Level.ALL;
+    case 'rocks.mucke.pr':
+      return logging.Level.ALL;
     case 'rocks.mucke.github':
       return logging.Level.FINE;
     default:

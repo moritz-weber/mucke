@@ -58,6 +58,33 @@
             ]
         },
         {
+            "name": "PR (Debug)",
+            "request": "launch",
+            "type": "dart",
+            "cwd": "./src/",
+            "args": [
+                "--flavor",
+                "pr",
+            ],
+            "toolArgs": [
+                "--dart-define=PACKAGE_NAME=rocks.mucke.pr"
+            ]
+        },
+        {
+            "name": "PR (Release)",
+            "type": "dart",
+            "request": "launch",
+            "cwd": "./src/",
+            "flutterMode": "release",
+            "args": [
+                "--flavor",
+                "pr",
+            ],
+            "toolArgs": [
+                "--dart-define=PACKAGE_NAME=rocks.mucke.pr"
+            ]
+        },
+        {
             "name": "PRODUCTION",
             "type": "dart",
             "request": "launch",

@@ -62,6 +62,10 @@ android {
             applicationId = "rocks.mucke.dev"
             namespace = "rocks.mucke.dev"
         }
+        pr {
+            applicationId = "rocks.mucke.pr"
+            namespace = "rocks.mucke.pr"
+        }
         github {
             applicationId = "rocks.mucke.github"
             namespace = "rocks.mucke.github"
