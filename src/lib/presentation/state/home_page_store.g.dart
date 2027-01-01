@@ -30,10 +30,27 @@ mixin _$HomePageStore on _HomePageStore, Store {
     });
   }
 
+  late final _$restoredWidgetsAtom =
+      Atom(name: '_HomePageStore.restoredWidgets', context: context);
+
+  @override
+  Map<int, String> get restoredWidgets {
+    _$restoredWidgetsAtom.reportRead();
+    return super.restoredWidgets;
+  }
+
+  @override
+  set restoredWidgets(Map<int, String> value) {
+    _$restoredWidgetsAtom.reportWrite(value, super.restoredWidgets, () {
+      super.restoredWidgets = value;
+    });
+  }
+
   @override
   String toString() {
     return '''
-homeWidgetsStream: ${homeWidgetsStream}
+homeWidgetsStream: ${homeWidgetsStream},
+restoredWidgets: ${restoredWidgets}
     ''';
   }
 }

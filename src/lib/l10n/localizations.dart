@@ -950,6 +950,12 @@ abstract class L10n {
   /// **'“{title}” removed'**
   String songRemoved(String title);
 
+  /// No description provided for @homeWidgetRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” removed'**
+  String homeWidgetRemoved(String title);
+
   /// No description provided for @nSongsRemoved.
   ///
   /// In en, this message translates to:

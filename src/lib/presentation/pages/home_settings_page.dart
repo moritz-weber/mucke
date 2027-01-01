@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:get_it/get_it.dart';
@@ -16,6 +18,7 @@ import '../state/home_page_store.dart';
 import '../state/navigation_store.dart';
 import '../theming.dart';
 import '../widgets/custom_modal_bottom_sheet.dart';
+import '../widgets/removal_snackbar.dart';
 import '../widgets/swipe_to_remove.dart';
 
 class HomeSettingsPage extends StatelessWidget {
@@ -47,6 +50,7 @@ class HomeSettingsPage extends StatelessWidget {
       body: Observer(
         builder: (context) {
           final widgetReprs = homeStore.homeWidgetsStream.value ?? <HomeWidgetRepr>[];
+          final restoredWidgets = homeStore.restoredWidgets;
 
           return Scrollbar(
             child: CustomScrollView(
@@ -56,7 +60,9 @@ class HomeSettingsPage extends StatelessWidget {
                     (context, int index) {
                       final widgetRepr = widgetReprs[index];
                       return SwipeToRemove(
-                        key: UniqueKey(),
+                        key: ValueKey('${widgetRepr.homeWidgetEntity.type}-$index'),
+                        isRestored:
+                            restoredWidgets[index] == widgetRepr.homeWidgetEntity.type.toString(),
                         child: ListTile(
                           title: Text(
                             widgetRepr.title(context),
@@ -90,7 +96,7 @@ class HomeSettingsPage extends StatelessWidget {
                           ),
                         ),
                         icon: Icons.delete_forever_rounded,
-                        onRemove: () => homeStore.removeHomeWidget(widgetRepr.homeWidgetEntity),
+                        onRemove: () => unawaited(_removeHomeWidget(context, widgetRepr)),
                       );
                     },
                     childCount: widgetReprs.length,
@@ -105,6 +111,23 @@ class HomeSettingsPage extends StatelessWidget {
         },
       ),
     );
+  }
+
+  Future<void> _removeHomeWidget(
+    BuildContext context,
+    HomeWidgetRepr widgetRepr,
+  ) async {
+    final homeStore = GetIt.I<HomePageStore>();
+    try {
+      await homeStore.removeHomeWidget(widgetRepr.homeWidgetEntity);
+      showRemovalSnackBar(
+        context,
+        message: L10n.of(context)!.homeWidgetRemoved(widgetRepr.title(context)),
+        onUndo: homeStore.undoRemoval,
+      );
+    } catch (_) {
+      // removal failed — no snackbar with Undo
+    }
   }
 
   Future<void> _onTapAdd(BuildContext context) async {

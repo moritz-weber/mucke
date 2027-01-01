@@ -125,28 +125,6 @@ mixin _$QueuePageStore on _QueuePageStore, Store {
   }
 
   @override
-  void _highlightRestoredSongs(Map<int, String> songPaths) {
-    final _$actionInfo = _$_QueuePageStoreActionController.startAction(
-        name: '_QueuePageStore._highlightRestoredSongs');
-    try {
-      return super._highlightRestoredSongs(songPaths);
-    } finally {
-      _$_QueuePageStoreActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
-  void _clearRestoredSongs() {
-    final _$actionInfo = _$_QueuePageStoreActionController.startAction(
-        name: '_QueuePageStore._clearRestoredSongs');
-    try {
-      return super._clearRestoredSongs();
-    } finally {
-      _$_QueuePageStoreActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
   String toString() {
     return '''
 restoredSongs: ${restoredSongs},

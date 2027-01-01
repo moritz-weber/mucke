@@ -4,15 +4,22 @@ import 'package:mucke/l10n/localizations.dart';
 import '../../domain/entities/song.dart';
 import '../theming.dart';
 
-/// Tells that the [songs] were removed from a list and offers to undo this.
+/// Tells that items were removed from a list and offers to undo this.
 ///
-/// [onUndo] should return false, if this is not possible anymore.
-void showRemovedSnackBar(
+/// Either [songs] or [message] must be provided. [onUndo] should return false,
+/// if this is not possible anymore.
+void showRemovalSnackBar(
   BuildContext context, {
-  required List<Song> songs,
+  List<Song>? songs,
+  String? message,
   required Future<bool> Function() onUndo,
 }) {
+  assert(songs != null || message != null);
   final l10n = L10n.of(context)!;
+  final text = message ??
+      (songs!.length == 1
+          ? l10n.songRemoved(songs.first.title)
+          : l10n.nSongsRemoved(songs.length));
   // the snackbar might outlive the page
   final messenger = ScaffoldMessenger.of(context);
 
@@ -23,9 +30,7 @@ void showRemovedSnackBar(
         children: [
           Expanded(
             child: Text(
-              songs.length == 1
-                  ? l10n.songRemoved(songs.first.title)
-                  : l10n.nSongsRemoved(songs.length),
+              text,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),

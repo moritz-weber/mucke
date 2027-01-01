@@ -1,6 +1,7 @@
 import 'package:rxdart/rxdart.dart';
 
 import '../../domain/entities/home_widgets/home_widget.dart';
+import '../../domain/entities/home_widgets/removed_home_widget.dart';
 import '../../domain/repositories/home_widget_repository.dart';
 import '../datasources/home_widget_data_source.dart';
 import '../models/home_widgets/album_of_day_model.dart';
@@ -36,8 +37,19 @@ class HomeWidgetRepositoryImpl implements HomeWidgetRepository {
   }
 
   @override
-  Future<void> removeHomeWidget(HomeWidget homeWidget) async {
-    await _homeWidgetDataSource.removeHomeWidget(_getHomeWidgetModel(homeWidget));
+  Future<RemovedHomeWidget> removeHomeWidget(HomeWidget homeWidget) async {
+    final removed = await _homeWidgetDataSource.removeHomeWidget(
+      _getHomeWidgetModel(homeWidget),
+    );
+    return RemovedHomeWidget(homeWidget: removed, position: removed.position);
+  }
+
+  @override
+  Future<bool> restoreHomeWidget(RemovedHomeWidget removed) async {
+    final model = _getHomeWidgetModel(removed.homeWidget);
+    model.position = removed.position;
+    await _homeWidgetDataSource.restoreHomeWidget(model);
+    return true;
   }
 
   @override

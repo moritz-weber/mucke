@@ -65,31 +65,6 @@ mixin _$PlaylistPageStore on _PlaylistPageStore, Store {
     });
   }
 
-  late final _$_PlaylistPageStoreActionController =
-      ActionController(name: '_PlaylistPageStore', context: context);
-
-  @override
-  void _highlightRestoredSongs(Map<int, String> songPaths) {
-    final _$actionInfo = _$_PlaylistPageStoreActionController.startAction(
-        name: '_PlaylistPageStore._highlightRestoredSongs');
-    try {
-      return super._highlightRestoredSongs(songPaths);
-    } finally {
-      _$_PlaylistPageStoreActionController.endAction(_$actionInfo);
-    }
-  }
-
-  @override
-  void _clearRestoredSongs() {
-    final _$actionInfo = _$_PlaylistPageStoreActionController.startAction(
-        name: '_PlaylistPageStore._clearRestoredSongs');
-    try {
-      return super._clearRestoredSongs();
-    } finally {
-      _$_PlaylistPageStoreActionController.endAction(_$actionInfo);
-    }
-  }
-
   @override
   String toString() {
     return '''

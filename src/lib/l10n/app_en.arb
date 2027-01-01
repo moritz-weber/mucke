@@ -364,6 +364,14 @@
       }
     }
   },
+  "homeWidgetRemoved": "“{title}” removed",
+  "@homeWidgetRemoved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "nSongsRemoved": "{count, plural, =1{One song} other{{count} songs}} removed",
   "@nSongsRemoved": {
     "placeholders": {

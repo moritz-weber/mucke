@@ -20,7 +20,7 @@ import '../widgets/cover_sliver_appbar.dart';
 import '../widgets/custom_modal_bottom_sheet.dart';
 import '../widgets/play_shuffle_button.dart';
 import '../widgets/playlist_cover.dart';
-import '../widgets/removed_snackbar.dart';
+import '../widgets/removal_snackbar.dart';
 import '../widgets/song_bottom_sheet.dart';
 import '../widgets/song_list_tile.dart';
 import '../widgets/swipe_to_remove.dart';
@@ -228,7 +228,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
     if (songs.isEmpty) return;
     try {
       await store.removeSongs(positions);
-      showRemovedSnackBar(context, songs: songs, onUndo: store.undoRemoval);
+      showRemovalSnackBar(context, songs: songs, onUndo: store.undoRemoval);
     } catch (_) {
       // removal failed — no snackbar with Undo
     }

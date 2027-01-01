@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mucke/domain/entities/song.dart';
 import 'package:mucke/l10n/localizations.dart';
-import 'package:mucke/presentation/widgets/removed_snackbar.dart';
+import 'package:mucke/presentation/widgets/removal_snackbar.dart';
 
 import '../test_songs.dart';
 
@@ -32,7 +32,7 @@ void main() {
     String name = '',
     bool success = true,
   }) async {
-    showRemovedSnackBar(
+    showRemovalSnackBar(
       context,
       songs: songs,
       onUndo: () async {
@@ -80,6 +80,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsNothing);
     expect(undone, isEmpty);
+  });
+
+  testWidgets('should show a custom removal message', (tester) async {
+    await pumpApp(tester);
+    showRemovalSnackBar(
+      context,
+      message: 'Home widget removed',
+      onUndo: () async => true,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home widget removed'), findsOneWidget);
   });
 
   testWidgets('should tell if undoing is not possible anymore', (tester) async {

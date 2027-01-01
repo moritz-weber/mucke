@@ -19,7 +19,7 @@ import '../widgets/custom_modal_bottom_sheet.dart';
 import '../widgets/exclude_level_options.dart';
 import '../widgets/like_count_options.dart';
 import '../widgets/queue_control_bar.dart';
-import '../widgets/removed_snackbar.dart';
+import '../widgets/removal_snackbar.dart';
 import '../widgets/song_bottom_sheet.dart';
 import '../widgets/song_list_tile.dart';
 import '../widgets/swipe_to_remove.dart';
@@ -208,7 +208,7 @@ class QueuePage extends StatelessWidget {
     final queuePageStore = GetIt.I<QueuePageStore>();
     try {
       await queuePageStore.removeSongs(indices);
-      showRemovedSnackBar(context, songs: songs, onUndo: queuePageStore.undoRemoval);
+      showRemovalSnackBar(context, songs: songs, onUndo: queuePageStore.undoRemoval);
     } catch (_) {
       // removal failed — no snackbar with Undo
     }

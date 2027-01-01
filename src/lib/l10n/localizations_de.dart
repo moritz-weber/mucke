@@ -486,6 +486,11 @@ class L10nDe extends L10n {
   }
 
   @override
+  String homeWidgetRemoved(String title) {
+    return '„$title“ entfernt';
+  }
+
+  @override
   String nSongsRemoved(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

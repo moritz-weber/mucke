@@ -6,5 +6,6 @@ abstract class HomeWidgetDataSource {
   Future<void> insertHomeWidget(HomeWidgetModel homeWidget);
   Future<void> moveHomeWidget(int oldPosition, int newPosition);
   Future<void> updateHomeWidget(HomeWidgetModel homeWidget);
-  Future<void> removeHomeWidget(HomeWidgetModel homeWidget);
+  Future<HomeWidgetModel> removeHomeWidget(HomeWidgetModel homeWidget);
+  Future<void> restoreHomeWidget(HomeWidgetModel homeWidget);
 }

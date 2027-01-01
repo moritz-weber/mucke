@@ -114,6 +114,7 @@
     "swipeFurtherToRemove": "Zum Löschen weiterwischen",
     "releaseToRemove": "Zum Löschen loslassen",
     "songRemoved": "„{title}“ entfernt",
+    "homeWidgetRemoved": "„{title}“ entfernt",
     "nSongsRemoved": "{count, plural, =1{Ein Lied} other{{count} Lieder}} entfernt",
     "undo": "Rückgängig",
     "undoNotPossible": "Das lässt sich nicht mehr rückgängig machen.",
