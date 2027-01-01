@@ -322,5 +322,40 @@
     "dismiss": "Loobu",
     "releaseNoteAdded": "Uus",
     "releaseNoteChanged": "Muudatused",
-    "releaseNoteFixed": "Parandused"
+    "releaseNoteFixed": "Parandused",
+    "artistCoverFileStems": "Esitaja pildi failinimed",
+    "artistCoverFileStemsDescription": "Komadega eraldatud loend failinimedest, mille alusel leitakse esitajate pildid. Vaikimisi on see „artist“. Toetatud laiendid on jpg, jpeg, png ja webp. Suurtähed ja väiketähed ei ole olulised.",
+    "cropSquare": "Ruut",
+    "cropLandscape": "Rõhtvaade",
+    "cropFree": "Vaba",
+    "cropNone": "Ära kadreeri",
+    "cropOriginal": "Algne",
+    "resetCover": "Lähtesta kaanepilt",
+    "customCovers": "Sinu valitud kaanepildid",
+    "@customCovers": {
+        "description": "Include user-provided album and artist cover files in the export."
+    },
+    "customCoversAvailable": "Saadaval on {num} sinu valitud kaanepilti",
+    "@customCoversAvailable": {
+        "placeholders": {
+            "num": {
+                "type": "int"
+            }
+        }
+    },
+    "customCoversDescription": "Taasta sinu valitud kaanepildid.",
+    "dataImportFailed": "Andmete importimine ei õnnestunud!",
+    "errorSetCover": "Kaanepildi määramine ei õnnestunud.",
+    "createPlaylistFromSongs": "Koosta lugudest esitusloend",
+    "nSongsFrom": "{count, plural, =0{Ühtegi lugu pole} =1{Üks lugu} other{{count} lugu}} asukohast {name}",
+    "@nSongsFrom": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "count": {
+                "type": "num"
+            }
+        }
+    }
 }
