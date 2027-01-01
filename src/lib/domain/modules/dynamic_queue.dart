@@ -272,6 +272,7 @@ class DynamicQueue implements ManagedQueueInfo {
 
   Future<int> reshuffleQueue(ShuffleMode shuffleMode, int currentIndex) async {
     _log.fine('reshuffleQueue');
+    _queueId++;
     QueueItem currentQueueItem = _queue[currentIndex];
 
     const validSources = [QueueItemSource.original, QueueItemSource.added];

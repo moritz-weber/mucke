@@ -86,6 +86,7 @@ class _SwipeToRemoveState extends State<SwipeToRemove> with TickerProviderStateM
   @override
   void didUpdateWidget(SwipeToRemove oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (_isRemoving) return;
     if (_height.isDismissed) {
       // the item was removed and this state is now used for another one
       _isRemoving = false;

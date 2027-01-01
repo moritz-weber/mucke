@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:get_it/get_it.dart';
@@ -183,7 +185,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
                         (context, int index) {
                           final Song song = songs[index];
                           return SwipeToRemove(
-                            key: ValueKey(song.path),
+                            key: ValueKey('${song.path}-$index'),
                             enabled: !isMultiSelectEnabled,
                             isRestored: restoredSongs[index] == song.path,
                             onRemove: () => _removeSongs([song], [index]),
@@ -222,10 +224,14 @@ class _PlaylistPageState extends State<PlaylistPage> {
     );
   }
 
-  void _removeSongs(List<Song> songs, List<int> positions) {
+  Future<void> _removeSongs(List<Song> songs, List<int> positions) async {
     if (songs.isEmpty) return;
-    store.removeSongs(positions);
-    showRemovedSnackBar(context, songs: songs, onUndo: store.undoRemoval);
+    try {
+      await store.removeSongs(positions);
+      showRemovedSnackBar(context, songs: songs, onUndo: store.undoRemoval);
+    } catch (_) {
+      // removal failed — no snackbar with Undo
+    }
   }
 
   // TODO: customize; maybe DRY
@@ -281,7 +287,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
             ),
             RemoveFromPlaylistTile(
               onRemove: () {
-                _removeSongs(songs, songPositions);
+                unawaited(_removeSongs(songs, songPositions));
                 store.selection.deselectAll();
               },
             ),

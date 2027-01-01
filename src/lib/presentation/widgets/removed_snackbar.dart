@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mucke/l10n/localizations.dart';
 
 import '../../domain/entities/song.dart';
+import '../theming.dart';
 
 /// Tells that the [songs] were removed from a list and offers to undo this.
 ///
@@ -38,7 +39,18 @@ void showRemovedSnackBar(
               messenger.hideCurrentSnackBar();
               final success = await onUndo();
               if (!success && messenger.mounted)
-                messenger.showSnackBar(SnackBar(content: Text(l10n.undoNotPossible)));
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Row(
+                      children: [
+                        const Icon(Icons.error_rounded, color: RED),
+                        const SizedBox(width: 16.0),
+                        Expanded(child: Text(l10n.undoNotPossible)),
+                      ],
+                    ),
+                    showCloseIcon: true,
+                  ),
+                );
             },
           ),
         ],

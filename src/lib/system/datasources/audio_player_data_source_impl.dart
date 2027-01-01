@@ -255,26 +255,29 @@ class AudioPlayerDataSourceImpl implements AudioPlayerDataSource {
 
     // the audio player reports outdated indices while audio sources are being removed
     _lockUpdate = true;
-    for (final index in sortedIndeces) {
-      _queue.removeAt(index);
-      final sourceIndex = _calcSourceIndex(index);
-      final isIndexLoaded = _isQueueIndexInLoadInterval(index);
+    try {
+      for (final index in sortedIndeces) {
+        _queue.removeAt(index);
+        final sourceIndex = _calcSourceIndex(index);
+        final isIndexLoaded = _isQueueIndexInLoadInterval(index);
 
-      if (index < _loadStartIndex) {
-        _log.fine('$index < $_loadStartIndex --> DECREMENT LOAD START INDEX');
-        _loadStartIndex--;
-      }
-      if (index < _loadEndIndex) {
-        _log.fine('$index < $_loadEndIndex --> DECREMENT LOAD END INDEX');
-        _loadEndIndex--;
-      }
+        if (index < _loadStartIndex) {
+          _log.fine('$index < $_loadStartIndex --> DECREMENT LOAD START INDEX');
+          _loadStartIndex--;
+        }
+        if (index < _loadEndIndex) {
+          _log.fine('$index < $_loadEndIndex --> DECREMENT LOAD END INDEX');
+          _loadEndIndex--;
+        }
 
-      if (isIndexLoaded) {
-        _log.fine('index is loaded');
-        await _audioPlayer.removeAudioSourceAt(sourceIndex);
+        if (isIndexLoaded) {
+          _log.fine('index is loaded');
+          await _audioPlayer.removeAudioSourceAt(sourceIndex);
+        }
       }
+    } finally {
+      _lockUpdate = false;
     }
-    _lockUpdate = false;
 
     // load more songs, if necessary, and report the new index
     if (!await _updateLoadedQueue(_audioPlayer.currentIndex)) {
@@ -302,12 +305,15 @@ class AudioPlayerDataSourceImpl implements AudioPlayerDataSource {
     );
 
     _lockUpdate = true;
-    await _audioPlayer.removeAudioSourceRange(0, oldSourceIndex);
-    await _audioPlayer.removeAudioSourceRange(1, _audioPlayer.audioSources.length);
+    try {
+      await _audioPlayer.removeAudioSourceRange(0, oldSourceIndex);
+      await _audioPlayer.removeAudioSourceRange(1, _audioPlayer.audioSources.length);
 
-    await _audioPlayer.insertAudioSources(0, _before);
-    await _audioPlayer.addAudioSources(_after);
-    _lockUpdate = false;
+      await _audioPlayer.insertAudioSources(0, _before);
+      await _audioPlayer.addAudioSources(_after);
+    } finally {
+      _lockUpdate = false;
+    }
     _updateCurrentIndex(newSourceIndex);
   }
 

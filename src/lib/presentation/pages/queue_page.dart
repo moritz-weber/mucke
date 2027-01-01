@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -153,10 +154,11 @@ class QueuePage extends StatelessWidget {
                       final QueueItem? queueItem = queue[index];
                       if (queueItem == null) return Container();
                       return SwipeToRemove(
-                        key: ValueKey(queueItem.toString()),
+                        key: ValueKey<QueueItem>(queueItem),
                         enabled: !isMultiSelectEnabled,
+                        // this works because index and path have to match; other songs with the same path won't match this
                         isRestored: restoredSongs[index] == queueItem.song.path,
-                        onRemove: () => _removeSongs(context, [queueItem.song], [index]),
+                        onRemove: () => unawaited(_removeSongs(context, [queueItem.song], [index])),
                         child: SongListTile(
                           song: queueItem.song,
                           highlight: index == activeIndex,
@@ -204,9 +206,12 @@ class QueuePage extends StatelessWidget {
   Future<void> _removeSongs(BuildContext context, List<Song> songs, List<int> indices) async {
     if (songs.isEmpty) return;
     final queuePageStore = GetIt.I<QueuePageStore>();
-    final removal = queuePageStore.removeSongs(indices);
-    showRemovedSnackBar(context, songs: songs, onUndo: queuePageStore.undoRemoval);
-    await removal;
+    try {
+      await queuePageStore.removeSongs(indices);
+      showRemovedSnackBar(context, songs: songs, onUndo: queuePageStore.undoRemoval);
+    } catch (_) {
+      // removal failed — no snackbar with Undo
+    }
   }
 
   Future<void> _openMultiselectMenu(BuildContext context) async {
