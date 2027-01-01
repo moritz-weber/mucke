@@ -44,7 +44,7 @@ void main() {
   }
 
   Future<void> tapUndo(WidgetTester tester) async {
-    await tester.tap(find.text('Undo'));
+    await tester.tap(find.byTooltip('Undo'));
     await tester.pumpAndSettle();
   }
 
