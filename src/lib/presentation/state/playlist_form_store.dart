@@ -1,7 +1,9 @@
 import 'package:mobx/mobx.dart';
 
+import '../../domain/entities/custom_list.dart';
 import '../../domain/entities/playlist.dart';
 import '../../domain/entities/shuffle_mode.dart';
+import '../../domain/entities/song.dart';
 import '../../domain/repositories/music_data_repository.dart';
 import '../gradients.dart';
 import '../icons.dart';
@@ -13,30 +15,39 @@ class PlaylistFormStore extends _PlaylistStore with _$PlaylistFormStore {
   PlaylistFormStore({
     required MusicDataRepository musicDataRepository,
     Playlist? playlist,
-  }) : super(musicDataRepository, playlist);
+    CustomList? source,
+    List<Song> songs = const [],
+  })  : assert(playlist == null || source == null),
+        super(musicDataRepository, playlist, source, songs);
 }
 
 abstract class _PlaylistStore with Store {
   _PlaylistStore(
     this._musicDataRepository,
     this._playlist,
-  );
+    this._source,
+    List<Song> songs,
+  ) : _songs = List.unmodifiable(songs);
 
   final MusicDataRepository _musicDataRepository;
   final Playlist? _playlist;
+  final CustomList? _source;
+  final List<Song> _songs;
+
+  late final CustomList? _initialValues = _playlist ?? _source;
 
   final FormErrorState error = FormErrorState();
 
   late CoverCustomizationStore cover = CoverCustomizationStore(
-    iconString: _playlist?.iconString ?? CUSTOM_ICONS.keys.first,
-    gradientString: _playlist?.gradientString ?? CUSTOM_GRADIENTS.keys.first,
+    iconString: _initialValues?.iconString ?? CUSTOM_ICONS.keys.first,
+    gradientString: _initialValues?.gradientString ?? CUSTOM_GRADIENTS.keys.first,
   );
 
   @observable
   late String? name = _playlist?.name;
 
   @observable
-  late ShuffleMode? shuffleMode = _playlist?.shuffleMode;
+  late ShuffleMode? shuffleMode = _initialValues?.shuffleMode;
   @computed
   int get shuffleModeIndex => _shuffleModeIndex(shuffleMode);
   @action
@@ -46,7 +57,7 @@ abstract class _PlaylistStore with Store {
 
   Future<void> save() async {
     if (_playlist == null) {
-      _createPlaylist();
+      await _createPlaylist();
     } else {
       _updatePlaylist();
     }
@@ -80,6 +91,7 @@ abstract class _PlaylistStore with Store {
       cover.iconString,
       cover.gradientString,
       shuffleMode,
+      songs: _songs,
     );
   }
 

@@ -3,7 +3,9 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mucke/l10n/localizations.dart';
 
+import '../../domain/entities/custom_list.dart';
 import '../../domain/entities/playlist.dart';
+import '../../domain/entities/song.dart';
 import '../state/music_data_store.dart';
 import '../state/navigation_store.dart';
 import '../state/playlist_form_store.dart';
@@ -11,9 +13,21 @@ import '../theming.dart';
 import '../widgets/cover_customization_card.dart';
 
 class PlaylistFormPage extends StatefulWidget {
-  const PlaylistFormPage({Key? key, this.playlist}) : super(key: key);
+  const PlaylistFormPage({Key? key, this.playlist})
+      : source = null,
+        songs = const [],
+        super(key: key);
+
+  const PlaylistFormPage.fromSongs({
+    Key? key,
+    required this.source,
+    required this.songs,
+  })  : playlist = null,
+        super(key: key);
 
   final Playlist? playlist;
+  final CustomList? source;
+  final List<Song> songs;
 
   @override
   _PlaylistFormPageState createState() => _PlaylistFormPageState();
@@ -26,7 +40,10 @@ class _PlaylistFormPageState extends State<PlaylistFormPage> {
 
   @override
   void initState() {
-    store = GetIt.I<PlaylistFormStore>(param1: widget.playlist);
+    store = GetIt.I<PlaylistFormStore>(
+      param1: widget.playlist,
+      param2: widget.source == null ? null : (widget.source!, widget.songs),
+    );
     super.initState();
     store.setupValidations();
   }
@@ -93,7 +110,24 @@ class _PlaylistFormPageState extends State<PlaylistFormPage> {
               SliverList(
                 delegate: SliverChildListDelegate(
                   [
-                    const SizedBox(height: 16.0),
+                    const SizedBox(height: 8.0),
+                    if (widget.source != null)
+                      Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: HORIZONTAL_PADDING),
+                          child: Text(
+                            L10n.of(context)!.nSongsFrom(
+                              widget.source!.name,
+                              widget.songs.length,
+                            ),
+                            style: const TextStyle(
+                              fontSize: 14.0,
+                              fontWeight: FontWeight.normal,
+                            ),
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 8.0),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4.0),
                       child: Observer(

@@ -121,6 +121,31 @@ class SongModel extends Song {
 
   final DateTime lastModified;
 
+  /// Returns a copy with a replaced cover. Unlike [copyWith], this can also
+  /// remove the cover by passing `null`.
+  SongModel withCover({String? albumArtPath, Color? color}) => SongModel(
+        album: album,
+        albumId: albumId,
+        artist: artist,
+        blockLevel: blockLevel,
+        duration: duration,
+        path: path,
+        title: title,
+        albumArtPath: albumArtPath,
+        color: color,
+        discNumber: discNumber,
+        next: next,
+        previous: previous,
+        trackNumber: trackNumber,
+        likeCount: likeCount,
+        playCount: playCount,
+        timeAdded: timeAdded,
+        lastModified: lastModified,
+        year: year,
+        lyrics: lyrics,
+        syncedLyrics: syncedLyrics as SyncedLyricsModel?,
+      );
+
   @override
   String toString() {
     return '$title';

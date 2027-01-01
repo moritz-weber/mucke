@@ -100,6 +100,13 @@ class L10nTa extends L10n {
       'அனுமதிக்கப்பட்ட கோப்பு நீட்டிப்புகளின் கமாவால் பிரிக்கப்பட்ட பட்டியல். கீழ்- அல்லது பெரிய எழுத்துக்கள் ஒரு பொருட்டல்ல. இதைப் பற்றி உங்களுக்குத் தெரியாவிட்டால், இயல்புநிலையைப் பயன்படுத்தவும்.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names used to find artist pictures. The default is \'artist\'. Supported extensions are jpg, jpeg, png, and webp. Lower- or uppercase doesn\'t matter.';
+
+  @override
   String get manageBlockedFiles => 'தடுக்கப்பட்ட கோப்புகளை நிர்வகிக்கவும்';
 
   @override
@@ -278,6 +285,24 @@ class L10nTa extends L10n {
   String get customizeCover => 'கவர் தனிப்பயனாக்கு';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropLandscape => 'Landscape';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get cropNone => 'No crop';
+
+  @override
+  String get cropOriginal => 'Original';
+
+  @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'பிளேபேக் பயன்முறை';
 
   @override
@@ -434,6 +459,21 @@ class L10nTa extends L10n {
 
   @override
   String get addToPlaylist => 'பிளேலிச்ட்டில் சேர்க்கவும்';
+
+  @override
+  String get createPlaylistFromSongs => 'Create playlist from songs';
+
+  @override
+  String nSongsFrom(String name, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: 'One song',
+      zero: 'No songs',
+    );
+    return '$_temp0 from $name';
+  }
 
   @override
   String get removeFromPlaylist => 'பிளேலிச்ட்டிலிருந்து அகற்று';
@@ -600,6 +640,17 @@ class L10nTa extends L10n {
   String get songsAlbumsArtists => 'பாடல்கள், ஆல்பங்கள் மற்றும் கலைஞர்கள்';
 
   @override
+  String get customCovers => 'Custom cover images';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'நூலக அமைப்புகள்';
 
   @override
@@ -609,6 +660,9 @@ class L10nTa extends L10n {
 
   @override
   String get dataExportFailed => 'தரவு ஏற்றுமதி தோல்வியடைந்தது!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'உங்கள் பிளேலிச்ட்கள்';
@@ -669,6 +723,9 @@ class L10nTa extends L10n {
 
   @override
   String get errorReadData => 'தரவு கோப்பைப் படிப்பதில் பிழை.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'அறிவுள்ள பட்டியல்களை உருவாக்கவும்';

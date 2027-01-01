@@ -6,6 +6,9 @@ abstract class SettingsDataSource {
   Stream<String> get fileExtensionsStream;
   Future<void> setFileExtension(String extensions);
 
+  Stream<String> get artistCoverFileStemsStream;
+  Future<void> setArtistCoverFileStems(String fileStems);
+
   Stream<bool> get playAlbumsInOrderStream;
   Future<void> setPlayAlbumsInOrder(bool playInOrder);
 

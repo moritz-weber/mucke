@@ -96,6 +96,21 @@ class _PlaylistPageState extends State<PlaylistPage> {
                       builder: (context) {
                         final isMultiSelectEnabled = store.selection.isMultiSelectEnabled;
 
+                        if (!isMultiSelectEnabled)
+                          return IconButton(
+                            key: GlobalKey(),
+                            icon: const Icon(Icons.playlist_add_circle_rounded),
+                            tooltip: L10n.of(context)!.createPlaylistFromSongs,
+                            onPressed: () => _createPlaylistFromSongs(playlist, songs),
+                          );
+
+                        return Container();
+                      },
+                    ),
+                    Observer(
+                      builder: (context) {
+                        final isMultiSelectEnabled = store.selection.isMultiSelectEnabled;
+
                         if (isMultiSelectEnabled)
                           return IconButton(
                             key: GlobalKey(),
@@ -271,9 +286,29 @@ class _PlaylistPageState extends State<PlaylistPage> {
               },
             ),
             AddToPlaylistTile(songs: songs, musicDataStore: musicDataStore),
+            ListTile(
+              title: Text(L10n.of(context)!.createPlaylistFromSongs),
+              leading: const Icon(Icons.playlist_add_circle_rounded),
+              onTap: () {
+                Navigator.of(context, rootNavigator: true).pop();
+                _createPlaylistFromSongs(playlist, songs);
+              },
+            ),
           ],
         );
       }),
+    );
+  }
+
+  void _createPlaylistFromSongs(Playlist playlist, List<Song> songs) {
+    GetIt.I<NavigationStore>().push(
+      context,
+      MaterialPageRoute(
+        builder: (BuildContext context) => PlaylistFormPage.fromSongs(
+          source: playlist,
+          songs: songs,
+        ),
+      ),
     );
   }
 }

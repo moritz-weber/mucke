@@ -39,6 +39,7 @@ class _SongsPageState extends State<SongsPage> with AutomaticKeepAliveClientMixi
             controller: _scrollController,
             child: ListView.builder(
               controller: _scrollController,
+              padding: const EdgeInsets.only(top: 8.0),
               itemCount: songs.length,
               itemBuilder: (_, int index) {
                 final Song song = songs[index];

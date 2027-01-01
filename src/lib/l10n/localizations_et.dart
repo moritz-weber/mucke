@@ -101,6 +101,13 @@ class L10nEt extends L10n {
       'Komadega eraldatud loend lubatud faililaienditest. Suurtähed ja väiketähed ei ole olulised. Kui sa selles osas pole kindel, kasuta lihtsalt vaikimisi valikut.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names used to find artist pictures. The default is \'artist\'. Supported extensions are jpg, jpeg, png, and webp. Lower- or uppercase doesn\'t matter.';
+
+  @override
   String get manageBlockedFiles => 'Halda blokeeritud faile';
 
   @override
@@ -277,6 +284,24 @@ class L10nEt extends L10n {
   String get customizeCover => 'Kohenda kaanepilti';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropLandscape => 'Landscape';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get cropNone => 'No crop';
+
+  @override
+  String get cropOriginal => 'Original';
+
+  @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Taasesituse režiim';
 
   @override
@@ -430,6 +455,21 @@ class L10nEt extends L10n {
 
   @override
   String get addToPlaylist => 'Lisa esitusloendisse';
+
+  @override
+  String get createPlaylistFromSongs => 'Create playlist from songs';
+
+  @override
+  String nSongsFrom(String name, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: 'One song',
+      zero: 'No songs',
+    );
+    return '$_temp0 from $name';
+  }
 
   @override
   String get removeFromPlaylist => 'Eemalda esitusloendist';
@@ -592,6 +632,17 @@ class L10nEt extends L10n {
   String get songsAlbumsArtists => 'Lood, albumid ja esitajad';
 
   @override
+  String get customCovers => 'Custom cover images';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'Muusikakogu seadistused';
 
   @override
@@ -601,6 +652,9 @@ class L10nEt extends L10n {
 
   @override
   String get dataExportFailed => 'Andmete eksportimine ei õnnestunud!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'Sinu esitusloendid';
@@ -661,6 +715,9 @@ class L10nEt extends L10n {
 
   @override
   String get errorReadData => 'Viga andmefaili laadmisel.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Loo nutikaid esitusloendeid';

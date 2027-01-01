@@ -4,19 +4,21 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _i6;
+import 'dart:typed_data' as _i11;
 
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i17;
+import 'package:mockito/src/dummies.dart' as _i19;
 import 'package:mucke/domain/entities/album.dart' as _i9;
 import 'package:mucke/domain/entities/artist.dart' as _i10;
-import 'package:mucke/domain/entities/custom_list.dart' as _i13;
-import 'package:mucke/domain/entities/enums.dart' as _i15;
-import 'package:mucke/domain/entities/home_widgets/playlists.dart' as _i14;
-import 'package:mucke/domain/entities/playable.dart' as _i16;
+import 'package:mucke/domain/entities/cover_crop.dart' as _i12;
+import 'package:mucke/domain/entities/custom_list.dart' as _i15;
+import 'package:mucke/domain/entities/enums.dart' as _i17;
+import 'package:mucke/domain/entities/home_widgets/playlists.dart' as _i16;
+import 'package:mucke/domain/entities/playable.dart' as _i18;
 import 'package:mucke/domain/entities/playlist.dart' as _i7;
-import 'package:mucke/domain/entities/removed_entries.dart' as _i12;
+import 'package:mucke/domain/entities/removed_entries.dart' as _i14;
 import 'package:mucke/domain/entities/scan_result.dart' as _i3;
-import 'package:mucke/domain/entities/shuffle_mode.dart' as _i11;
+import 'package:mucke/domain/entities/shuffle_mode.dart' as _i13;
 import 'package:mucke/domain/entities/smart_list.dart' as _i8;
 import 'package:mucke/domain/entities/song.dart' as _i4;
 import 'package:mucke/domain/repositories/music_data_repository.dart' as _i5;
@@ -223,6 +225,82 @@ class MockMusicDataRepository extends _i1.Mock
       ) as _i6.Future<_i3.ScanResult>);
 
   @override
+  _i6.Future<void> setAlbumCover(
+    _i9.Album? album,
+    _i11.Uint8List? imageBytes, {
+    _i12.CoverCrop? crop,
+    int? color,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #setAlbumCover,
+          [
+            album,
+            imageBytes,
+          ],
+          {
+            #crop: crop,
+            #color: color,
+          },
+        ),
+        returnValue: _i6.Future<void>.value(),
+        returnValueForMissingStub: _i6.Future<void>.value(),
+      ) as _i6.Future<void>);
+
+  @override
+  _i6.Future<void> resetAlbumCover(_i9.Album? album) => (super.noSuchMethod(
+        Invocation.method(
+          #resetAlbumCover,
+          [album],
+        ),
+        returnValue: _i6.Future<void>.value(),
+        returnValueForMissingStub: _i6.Future<void>.value(),
+      ) as _i6.Future<void>);
+
+  @override
+  _i6.Future<void> setArtistCover(
+    _i10.Artist? artist,
+    _i11.Uint8List? imageBytes, {
+    _i12.CoverCrop? crop,
+    int? color,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #setArtistCover,
+          [
+            artist,
+            imageBytes,
+          ],
+          {
+            #crop: crop,
+            #color: color,
+          },
+        ),
+        returnValue: _i6.Future<void>.value(),
+        returnValueForMissingStub: _i6.Future<void>.value(),
+      ) as _i6.Future<void>);
+
+  @override
+  _i6.Future<void> resetArtistCover(_i10.Artist? artist) => (super.noSuchMethod(
+        Invocation.method(
+          #resetArtistCover,
+          [artist],
+        ),
+        returnValue: _i6.Future<void>.value(),
+        returnValueForMissingStub: _i6.Future<void>.value(),
+      ) as _i6.Future<void>);
+
+  @override
+  _i6.Future<void> cleanupCustomCovers() => (super.noSuchMethod(
+        Invocation.method(
+          #cleanupCustomCovers,
+          [],
+        ),
+        returnValue: _i6.Future<void>.value(),
+        returnValueForMissingStub: _i6.Future<void>.value(),
+      ) as _i6.Future<void>);
+
+  @override
   _i6.Future<void> setSongsBlockLevel(
     List<_i4.Song>? songs,
     int? blockLevel,
@@ -340,8 +418,9 @@ class MockMusicDataRepository extends _i1.Mock
     String? name,
     String? iconString,
     String? gradientString,
-    _i11.ShuffleMode? shuffleMode,
-  ) =>
+    _i13.ShuffleMode? shuffleMode, {
+    List<_i4.Song>? songs = const [],
+  }) =>
       (super.noSuchMethod(
         Invocation.method(
           #insertPlaylist,
@@ -351,6 +430,7 @@ class MockMusicDataRepository extends _i1.Mock
             gradientString,
             shuffleMode,
           ],
+          {#songs: songs},
         ),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
@@ -396,7 +476,7 @@ class MockMusicDataRepository extends _i1.Mock
       ) as _i6.Future<void>);
 
   @override
-  _i6.Future<List<_i12.RemovedPlaylistEntry>> removePlaylistEntries(
+  _i6.Future<List<_i14.RemovedPlaylistEntry>> removePlaylistEntries(
     int? playlistId,
     List<int>? indices,
   ) =>
@@ -408,17 +488,17 @@ class MockMusicDataRepository extends _i1.Mock
             indices,
           ],
         ),
-        returnValue: _i6.Future<List<_i12.RemovedPlaylistEntry>>.value(
-            <_i12.RemovedPlaylistEntry>[]),
+        returnValue: _i6.Future<List<_i14.RemovedPlaylistEntry>>.value(
+            <_i14.RemovedPlaylistEntry>[]),
         returnValueForMissingStub:
-            _i6.Future<List<_i12.RemovedPlaylistEntry>>.value(
-                <_i12.RemovedPlaylistEntry>[]),
-      ) as _i6.Future<List<_i12.RemovedPlaylistEntry>>);
+            _i6.Future<List<_i14.RemovedPlaylistEntry>>.value(
+                <_i14.RemovedPlaylistEntry>[]),
+      ) as _i6.Future<List<_i14.RemovedPlaylistEntry>>);
 
   @override
   _i6.Future<bool> restorePlaylistEntries(
     int? playlistId,
-    List<_i12.RemovedPlaylistEntry>? entries,
+    List<_i14.RemovedPlaylistEntry>? entries,
   ) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -458,7 +538,7 @@ class MockMusicDataRepository extends _i1.Mock
     required _i8.OrderBy? orderBy,
     required String? iconString,
     required String? gradientString,
-    _i11.ShuffleMode? shuffleMode,
+    _i13.ShuffleMode? shuffleMode,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -672,10 +752,10 @@ class MockMusicDataRepository extends _i1.Mock
       ) as _i6.Stream<_i8.SmartList>);
 
   @override
-  _i6.Stream<List<_i13.CustomList>> getCustomListsStream({
-    _i14.HomePlaylistsOrder? orderCriterion = _i14.HomePlaylistsOrder.name,
-    _i15.OrderDirection? orderDirection = _i15.OrderDirection.ascending,
-    _i14.HomePlaylistsFilter? filter = _i14.HomePlaylistsFilter.both,
+  _i6.Stream<List<_i15.CustomList>> getCustomListsStream({
+    _i16.HomePlaylistsOrder? orderCriterion = _i16.HomePlaylistsOrder.name,
+    _i17.OrderDirection? orderDirection = _i17.OrderDirection.ascending,
+    _i16.HomePlaylistsFilter? filter = _i16.HomePlaylistsFilter.both,
     int? limit,
   }) =>
       (super.noSuchMethod(
@@ -689,9 +769,9 @@ class MockMusicDataRepository extends _i1.Mock
             #limit: limit,
           },
         ),
-        returnValue: _i6.Stream<List<_i13.CustomList>>.empty(),
-        returnValueForMissingStub: _i6.Stream<List<_i13.CustomList>>.empty(),
-      ) as _i6.Stream<List<_i13.CustomList>>);
+        returnValue: _i6.Stream<List<_i15.CustomList>>.empty(),
+        returnValueForMissingStub: _i6.Stream<List<_i15.CustomList>>.empty(),
+      ) as _i6.Stream<List<_i15.CustomList>>);
 
   @override
   _i6.Stream<List<_i9.Album>> getArtistAlbumStream(_i10.Artist? artist) =>
@@ -807,35 +887,35 @@ class MockMusicDataRepository extends _i1.Mock
 /// A class which mocks [Playable].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPlayable extends _i1.Mock implements _i16.Playable {
+class MockPlayable extends _i1.Mock implements _i18.Playable {
   @override
   String get identifier => (super.noSuchMethod(
         Invocation.getter(#identifier),
-        returnValue: _i17.dummyValue<String>(
+        returnValue: _i19.dummyValue<String>(
           this,
           Invocation.getter(#identifier),
         ),
-        returnValueForMissingStub: _i17.dummyValue<String>(
+        returnValueForMissingStub: _i19.dummyValue<String>(
           this,
           Invocation.getter(#identifier),
         ),
       ) as String);
 
   @override
-  _i16.PlayableType get type => (super.noSuchMethod(
+  _i18.PlayableType get type => (super.noSuchMethod(
         Invocation.getter(#type),
-        returnValue: _i16.PlayableType.all,
-        returnValueForMissingStub: _i16.PlayableType.all,
-      ) as _i16.PlayableType);
+        returnValue: _i18.PlayableType.all,
+        returnValueForMissingStub: _i18.PlayableType.all,
+      ) as _i18.PlayableType);
 
   @override
   String get title => (super.noSuchMethod(
         Invocation.getter(#title),
-        returnValue: _i17.dummyValue<String>(
+        returnValue: _i19.dummyValue<String>(
           this,
           Invocation.getter(#title),
         ),
-        returnValueForMissingStub: _i17.dummyValue<String>(
+        returnValueForMissingStub: _i19.dummyValue<String>(
           this,
           Invocation.getter(#title),
         ),

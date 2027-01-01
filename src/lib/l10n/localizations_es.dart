@@ -100,6 +100,13 @@ class L10nEs extends L10n {
       'Una lista separada por comas de extensiones de archivo permitidas. Mayúsculas o minúsculas no importan. Si no sabes qué poner, deja los valores por defecto.';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names used to find artist pictures. The default is \'artist\'. Supported extensions are jpg, jpeg, png, and webp. Lower- or uppercase doesn\'t matter.';
+
+  @override
   String get manageBlockedFiles => 'Administrar archivos bloqueados';
 
   @override
@@ -274,6 +281,24 @@ class L10nEs extends L10n {
   String get customizeCover => 'Personalizar Portada';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropLandscape => 'Landscape';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get cropNone => 'No crop';
+
+  @override
+  String get cropOriginal => 'Original';
+
+  @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => 'Modo de Reproducción';
 
   @override
@@ -430,6 +455,21 @@ class L10nEs extends L10n {
 
   @override
   String get addToPlaylist => 'Añadir a la lista de reproducción';
+
+  @override
+  String get createPlaylistFromSongs => 'Create playlist from songs';
+
+  @override
+  String nSongsFrom(String name, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: 'One song',
+      zero: 'No songs',
+    );
+    return '$_temp0 from $name';
+  }
 
   @override
   String get removeFromPlaylist => 'Eliminar de la lista de reproducción';
@@ -595,6 +635,17 @@ class L10nEs extends L10n {
   String get songsAlbumsArtists => 'Canciones, Álbumes, y Artistas';
 
   @override
+  String get customCovers => 'Custom cover images';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => 'Ajustes de la Biblioteca';
 
   @override
@@ -604,6 +655,9 @@ class L10nEs extends L10n {
 
   @override
   String get dataExportFailed => '¡Exportación de datos fallida!';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => 'Tus Listas de Reproducción';
@@ -666,6 +720,9 @@ class L10nEs extends L10n {
 
   @override
   String get errorReadData => 'Error al leer datos del fichero.';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => 'Crear Listas Inteligentes';

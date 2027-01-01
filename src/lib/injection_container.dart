@@ -10,6 +10,7 @@ import 'domain/actors/persistence_actor.dart';
 import 'domain/actors/platform_integration_actor.dart';
 import 'domain/entities/album.dart';
 import 'domain/entities/artist.dart';
+import 'domain/entities/custom_list.dart';
 import 'domain/entities/home_widgets/artist_of_day.dart';
 import 'domain/entities/home_widgets/history.dart';
 import 'domain/entities/home_widgets/playlists.dart';
@@ -37,6 +38,8 @@ import 'domain/usecases/play_playlist.dart';
 import 'domain/usecases/play_smart_list.dart';
 import 'domain/usecases/play_songs.dart';
 import 'domain/usecases/seek_to_next.dart';
+import 'domain/usecases/set_album_cover.dart';
+import 'domain/usecases/set_artist_cover.dart';
 import 'domain/usecases/set_song_blocked.dart';
 import 'domain/usecases/shuffle_all.dart';
 import 'presentation/state/album_page_store.dart';
@@ -164,9 +167,13 @@ Future<void> setupGetIt() async {
     (Album album, _) =>
         AlbumPageStore(album: album, musicDataInfoRepository: getIt()),
   );
-  getIt.registerFactoryParam<PlaylistFormStore, Playlist?, void>(
-    (Playlist? playlist, _) =>
-        PlaylistFormStore(musicDataRepository: getIt(), playlist: playlist),
+  getIt.registerFactoryParam<PlaylistFormStore, Playlist?, (CustomList, List<Song>)?>(
+    (Playlist? playlist, (CustomList, List<Song>)? source) => PlaylistFormStore(
+      musicDataRepository: getIt(),
+      playlist: playlist,
+      source: source?.$1,
+      songs: source?.$2 ?? const [],
+    ),
   );
   getIt.registerFactoryParam<PlaylistPageStore, Playlist, void>(
     (Playlist? playlist, _) => PlaylistPageStore(
@@ -291,6 +298,16 @@ Future<void> setupGetIt() async {
       getIt(),
     ),
   );
+  getIt.registerLazySingleton<SetAlbumCover>(
+    () => SetAlbumCover(
+      getIt(),
+    ),
+  );
+  getIt.registerLazySingleton<SetArtistCover>(
+    () => SetArtistCover(
+      getIt(),
+    ),
+  );
   getIt.registerLazySingleton<ShuffleAll>(
     () => ShuffleAll(
       getIt(),
@@ -361,8 +378,9 @@ Future<void> setupGetIt() async {
       getIt(),
     ),
   );
-  getIt.registerLazySingleton<ImportExportRepository>(
+  getIt.registerFactory<ImportExportRepository>(
     () => ImportExportRepositoryImpl(
+      getIt(),
       getIt(),
       getIt(),
       getIt(),

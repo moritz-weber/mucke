@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:get_it/get_it.dart';
 
 import '../state/navigation_store.dart';
@@ -16,6 +19,8 @@ class CoverSliverAppBar extends StatefulWidget {
     required this.backgroundColor,
     this.button,
     this.onTapSubtitle,
+    this.onTapCover,
+    this.titleAlignment = Alignment.center,
   }) : super(key: key);
 
   final String title;
@@ -26,12 +31,16 @@ class CoverSliverAppBar extends StatefulWidget {
   final Color backgroundColor;
   final Widget? button;
   final AsyncCallback? onTapSubtitle;
+  final VoidCallback? onTapCover;
+  final Alignment titleAlignment;
 
   @override
   State<CoverSliverAppBar> createState() => _CoverSliverAppBarState();
 }
 
 class _CoverSliverAppBarState extends State<CoverSliverAppBar> {
+  double _actionsWidth = 0.0;
+
   double get maxHeight => 220 + MediaQuery.of(context).padding.top;
   double get minHeight => kToolbarHeight + MediaQuery.of(context).padding.top;
 
@@ -57,15 +66,63 @@ class _CoverSliverAppBarState extends State<CoverSliverAppBar> {
         subtitle2: widget.subtitle2,
         button: widget.button,
         onTapSubtitle: widget.onTapSubtitle,
+        onTapCover: widget.onTapCover,
+        titleAlignment: widget.titleAlignment,
+        actionsWidth: _actionsWidth,
       ),
       leading: IconButton(
         icon: const Icon(Icons.chevron_left_rounded),
         onPressed: () => navStore.pop(context),
       ),
-      actions: widget.actions,
+      actions: [
+        _MeasureSize(
+          onSizeChanged: (size) {
+            if (!mounted) return;
+            if ((size.width - _actionsWidth).abs() > 0.5) {
+              setState(() => _actionsWidth = size.width);
+            }
+          },
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: widget.actions,
+          ),
+        ),
+      ],
       snap: true,
       floating: true,
     );
+  }
+}
+
+class _MeasureSize extends SingleChildRenderObjectWidget {
+  const _MeasureSize({required this.onSizeChanged, required Widget child})
+      : super(child: child);
+
+  final ValueChanged<Size> onSizeChanged;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderMeasureSize(onSizeChanged);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderMeasureSize renderObject) {
+    renderObject.onSizeChanged = onSizeChanged;
+  }
+}
+
+class _RenderMeasureSize extends RenderProxyBox {
+  _RenderMeasureSize(this.onSizeChanged);
+
+  ValueChanged<Size> onSizeChanged;
+  Size? _lastSize;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final size = this.size;
+    if (_lastSize != size) {
+      _lastSize = size;
+      WidgetsBinding.instance.addPostFrameCallback((_) => onSizeChanged(size));
+    }
   }
 }
 
@@ -81,6 +138,9 @@ class Header extends StatelessWidget {
     required this.backgroundColor,
     this.button,
     this.onTapSubtitle,
+    this.onTapCover,
+    this.titleAlignment = Alignment.center,
+    this.actionsWidth = 0.0,
   }) : super(key: key);
 
   final String title;
@@ -92,6 +152,9 @@ class Header extends StatelessWidget {
   final double minHeight;
   final Widget? button;
   final AsyncCallback? onTapSubtitle;
+  final VoidCallback? onTapCover;
+  final Alignment titleAlignment;
+  final double actionsWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -116,6 +179,8 @@ class Header extends StatelessWidget {
               subtitle: subtitle,
               subtitle2: subtitle2,
               onTapSubtitle: onTapSubtitle,
+              titleAlignment: titleAlignment,
+              actionsWidth: actionsWidth,
             ),
           ],
         );
@@ -151,11 +216,13 @@ class Header extends StatelessWidget {
     String? subtitle,
     String? subtitle2,
     AsyncCallback? onTapSubtitle,
+    required Alignment titleAlignment,
+    required double actionsWidth,
   }) {
-    // TODO: padding right for enabled multi select
+    final rightMargin = math.max(56.0, actionsWidth + 8.0);
     return Align(
       alignment: AlignmentTween(
-        begin: Alignment.center,
+        begin: titleAlignment,
         end: Alignment.topLeft,
       ).evaluate(animation),
       child: Container(
@@ -165,7 +232,7 @@ class Header extends StatelessWidget {
             end: kToolbarHeight + MediaQuery.of(context).padding.top + 8,
           ).evaluate(animation),
           left: Tween<double>(begin: 56, end: 152).evaluate(animation),
-          right: Tween<double>(begin: 56, end: 16).evaluate(animation),
+          right: Tween<double>(begin: rightMargin, end: 16).evaluate(animation),
           bottom: Tween<double>(begin: 0, end: 16).evaluate(animation),
         ),
         child: Column(
@@ -269,6 +336,21 @@ class Header extends StatelessWidget {
   }
 
   Widget _buildImage(Animation<double> animation, BuildContext context) {
+    final image = Container(
+      clipBehavior: Clip.antiAlias,
+      child: cover,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(4.0),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black54,
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+    );
+
     return Positioned(
       width: 120,
       height: 120,
@@ -277,20 +359,12 @@ class Header extends StatelessWidget {
         begin: kToolbarHeight + MediaQuery.of(context).padding.top + 180,
         end: kToolbarHeight + MediaQuery.of(context).padding.top,
       ).evaluate(animation),
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        child: cover,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(4.0),
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black54,
-              blurRadius: 8,
-              offset: Offset(0, 2),
+      child: onTapCover == null
+          ? image
+          : GestureDetector(
+              onTap: onTapCover,
+              child: image,
             ),
-          ],
-        ),
-      ),
     );
   }
 

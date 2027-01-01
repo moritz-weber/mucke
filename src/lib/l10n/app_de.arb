@@ -106,6 +106,10 @@
     "year": "Jahr",
     "timeAdded": "Seit wann in der Bibliothek",
     "addToPlaylist": "Zu Playlist hinzufügen",
+    "createPlaylistFromSongs": "Playlist aus Liedern erstellen",
+    "@createPlaylistFromSongs": {},
+    "nSongsFrom": "{count, plural, =0{Keine Lieder} =1{Ein Lied} other{{count} Lieder}} aus {name}",
+    "@nSongsFrom": {},
     "removeFromPlaylist": "Von Playlist entfernen",
     "swipeFurtherToRemove": "Zum Löschen weiterwischen",
     "releaseToRemove": "Zum Löschen loslassen",
@@ -152,6 +156,16 @@
     },
     "logFilesSaveFailed": "Speichern der Log-Dateien fehlgeschlagen!",
     "songsAlbumsArtists": "Lieder, Alben und Künstler",
+    "customCovers": "Eigene Coverbilder",
+    "customCoversAvailable": "{num} eigene Album-/Künstlerbilder verfügbar",
+    "@customCoversAvailable": {
+        "placeholders": {
+            "num": {
+                "type": "int"
+            }
+        }
+    },
+    "customCoversDescription": "Eigene Coverbilder wiederherstellen.",
     "librarySettings": "Bibliothekseinstellungen",
     "dataExportedTo": "Daten exportiert nach:\n{path}",
     "@dataExportedTo": {
@@ -162,6 +176,7 @@
         }
     },
     "dataExportFailed": "Datenexport fehlgeschlagen!",
+    "dataImportFailed": "Datenimport fehlgeschlagen!",
     "yourPlaylists": "Deine Playlists",
     "openBattery": "Akku-Einstellungen öffnen",
     "disableBattery": "Deaktiviere die Akku-Optimierung für mucke.",

@@ -23,11 +23,19 @@ abstract class _ArtistPageStore with Store {
 
   @observable
   late ObservableStream<List<Album>> artistAlbumStream =
-      _musicDataInfoRepository.getArtistAlbumStream(artist).asObservable(initialValue: []);
+      _musicDataInfoRepository
+          .getArtistAlbumStream(artist)
+          .asObservable(initialValue: []);
 
   @observable
-  late ObservableStream<List<Song>> artistHighlightedSongStream = _musicDataInfoRepository
-      .getArtistHighlightedSongStream(artist)
+  late ObservableStream<List<Song>> artistHighlightedSongStream =
+      _musicDataInfoRepository
+          .getArtistHighlightedSongStream(artist)
+          .asObservable(initialValue: []);
+
+  @observable
+  late ObservableStream<List<Song>> artistSongStream = _musicDataInfoRepository
+      .getArtistSongStream(artist)
       .asObservable(initialValue: []);
 
   void dispose() {}

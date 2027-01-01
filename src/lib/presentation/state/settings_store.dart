@@ -1,5 +1,6 @@
 import 'package:mobx/mobx.dart';
 
+import '../../defaults.dart';
 import '../../domain/repositories/music_data_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
 
@@ -28,6 +29,12 @@ abstract class _SettingsStore with Store {
   @observable
   late ObservableStream<String> fileExtensionsStream =
       _settingsRepository.fileExtensionsStream.asObservable(initialValue: '');
+
+  @observable
+  late ObservableStream<String> artistCoverFileStemsStream =
+      _settingsRepository.artistCoverFileStemsStream.asObservable(
+    initialValue: ARTIST_COVER_FILE_STEMS,
+  );
 
   @observable
   late ObservableStream<Set<String>> blockedFilesStream =
@@ -62,6 +69,12 @@ abstract class _SettingsStore with Store {
 
   Future<void> setFileExtensions(String? extensions) async {
     if (extensions != null) await _settingsRepository.setFileExtension(extensions);
+  }
+
+  Future<void> setArtistCoverFileStems(String? fileStems) async {
+    if (fileStems != null) {
+      await _settingsRepository.setArtistCoverFileStems(fileStems);
+    }
   }
 
   Future<void> addBlockedFiles(List<String> paths, {bool delete = true}) async {

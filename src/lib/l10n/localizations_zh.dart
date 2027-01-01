@@ -99,6 +99,13 @@ class L10nZh extends L10n {
       '需要扫描的媒体文件扩展名列表，多个以英文逗号分隔，不区分大小写。如果您不清楚做什么，保持默认值即可。';
 
   @override
+  String get artistCoverFileStems => 'Artist picture file names';
+
+  @override
+  String get artistCoverFileStemsDescription =>
+      'A comma-separated list of file names used to find artist pictures. The default is \'artist\'. Supported extensions are jpg, jpeg, png, and webp. Lower- or uppercase doesn\'t matter.';
+
+  @override
   String get manageBlockedFiles => '管理音乐黑名单';
 
   @override
@@ -271,6 +278,24 @@ class L10nZh extends L10n {
   String get customizeCover => '自定义封面';
 
   @override
+  String get cropSquare => 'Square';
+
+  @override
+  String get cropLandscape => 'Landscape';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get cropNone => 'No crop';
+
+  @override
+  String get cropOriginal => 'Original';
+
+  @override
+  String get resetCover => 'Reset Cover';
+
+  @override
   String get playbackMode => '单曲循环模式';
 
   @override
@@ -421,6 +446,21 @@ class L10nZh extends L10n {
 
   @override
   String get addToPlaylist => '加入歌单';
+
+  @override
+  String get createPlaylistFromSongs => 'Create playlist from songs';
+
+  @override
+  String nSongsFrom(String name, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: 'One song',
+      zero: 'No songs',
+    );
+    return '$_temp0 from $name';
+  }
 
   @override
   String get removeFromPlaylist => '从歌单移除';
@@ -580,6 +620,17 @@ class L10nZh extends L10n {
   String get songsAlbumsArtists => '歌曲、专辑以及艺人';
 
   @override
+  String get customCovers => 'Custom cover images';
+
+  @override
+  String customCoversAvailable(int num) {
+    return '$num custom covers available';
+  }
+
+  @override
+  String get customCoversDescription => 'Restore custom cover images.';
+
+  @override
   String get librarySettings => '曲库设置';
 
   @override
@@ -589,6 +640,9 @@ class L10nZh extends L10n {
 
   @override
   String get dataExportFailed => '导出数据失败！';
+
+  @override
+  String get dataImportFailed => 'Data import failed!';
 
   @override
   String get yourPlaylists => '你的播放列表';
@@ -645,6 +699,9 @@ class L10nZh extends L10n {
 
   @override
   String get errorReadData => '读取数据文件时出错。';
+
+  @override
+  String get errorSetCover => 'Could not set the cover image.';
 
   @override
   String get createSmartlists => '创建智能歌单';
